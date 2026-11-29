@@ -18,14 +18,9 @@ import java.lang.reflect.Array as JArray
  *   AudioTrack (needs CAPTURE_AUDIO_OUTPUT and RECORD_AUDIO).
  *
  * [muteChip] mutes the chip itself (focus loss) when the audio does not go through the app.
- *
- * [halVolume] sets the volume of MediaTek's hardware FM path (0..1). The audio HAL puts it to 0 when the patch is made
- * (`AudioALSAHardware::createAudioPatch` → `setFmVolume(0)`); MediaTek's own audio policy, on the stock firmware, then
- * sent the stream volume to it. LineageOS's AOSP policy never does: without this the hardware patch stays silent.
  */
 class FmAudio(
     private val muteChip: (Boolean) -> Unit,
-    private val halVolume: (Float) -> Unit = {},
 ) {
     enum class Path { NONE, PATCH, RENDER }
 
@@ -46,29 +41,15 @@ class FmAudio(
     var volume: Float = 1f
         set(value) {
             field = value
-            if (path == Path.PATCH) {
-                muteChip(value == 0f)
-                halVolume(value)
-            } else {
-                track?.setVolume(value)
-            }
+            if (path == Path.PATCH) muteChip(value == 0f) else track?.setVolume(value)
         }
-
-    /** The hardware path's volume again (the media volume changed), when it plays through the patch. */
-    fun refreshHalVolume() {
-        if (path == Path.PATCH) halVolume(volume)
-    }
 
     @Volatile
     private var track: AudioTrack? = null
 
     /** Hardware patch, before the chip powers up like Jancar's `FmService.powerUp`. */
     fun preparePatch(mode: AudioMode) {
-        if (patch == null && mode != AudioMode.RENDER) {
-            patch = HwPatch.create()
-            // The HAL has just set the FM path to 0 while making the patch.
-            if (patch != null) halVolume(volume)
-        }
+        if (patch == null && mode != AudioMode.RENDER) patch = HwPatch.create()
     }
 
     fun start(mode: AudioMode) {
@@ -83,8 +64,6 @@ class FmAudio(
         running = true
         path = if (patch != null) Path.PATCH else Path.RENDER
         Log.i(TAG, "audio path: $path")
-        // Again once the chip is up: the HAL applies the volume only while its FM path is enabled.
-        if (path == Path.PATCH) halVolume(volume)
         thread = Thread(if (path == Path.PATCH) ::keepAlive else ::render, "fm-audio").apply { start() }
     }
 
