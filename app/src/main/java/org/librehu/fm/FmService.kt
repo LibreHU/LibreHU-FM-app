@@ -6,11 +6,14 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.BitmapFactory
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadata
@@ -35,6 +38,7 @@ import java.util.TimeZone
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +76,22 @@ import org.librehu.fm.web.WebStation
 class FmService : Service() {
     private val chip = Executors.newSingleThreadExecutor { r -> Thread(r, "fm-chip") }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val audio = FmAudio { mute -> chip.execute { if (state.value.poweredOn) FmNative.setMute(mute) } }
+    private val audio =
+        FmAudio(
+            muteChip = { mute -> chip.execute { if (state.value.poweredOn) FmNative.setMute(mute) } },
+            halVolume = { volume -> setHalFmVolume(volume) },
+        )
+
+    /** Media volume changes, for the hardware FM path's volume ([setHalFmVolume]). */
+    private val volumeReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) {
+                if (intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1) == AudioManager.STREAM_MUSIC) audio.refreshHalVolume()
+            }
+        }
     private lateinit var store: RadioStore
     private lateinit var logos: StationLogos
     private lateinit var bridge: HeadUnitBridge
@@ -116,6 +135,13 @@ class FmService : Service() {
         logos = StationLogos(this)
         settings = RadioSettings.get(this)
         audioManager = getSystemService(AudioManager::class.java)
+        val volumeFilter = IntentFilter(ACTION_VOLUME_CHANGED)
+        if (Build.VERSION.SDK_INT >= 33) {
+            // A system broadcast reaches a not-exported receiver.
+            registerReceiver(volumeReceiver, volumeFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(volumeReceiver, volumeFilter)
+        }
         // An earlier version sent AudioFmPreStop=1 at each stop, which mutes the media of the whole unit until reboot.
         chip.execute { clearFmPreStop() }
         // Band plan before any power-up (queued first on the chip thread).
@@ -406,6 +432,7 @@ class FmService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(volumeReceiver) }
         chip.execute { if (state.value.poweredOn || standby) powerDownChip() }
         chip.shutdown()
         web.release()
@@ -946,6 +973,30 @@ class FmService : Service() {
     }
 
     /**
+     * Volume of the hardware FM path (audio patch FM tuner → speaker), as `SetFmVolume` of MediaTek's audio HAL
+     * (`AudioALSAStreamManager::setFmVolume`, linear 0..1; the HAL raises an exception outside that range). The HAL sets
+     * it to 0 when the patch is made and, on the stock firmware, MediaTek's audio policy then sent the stream volume
+     * (setAudioPortConfig); LineageOS's AOSP policy does not, so the patch played nothing and only the copy path was
+     * heard. Here: the app's volume (focus, ducking) times the media volume, as the copy path gets it from AudioFlinger.
+     */
+    private fun setHalFmVolume(appVolume: Float) {
+        if (!::audioManager.isInitialized) return
+        val am = audioManager
+        val index = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val media =
+            if (index <= 0) {
+                0f
+            } else {
+                val db = am.getStreamVolumeDb(AudioManager.STREAM_MUSIC, index, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
+                if (db.isNaN() || db.isInfinite()) 1f else 10f.pow(db / 20f)
+            }
+        val v = (appVolume * media).coerceIn(0f, 1f)
+        runCatching { am.setParameters(String.format(Locale.ROOT, "SetFmVolume=%.4f", v)) }
+            .onFailure { Log.w(TAG, "SetFmVolume: ${it.message}") }
+        Log.i(TAG, "hardware FM volume $v (app ${"%.2f".format(Locale.ROOT, appVolume)}, media index $index)")
+    }
+
+    /**
      * MediaTek's FM driver mutes the chip while it tunes, seeks or scans and leaves it muted: AOSP's FmService calls
      * setMute(false) after each tune, otherwise the radio stays silent until a power cycle (pause / play). Not while
      * the audio is ducked to nothing (focus loss mutes the chip on the hardware path).
@@ -1404,6 +1455,10 @@ class FmService : Service() {
         private const val DUCK_VOLUME = 0.3f
         private const val LOGO_NAME_STABLE_MS = 3000L
         private const val FM_PRESTOP_CLEARS = 8
+
+        /** AudioManager.VOLUME_CHANGED_ACTION and its stream extra (hidden constants, public broadcast). */
+        private const val ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+        private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"
         private const val SIGNAL_POLL_MS = 1000L
         private const val TA_MAX_MS = 10 * 60_000L
         private const val CLOCK_TOLERANCE_MS = 30_000L
