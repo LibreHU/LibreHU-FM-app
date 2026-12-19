@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ukrainian translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM-радіо</string>
+    <string name="app_name">FM-радіо Beta</string>
     <string name="notif_channel">Відтворення радіо</string>
     <string name="widget_description">Поточна станція з кнопками «назад», «відтворення» й «далі»</string>
     <string name="play">Відтворити</string>

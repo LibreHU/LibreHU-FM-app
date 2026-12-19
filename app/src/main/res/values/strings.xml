@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FM Radio</string>
+    <string name="app_name">FM Radio Beta</string>
     <string name="notif_channel">Radio playback</string>
     <string name="widget_description">Current station with previous, play and next</string>
     <string name="play">Play</string>

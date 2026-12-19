@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chinese (Simplified) translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM 收音机</string>
+    <string name="app_name">FM 收音机 Beta</string>
     <string name="notif_channel">收音机播放</string>
     <string name="widget_description">当前电台，带上一台、播放和下一台</string>
     <string name="play">播放</string>
