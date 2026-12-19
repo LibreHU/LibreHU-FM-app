@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM Radyo</string>
+    <string name="app_name">FM Radyo Beta</string>
     <string name="notif_channel">Radyo çalma</string>
     <string name="widget_description">Önceki, oynat ve sonraki düğmeleriyle geçerli istasyon</string>
     <string name="play">Oynat</string>

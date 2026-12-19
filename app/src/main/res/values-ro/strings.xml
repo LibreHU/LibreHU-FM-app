@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Romanian translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">Radio FM</string>
+    <string name="app_name">Radio FM Beta</string>
     <string name="notif_channel">Redare radio</string>
     <string name="widget_description">Postul curent, cu anterior, redare și următor</string>
     <string name="play">Redă</string>

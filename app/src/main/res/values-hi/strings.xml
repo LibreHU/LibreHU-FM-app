@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hindi translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM रेडियो</string>
+    <string name="app_name">FM रेडियो Beta</string>
     <string name="notif_channel">रेडियो प्लेबैक</string>
     <string name="widget_description">पिछला, चलाएँ और अगला बटनों के साथ मौजूदा स्टेशन</string>
     <string name="play">चलाएँ</string>
