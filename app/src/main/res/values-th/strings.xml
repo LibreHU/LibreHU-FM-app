@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Thai translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">วิทยุ FM</string>
+    <string name="app_name">วิทยุ FM Beta</string>
     <string name="notif_channel">การเล่นวิทยุ</string>
     <string name="widget_description">สถานีปัจจุบัน พร้อมปุ่มก่อนหน้า เล่น และถัดไป</string>
     <string name="play">เล่น</string>

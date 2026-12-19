@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Czech translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM rádio</string>
+    <string name="app_name">FM rádio Beta</string>
     <string name="notif_channel">Přehrávání rádia</string>
     <string name="widget_description">Aktuální stanice s tlačítky předchozí, přehrát a další</string>
     <string name="play">Přehrát</string>

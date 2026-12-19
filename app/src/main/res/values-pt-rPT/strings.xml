@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese (Portugal) translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">Rádio FM</string>
+    <string name="app_name">Rádio FM Beta</string>
     <string name="notif_channel">Reprodução de rádio</string>
     <string name="widget_description">Estação atual com anterior, reproduzir e seguinte</string>
     <string name="play">Reproduzir</string>

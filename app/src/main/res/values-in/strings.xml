@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Indonesian translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">Radio FM</string>
+    <string name="app_name">Radio FM Beta</string>
     <string name="notif_channel">Pemutaran radio</string>
     <string name="widget_description">Stasiun saat ini, dengan tombol sebelumnya, putar, dan berikutnya</string>
     <string name="play">Putar</string>

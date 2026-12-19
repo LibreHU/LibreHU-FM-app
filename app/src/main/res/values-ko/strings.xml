@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean translation (LibreHU). Corrections welcome: https://github.com/LibreHU -->
 <resources>
-    <string name="app_name">FM 라디오</string>
+    <string name="app_name">FM 라디오 Beta</string>
     <string name="notif_channel">라디오 재생</string>
     <string name="widget_description">이전, 재생, 다음 버튼이 있는 현재 방송국</string>
     <string name="play">재생</string>
