@@ -63,12 +63,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlin.math.roundToInt
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
 import org.librehu.fm.R
@@ -76,6 +78,7 @@ import org.librehu.fm.RadioState
 import org.librehu.fm.Source
 import org.librehu.fm.Station
 import org.librehu.fm.StationLogos
+import kotlin.math.roundToInt
 
 /**
  * Car-style radio screen: now-playing card with transport controls on the left, presets / stations on the right.
@@ -182,6 +185,7 @@ private fun NowPlaying(
                 fontSize = 18.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.radioStatusLive(s),
             )
             // The station is also on the internet and the internet works: offer to switch to its stream.
             val offer = s.webOffer
@@ -477,3 +481,7 @@ private fun RoundButton(
         Icon(icon, contentDescription = stringResource(label), tint = CarColors.Text, modifier = Modifier.size(36.dp))
     }
 }
+
+/** Status worth announcing (scan, error, alarm, traffic news); not the radio text, which changes all the time. */
+internal fun Modifier.radioStatusLive(s: RadioState): Modifier =
+    if (s.scanning || s.error.isNotEmpty() || !s.available || s.alarm || s.announcing) semantics { liveRegion = LiveRegionMode.Polite } else this

@@ -363,7 +363,7 @@ private fun AmbientWebPlaying(
     Column(Modifier.fillMaxSize().padding(14.dp)) {
         AmbientFrame(Modifier.weight(1f).fillMaxWidth(), glow = true) {
             Row(Modifier.fillMaxSize()) {
-                AmbientSideKey(Icons.Outlined.SkipPrevious) {
+                AmbientSideKey(Icons.Outlined.SkipPrevious, description = stringResource(R.string.previous)) {
                     if (active) send(FmService.ACTION_PREVIOUS, null) else s.webStations.lastOrNull()?.let { FmService.playWeb(context, it.id) }
                 }
                 Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -396,7 +396,7 @@ private fun AmbientWebPlaying(
                         }
                     }
                 }
-                AmbientSideKey(Icons.Outlined.SkipNext) {
+                AmbientSideKey(Icons.Outlined.SkipNext, description = stringResource(R.string.next)) {
                     if (active) send(FmService.ACTION_NEXT, null) else s.webStations.firstOrNull()?.let { FmService.playWeb(context, it.id) }
                 }
             }
