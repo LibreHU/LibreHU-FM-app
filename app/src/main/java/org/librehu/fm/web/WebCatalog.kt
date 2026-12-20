@@ -2,6 +2,7 @@ package org.librehu.fm.web
 
 import org.librehu.fm.StationLogos
 import org.librehu.fm.WebQuality
+import org.librehu.fm.lruMap
 import java.util.Locale
 
 /** A station of the Radio Browser catalogue (fields of its API, "json/stations"). */
@@ -128,7 +129,7 @@ object WebCatalog {
      * streams of a station share it.
      */
     fun nameKey(name: String): String {
-        nameKeys.get(name)?.let { return it }
+        nameKeys[name]?.let { return it }
         val k =
             StationLogos
                 .normalize(name)
@@ -136,12 +137,12 @@ object WebCatalog {
                 .filter { it.isNotEmpty() && it !in STREAM_WORDS && !it.matches(BITRATE) }
                 .joinToString(" ")
                 .ifEmpty { StationLogos.normalize(name) }
-        nameKeys.put(name, k)
+        nameKeys[name] = k
         return k
     }
 
     /** Keys of the last names (each station name is keyed by the regions, the list and the search). */
-    private val nameKeys = android.util.LruCache<String, String>(8192)
+    private val nameKeys = lruMap<String, String>(8192)
 
     /**
      * Sound quality of a stream, for the choice among a station's streams: lossless first, then the bitrate, AAC and

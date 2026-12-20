@@ -161,7 +161,7 @@ class StationLogos(
         private val NOT_ALNUM = Regex("[^A-Z0-9]+")
 
         /** Last names normalized (station lists of a country: a few thousand names, each normalized several times). */
-        private val normalized = android.util.LruCache<String, String>(8192)
+        private val normalized = lruMap<String, String>(8192)
 
         /**
          * Upper case, no accents, single spaces: "Fip " / "FIP" / "fip" are the same station. The regexes are compiled
@@ -169,7 +169,7 @@ class StationLogos(
          * thread (two ANRs, 18/11/2026).
          */
         fun normalize(s: String): String {
-            normalized.get(s)?.let { return it }
+            normalized[s]?.let { return it }
             val n =
                 Normalizer
                     .normalize(s, Normalizer.Form.NFD)
@@ -177,7 +177,7 @@ class StationLogos(
                     .uppercase(Locale.ROOT)
                     .replace(NOT_ALNUM, " ")
                     .trim()
-            normalized.put(s, n)
+            normalized[s] = n
             return n
         }
 
