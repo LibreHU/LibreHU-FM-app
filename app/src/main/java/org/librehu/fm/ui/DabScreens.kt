@@ -554,7 +554,7 @@ private fun AmbientDabPlaying(s: RadioState) {
     Column(Modifier.fillMaxSize().padding(14.dp)) {
         AmbientFrame(Modifier.weight(1f).fillMaxWidth(), glow = true) {
             Row(Modifier.fillMaxSize()) {
-                AmbientSideKey(Icons.Outlined.SkipPrevious) { dabStep(context, s, false) }
+                AmbientSideKey(Icons.Outlined.SkipPrevious, description = stringResource(R.string.previous)) { dabStep(context, s, false) }
                 Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp, vertical = 12.dp)) {
                     val index = s.dabOrdered.indexOfFirst { it.key == s.dab?.key }
                     if (index >= 0 && active) Box(Modifier.align(Alignment.TopStart)) { NumberBadge(index + 1, strong = true) }
@@ -577,7 +577,7 @@ private fun AmbientDabPlaying(s: RadioState) {
                         }
                     }
                 }
-                AmbientSideKey(Icons.Outlined.SkipNext) { dabStep(context, s, true) }
+                AmbientSideKey(Icons.Outlined.SkipNext, description = stringResource(R.string.next)) { dabStep(context, s, true) }
             }
         }
     }

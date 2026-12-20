@@ -69,11 +69,11 @@
     <string name="set_region_brazil">巴西（延伸頻段）</string>
     <string name="set_region_japan">日本</string>
     <string name="set_region_current">使用中：%1$s–%2$s MHz，間隔 %3$d kHz，去加重 %4$d µs%5$s</string>
-    <string name="set_audio">音訊路徑</string>
-    <string name="set_audio_hint">自動：像原廠收音機應用程式一樣使用硬體通路 FM 調諧器 → 喇叭，否則複製調諧器的聲音。下次啟動收音機時生效。</string>
+    <string name="set_audio">調諧器聲音</string>
+    <string name="set_audio_hint">自動：像原廠收音機應用程式一樣，聲音直接從調諧器送到喇叭；不行時由應用程式自己播放調諧器聲音。下次啟動收音機時生效。</string>
     <string name="set_audio_auto">自動</string>
-    <string name="set_audio_patch">硬體通路</string>
-    <string name="set_audio_render">複製（render）</string>
+    <string name="set_audio_patch">直連</string>
+    <string name="set_audio_render">經由應用程式</string>
     <string name="set_audio_current">使用中：%1$s</string>
     <string name="set_logos">電台標誌</string>
     <string name="set_logos_hint">來自 Radio Browser（開放的社群電台資料庫）的標誌，依電台的 RDS 名稱尋找。</string>
@@ -278,4 +278,10 @@
     <string name="info_others">其他專案的程式碼、資源和資料</string>
     <string name="info_others_hint">點按一項查看其授權。</string>
     <string name="info_close">關閉</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">返回</string>
+    <string name="kit_options">選項</string>
+    <string name="kit_on">開</string>
+    <string name="kit_off">關</string>
+    <string name="kit_page">第 %1$d 頁，共 %2$d 頁</string>
 </resources>

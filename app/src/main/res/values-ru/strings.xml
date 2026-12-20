@@ -69,11 +69,11 @@
     <string name="set_region_brazil">Бразилия (расширенный диапазон)</string>
     <string name="set_region_japan">Япония</string>
     <string name="set_region_current">Используется: %1$s–%2$s МГц, шаг %3$d кГц, коррекция %4$d мкс%5$s</string>
-    <string name="set_audio">Аудиотракт</string>
-    <string name="set_audio_hint">Автоматически: аппаратный патч FM-тюнер → динамики, как у штатного радио, иначе копия звука тюнера. Применяется при следующем запуске радио.</string>
+    <string name="set_audio">Звук тюнера</string>
+    <string name="set_audio_hint">Автоматически: звук идёт напрямую из тюнера в динамики, как в штатном приложении радио; иначе приложение само воспроизводит звук тюнера. Применяется при следующем запуске радио.</string>
     <string name="set_audio_auto">Автоматически</string>
-    <string name="set_audio_patch">Аппаратный патч</string>
-    <string name="set_audio_render">Копия (render)</string>
+    <string name="set_audio_patch">Напрямую</string>
+    <string name="set_audio_render">Через приложение</string>
     <string name="set_audio_current">Используется: %1$s</string>
     <string name="set_logos">Логотипы станций</string>
     <string name="set_logos_hint">Логотипы из Radio Browser — открытой общественной базы радиостанций, найденные по имени станции в RDS.</string>
@@ -281,4 +281,10 @@
     <string name="info_others">Код, ресурсы и данные других проектов</string>
     <string name="info_others_hint">Нажмите, чтобы прочитать лицензию.</string>
     <string name="info_close">Закрыть</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">Назад</string>
+    <string name="kit_options">Параметры</string>
+    <string name="kit_on">ВКЛ</string>
+    <string name="kit_off">ВЫКЛ</string>
+    <string name="kit_page">Страница %1$d из %2$d</string>
 </resources>

@@ -69,11 +69,11 @@
     <string name="set_region_brazil">ბრაზილია (გაფართოებული დიაპაზონი)</string>
     <string name="set_region_japan">იაპონია</string>
     <string name="set_region_current">გამოიყენება: %1$s–%2$s MHz, ბიჯი %3$d kHz, დე-ემფაზისი %4$d µs%5$s</string>
-    <string name="set_audio">აუდიო გზა</string>
-    <string name="set_audio_hint">ავტომატური: აპარატული კავშირი FM ტიუნერი → დინამიკები, როგორც ორიგინალ რადიო აპში, თორემ ტიუნერის ხმის ასლი. გამოიყენება რადიოს შემდეგ ჩართვაზე.</string>
+    <string name="set_audio">ტიუნერის ხმა</string>
+    <string name="set_audio_hint">ავტომატური: ხმა პირდაპირ ტიუნერიდან დინამიკებში, როგორც ორიგინალ რადიო აპში; სხვა შემთხვევაში აპი თავად უკრავს ტიუნერის ხმას. გამოიყენება რადიოს შემდეგ ჩართვაზე.</string>
     <string name="set_audio_auto">ავტომატური</string>
-    <string name="set_audio_patch">აპარატული კავშირი</string>
-    <string name="set_audio_render">ასლი (render)</string>
+    <string name="set_audio_patch">პირდაპირ</string>
+    <string name="set_audio_render">აპის გავლით</string>
     <string name="set_audio_current">გამოიყენება: %1$s</string>
     <string name="set_logos">სადგურების ლოგოები</string>
     <string name="set_logos_hint">ლოგოები Radio Browser-იდან — რადიოსადგურების ღია, საზოგადოების მიერ წარმოებული ბაზიდან — მოძებნილი სადგურის RDS სახელით.</string>
@@ -279,4 +279,10 @@
     <string name="info_others">სხვა პროექტების კოდი, რესურსები და მონაცემები</string>
     <string name="info_others_hint">შეეხეთ ერთ-ერთს მისი ლიცენზიის წასაკითხად.</string>
     <string name="info_close">დახურვა</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">უკან</string>
+    <string name="kit_options">პარამეტრები</string>
+    <string name="kit_on">ჩართ.</string>
+    <string name="kit_off">გამორთ.</string>
+    <string name="kit_page">გვერდი %1$d / %2$d</string>
 </resources>
