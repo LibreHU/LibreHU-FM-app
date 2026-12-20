@@ -69,11 +69,11 @@
     <string name="set_region_brazil">Brazílie (rozšířené pásmo)</string>
     <string name="set_region_japan">Japonsko</string>
     <string name="set_region_current">Používá se: %1$s–%2$s MHz, krok %3$d kHz, deemfáze %4$d µs%5$s</string>
-    <string name="set_audio">Cesta zvuku</string>
-    <string name="set_audio_hint">Automaticky: hardwarové propojení FM tuner → reproduktory jako původní aplikace rádia, jinak kopie zvuku tuneru. Použije se při příštím spuštění rádia.</string>
+    <string name="set_audio">Zvuk tuneru</string>
+    <string name="set_audio_hint">Automaticky: zvuk jde přímo z tuneru do reproduktorů jako v původní aplikaci rádia; jinak zvuk tuneru přehrává aplikace sama. Použije se při příštím spuštění rádia.</string>
     <string name="set_audio_auto">Automaticky</string>
-    <string name="set_audio_patch">Hardwarové propojení</string>
-    <string name="set_audio_render">Kopie (render)</string>
+    <string name="set_audio_patch">Přímo</string>
+    <string name="set_audio_render">Přes aplikaci</string>
     <string name="set_audio_current">Používá se: %1$s</string>
     <string name="set_logos">Loga stanic</string>
     <string name="set_logos_hint">Loga z Radio Browser, otevřené komunitní databáze rozhlasových stanic, nalezená podle názvu stanice v RDS.</string>
@@ -281,4 +281,10 @@
     <string name="info_others">Kód, zdroje a data jiných projektů</string>
     <string name="info_others_hint">Klepnutím zobrazíte licenci.</string>
     <string name="info_close">Zavřít</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">Zpět</string>
+    <string name="kit_options">Možnosti</string>
+    <string name="kit_on">ZAP</string>
+    <string name="kit_off">VYP</string>
+    <string name="kit_page">Strana %1$d z %2$d</string>
 </resources>

@@ -69,11 +69,11 @@
     <string name="set_region_brazil">Brasil (faixa estendida)</string>
     <string name="set_region_japan">Japão</string>
     <string name="set_region_current">Em uso: %1$s–%2$s MHz, passo %3$d kHz, deênfase %4$d µs%5$s</string>
-    <string name="set_audio">Caminho do áudio</string>
-    <string name="set_audio_hint">Automático: conexão de hardware sintonizador FM → alto-falantes como o app de rádio original; senão, cópia do áudio do sintonizador. Aplicado na próxima vez que o rádio iniciar.</string>
+    <string name="set_audio">Som do sintonizador</string>
+    <string name="set_audio_hint">Automático: som direto do sintonizador para os alto-falantes, como o app de rádio original; senão, o app toca ele mesmo o som do sintonizador. Aplicado na próxima vez que o rádio ligar.</string>
     <string name="set_audio_auto">Automático</string>
-    <string name="set_audio_patch">Conexão de hardware</string>
-    <string name="set_audio_render">Cópia (render)</string>
+    <string name="set_audio_patch">Direto</string>
+    <string name="set_audio_render">Pelo app</string>
     <string name="set_audio_current">Em uso: %1$s</string>
     <string name="set_logos">Logos das estações</string>
     <string name="set_logos_hint">Logos do Radio Browser, um banco de dados comunitário e aberto de estações de rádio, encontrados pelo nome RDS da estação.</string>
@@ -279,4 +279,10 @@
     <string name="info_others">Código, recursos e dados de outros projetos</string>
     <string name="info_others_hint">Toque em um para ler a licença.</string>
     <string name="info_close">Fechar</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">Voltar</string>
+    <string name="kit_options">Opções</string>
+    <string name="kit_on">SIM</string>
+    <string name="kit_off">NÃO</string>
+    <string name="kit_page">Página %1$d de %2$d</string>
 </resources>

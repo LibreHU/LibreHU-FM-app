@@ -68,11 +68,11 @@
     <string name="set_region_brazil">Brazil (extended band)</string>
     <string name="set_region_japan">Japan</string>
     <string name="set_region_current">In use: %1$s–%2$s MHz, step %3$d kHz, de-emphasis %4$d µs%5$s</string>
-    <string name="set_audio">Audio path</string>
-    <string name="set_audio_hint">Automatic: hardware patch FM tuner → speakers like the original radio app, else copy of the tuner audio. Applied at the next start of the radio.</string>
+    <string name="set_audio">Tuner sound</string>
+    <string name="set_audio_hint">Automatic: direct from the tuner to the speakers, like the original radio app; if that fails, the app plays the tuner sound itself. Applied the next time the radio starts.</string>
     <string name="set_audio_auto">Automatic</string>
-    <string name="set_audio_patch">Hardware patch</string>
-    <string name="set_audio_render">Copy (render)</string>
+    <string name="set_audio_patch">Direct</string>
+    <string name="set_audio_render">Through the app</string>
     <string name="set_audio_current">In use: %1$s</string>
     <string name="set_logos">Station logos</string>
     <string name="set_logos_hint">Logos from Radio Browser, an open community database of radio stations, found by the RDS station name.</string>
@@ -282,4 +282,10 @@
     <string name="info_others">Code, resources and data of other projects</string>
     <string name="info_others_hint">Tap one to read its licence.</string>
     <string name="info_close">Close</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">Back</string>
+    <string name="kit_options">Options</string>
+    <string name="kit_on">ON</string>
+    <string name="kit_off">OFF</string>
+    <string name="kit_page">Page %1$d of %2$d</string>
 </resources>

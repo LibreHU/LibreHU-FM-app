@@ -69,11 +69,11 @@
     <string name="set_region_brazil">브라질(확장 대역)</string>
     <string name="set_region_japan">일본</string>
     <string name="set_region_current">사용 중: %1$s–%2$s MHz, 간격 %3$d kHz, 디엠퍼시스 %4$d µs%5$s</string>
-    <string name="set_audio">오디오 경로</string>
-    <string name="set_audio_hint">자동: 순정 라디오 앱처럼 하드웨어 패치 FM 튜너 → 스피커, 안 되면 튜너 소리를 복사. 다음에 라디오를 시작할 때 적용됩니다.</string>
+    <string name="set_audio">튜너 소리</string>
+    <string name="set_audio_hint">자동: 기본 라디오 앱처럼 튜너에서 스피커로 소리를 직접 보내고, 안 되면 앱이 튜너 소리를 직접 재생합니다. 다음에 라디오를 켤 때 적용됩니다.</string>
     <string name="set_audio_auto">자동</string>
-    <string name="set_audio_patch">하드웨어 패치</string>
-    <string name="set_audio_render">복사(render)</string>
+    <string name="set_audio_patch">직접</string>
+    <string name="set_audio_render">앱을 통해</string>
     <string name="set_audio_current">사용 중: %1$s</string>
     <string name="set_logos">방송국 로고</string>
     <string name="set_logos_hint">커뮤니티가 운영하는 개방형 라디오 방송국 데이터베이스 Radio Browser에서 방송국의 RDS 이름으로 찾은 로고.</string>
@@ -278,4 +278,10 @@
     <string name="info_others">다른 프로젝트의 코드, 리소스 및 데이터</string>
     <string name="info_others_hint">항목을 누르면 라이선스를 볼 수 있습니다.</string>
     <string name="info_close">닫기</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">뒤로</string>
+    <string name="kit_options">옵션</string>
+    <string name="kit_on">켜기</string>
+    <string name="kit_off">끄기</string>
+    <string name="kit_page">%2$d페이지 중 %1$d페이지</string>
 </resources>

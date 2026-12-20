@@ -72,12 +72,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
 import org.librehu.fm.R
 import org.librehu.fm.RadioState
 import org.librehu.fm.Source
+import kotlin.math.roundToInt
 
 /*
  * The radio in LibreHU Launcher's two car styles. Factory (Modularer Infotainment-Baukasten): the frequency between
@@ -181,6 +181,7 @@ private fun FactoryFrequency(
                 fontSize = 22.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.radioStatusLive(s),
             )
         }
         FramedKey(onClick = { send(if (manual) FmService.ACTION_STEP_UP else FmService.ACTION_SEEK_UP, null) }) {
@@ -457,7 +458,7 @@ private fun AmbientFrequencies(
     Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         AmbientFrame(Modifier.weight(1f).fillMaxWidth()) {
             Row(Modifier.fillMaxSize()) {
-                AmbientSideKey(Icons.Filled.ArrowLeft) { send(FmService.ACTION_STEP_DOWN, null) }
+                AmbientSideKey(Icons.Filled.ArrowLeft, description = stringResource(R.string.step_down)) { send(FmService.ACTION_STEP_DOWN, null) }
                 Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 10.dp, vertical = 6.dp)) {
                     Text("FM", color = KitLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart))
                     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -465,12 +466,12 @@ private fun AmbientFrequencies(
                         TuningScale(s.frequency, ambient = true, modifier = Modifier.weight(1f).fillMaxWidth()) { send(FmService.ACTION_TUNE, it) }
                     }
                 }
-                AmbientSideKey(Icons.Filled.ArrowRight) { send(FmService.ACTION_STEP_UP, null) }
+                AmbientSideKey(Icons.Filled.ArrowRight, description = stringResource(R.string.step_up)) { send(FmService.ACTION_STEP_UP, null) }
             }
         }
         AmbientFrame(Modifier.weight(1f).fillMaxWidth(), glow = true) {
             Row(Modifier.fillMaxSize()) {
-                AmbientSideKey(Icons.Outlined.SkipPrevious) { send(FmService.ACTION_SEEK_DOWN, null) }
+                AmbientSideKey(Icons.Outlined.SkipPrevious, description = stringResource(R.string.seek_down)) { send(FmService.ACTION_SEEK_DOWN, null) }
                 Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp, vertical = 12.dp)) {
                     val preset = s.presets.indexOfFirst { it.frequency == s.frequency }
                     if (preset >= 0) Box(Modifier.align(Alignment.TopStart)) { NumberBadge(preset + 1, strong = true) }
@@ -495,6 +496,7 @@ private fun AmbientFrequencies(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
+                                modifier = Modifier.radioStatusLive(s),
                             )
                         }
                         // The station is also on the internet and the internet works: a small lit key offers its stream,
@@ -513,7 +515,7 @@ private fun AmbientFrequencies(
                         }
                     }
                 }
-                AmbientSideKey(Icons.Outlined.SkipNext) { send(FmService.ACTION_SEEK_UP, null) }
+                AmbientSideKey(Icons.Outlined.SkipNext, description = stringResource(R.string.seek_up)) { send(FmService.ACTION_SEEK_UP, null) }
             }
         }
     }

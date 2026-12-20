@@ -69,11 +69,11 @@
     <string name="set_region_brazil">บราซิล (ย่านขยาย)</string>
     <string name="set_region_japan">ญี่ปุ่น</string>
     <string name="set_region_current">ใช้อยู่: %1$s–%2$s MHz ระยะ %3$d kHz ลดเน้นเสียง %4$d µs%5$s</string>
-    <string name="set_audio">เส้นทางเสียง</string>
-    <string name="set_audio_hint">อัตโนมัติ: เชื่อมฮาร์ดแวร์ตัวรับ FM → ลำโพง เหมือนแอปวิทยุเดิม ถ้าไม่ได้จะคัดลอกเสียงของตัวรับ มีผลเมื่อเริ่มวิทยุครั้งถัดไป</string>
+    <string name="set_audio">เสียงจากจูนเนอร์</string>
+    <string name="set_audio_hint">อัตโนมัติ: ส่งเสียงจากจูนเนอร์ไปยังลำโพงโดยตรงเหมือนแอปวิทยุเดิม ถ้าไม่ได้ แอปจะเล่นเสียงจากจูนเนอร์เอง ใช้เมื่อเปิดวิทยุครั้งถัดไป</string>
     <string name="set_audio_auto">อัตโนมัติ</string>
-    <string name="set_audio_patch">เชื่อมฮาร์ดแวร์</string>
-    <string name="set_audio_render">คัดลอก (render)</string>
+    <string name="set_audio_patch">ส่งตรง</string>
+    <string name="set_audio_render">ผ่านแอป</string>
     <string name="set_audio_current">ใช้อยู่: %1$s</string>
     <string name="set_logos">โลโก้สถานี</string>
     <string name="set_logos_hint">โลโก้จาก Radio Browser ฐานข้อมูลสถานีวิทยุแบบเปิดที่ชุมชนดูแล ค้นหาตามชื่อ RDS ของสถานี</string>
@@ -278,4 +278,10 @@
     <string name="info_others">โค้ด ทรัพยากร และข้อมูลจากโครงการอื่น</string>
     <string name="info_others_hint">แตะรายการเพื่ออ่านสัญญาอนุญาต</string>
     <string name="info_close">ปิด</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">กลับ</string>
+    <string name="kit_options">ตัวเลือก</string>
+    <string name="kit_on">เปิด</string>
+    <string name="kit_off">ปิด</string>
+    <string name="kit_page">หน้า %1$d จาก %2$d</string>
 </resources>

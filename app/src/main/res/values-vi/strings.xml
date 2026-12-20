@@ -69,11 +69,11 @@
     <string name="set_region_brazil">Brazil (băng tần mở rộng)</string>
     <string name="set_region_japan">Nhật Bản</string>
     <string name="set_region_current">Đang dùng: %1$s–%2$s MHz, bước %3$d kHz, khử nhấn %4$d µs%5$s</string>
-    <string name="set_audio">Đường âm thanh</string>
-    <string name="set_audio_hint">Tự động: nối phần cứng bộ thu FM → loa, như ứng dụng radio gốc, nếu không thì sao chép âm thanh của bộ thu. Áp dụng ở lần bật radio tiếp theo.</string>
+    <string name="set_audio">Âm thanh bộ dò đài</string>
+    <string name="set_audio_hint">Tự động: âm thanh đi thẳng từ bộ dò đài ra loa như ứng dụng radio gốc; nếu không, ứng dụng tự phát âm thanh của bộ dò đài. Áp dụng ở lần bật radio tiếp theo.</string>
     <string name="set_audio_auto">Tự động</string>
-    <string name="set_audio_patch">Nối phần cứng</string>
-    <string name="set_audio_render">Sao chép (render)</string>
+    <string name="set_audio_patch">Trực tiếp</string>
+    <string name="set_audio_render">Qua ứng dụng</string>
     <string name="set_audio_current">Đang dùng: %1$s</string>
     <string name="set_logos">Logo đài</string>
     <string name="set_logos_hint">Logo từ Radio Browser, cơ sở dữ liệu đài radio mở do cộng đồng duy trì, được tìm theo tên RDS của đài.</string>
@@ -278,4 +278,10 @@
     <string name="info_others">Mã, tài nguyên và dữ liệu của các dự án khác</string>
     <string name="info_others_hint">Chạm vào một mục để đọc giấy phép.</string>
     <string name="info_close">Đóng</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">Quay lại</string>
+    <string name="kit_options">Tùy chọn</string>
+    <string name="kit_on">BẬT</string>
+    <string name="kit_off">TẮT</string>
+    <string name="kit_page">Trang %1$d/%2$d</string>
 </resources>

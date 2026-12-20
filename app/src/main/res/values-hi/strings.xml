@@ -69,11 +69,11 @@
     <string name="set_region_brazil">ब्राज़ील (विस्तारित बैंड)</string>
     <string name="set_region_japan">जापान</string>
     <string name="set_region_current">इस्तेमाल में: %1$s–%2$s MHz, स्टेप %3$d kHz, डी-एम्फ़ेसिस %4$d µs%5$s</string>
-    <string name="set_audio">ऑडियो पाथ</string>
-    <string name="set_audio_hint">अपने-आप: मूल रेडियो ऐप की तरह हार्डवेयर पैच FM ट्यूनर → स्पीकर, वरना ट्यूनर की आवाज़ की कॉपी। रेडियो के अगली बार शुरू होने पर लागू होता है।</string>
+    <string name="set_audio">ट्यूनर की आवाज़</string>
+    <string name="set_audio_hint">अपने-आप: मूल रेडियो ऐप की तरह ट्यूनर से सीधे स्पीकर तक आवाज़; नहीं तो ऐप खुद ट्यूनर की आवाज़ चलाता है। रेडियो के अगली बार शुरू होने पर लागू होगा।</string>
     <string name="set_audio_auto">अपने-आप</string>
-    <string name="set_audio_patch">हार्डवेयर पैच</string>
-    <string name="set_audio_render">कॉपी (render)</string>
+    <string name="set_audio_patch">सीधे</string>
+    <string name="set_audio_render">ऐप के ज़रिए</string>
     <string name="set_audio_current">इस्तेमाल में: %1$s</string>
     <string name="set_logos">स्टेशन लोगो</string>
     <string name="set_logos_hint">Radio Browser से लोगो, जो रेडियो स्टेशनों का एक खुला, समुदाय द्वारा चलाया जाने वाला डेटाबेस है, स्टेशन के RDS नाम से खोजे गए।</string>
@@ -279,4 +279,10 @@
     <string name="info_others">दूसरी परियोजनाओं का कोड, संसाधन और डेटा</string>
     <string name="info_others_hint">लाइसेंस पढ़ने के लिए किसी एक पर टैप करें।</string>
     <string name="info_close">बंद करें</string>
+    <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
+    <string name="kit_back">वापस</string>
+    <string name="kit_options">विकल्प</string>
+    <string name="kit_on">चालू</string>
+    <string name="kit_off">बंद</string>
+    <string name="kit_page">पृष्ठ %1$d / %2$d</string>
 </resources>
