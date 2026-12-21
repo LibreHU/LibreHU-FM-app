@@ -1,8 +1,6 @@
 package org.librehu.fm.ui
 
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,18 +20,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.pm.PackageInfoCompat
 import org.librehu.fm.R
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 
 /*
  * Infos: the Appropriate Legal Notices of the app (GNU AGPL v3 section 5 d) and the notices of the other projects it
@@ -90,17 +89,17 @@ fun InfoContent(modifier: Modifier = Modifier) {
     val agpl = stringResource(R.string.info_licence_text)
     val terms = stringResource(R.string.info_terms)
     LazyColumn(
-        modifier = modifier.fillMaxSize().background(infoBackground),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             Column {
-                Text(stringResource(R.string.app_name), color = infoText, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 20.sp)
+                Text(stringResource(R.string.app_name), color = infoText, style = MaterialTheme.typography.titleSmallEmphasized)
+                Text(stringResource(R.string.info_version, version), color = infoDim, style = MaterialTheme.typography.bodySmall)
             }
         }
-        item { Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium) }
+        item { Text(stringResource(R.string.info_based_on), color = infoAccent, style = MaterialTheme.typography.labelMedium) }
         item { InfoParagraph(stringResource(R.string.info_copyright)) }
         item { InfoParagraph(stringResource(R.string.info_licence)) }
         item { InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE)) }
@@ -114,8 +113,8 @@ fun InfoContent(modifier: Modifier = Modifier) {
         if (INFO_NOTICES.isNotEmpty()) {
             item {
                 Column(Modifier.padding(top = 12.dp)) {
-                    Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-                    Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 20.sp)
+                    Text(stringResource(R.string.info_others), color = infoAccent, style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.info_others_hint), color = infoDim, style = MaterialTheme.typography.bodySmall)
                 }
             }
             items(INFO_NOTICES) { n -> NoticeRow(n) { res -> shown = n.name to res } }
@@ -133,9 +132,9 @@ fun InfoColumn(modifier: Modifier = Modifier) {
     val agpl = stringResource(R.string.info_licence_text)
     val terms = stringResource(R.string.info_terms)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.app_name), color = infoText, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-        Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 20.sp)
-        Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.app_name), color = infoText, style = MaterialTheme.typography.titleSmallEmphasized)
+        Text(stringResource(R.string.info_version, version), color = infoDim, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.info_based_on), color = infoAccent, style = MaterialTheme.typography.labelMedium)
         InfoParagraph(stringResource(R.string.info_copyright))
         InfoParagraph(stringResource(R.string.info_licence))
         InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE))
@@ -145,8 +144,8 @@ fun InfoColumn(modifier: Modifier = Modifier) {
             InfoChip(terms) { shown = terms to R.raw.licence_terms }
         }
         if (INFO_NOTICES.isNotEmpty()) {
-            Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
-            Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 20.sp)
+            Text(stringResource(R.string.info_others), color = infoAccent, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.info_others_hint), color = infoDim, style = MaterialTheme.typography.bodySmall)
             INFO_NOTICES.forEach { n -> NoticeRow(n) { res -> shown = n.name to res } }
         }
     }
@@ -157,9 +156,11 @@ fun InfoColumn(modifier: Modifier = Modifier) {
 @Composable
 fun InfoDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(infoBackground)) {
-            InfoBar(stringResource(R.string.info_title), onDismiss)
-            InfoContent(Modifier.weight(1f))
+        Surface(Modifier.fillMaxSize(), color = infoBackground) {
+            Column(Modifier.fillMaxSize()) {
+                InfoBar(stringResource(R.string.info_title), onDismiss)
+                InfoContent(Modifier.weight(1f))
+            }
         }
     }
 }
@@ -175,14 +176,16 @@ private fun LicenceTextDialog(title: String, res: Int, onDismiss: () -> Unit) {
             .filter { it.isNotBlank() }
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(infoBackground)) {
-            InfoBar(title, onDismiss)
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(paragraphs) { p -> Text(p, color = infoText, fontSize = 20.sp, fontFamily = FontFamily.Monospace) }
+        Surface(Modifier.fillMaxSize(), color = infoBackground) {
+            Column(Modifier.fillMaxSize()) {
+                InfoBar(title, onDismiss)
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(paragraphs) { p -> Text(p, color = infoText, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                }
             }
         }
     }
@@ -194,46 +197,45 @@ private fun InfoBar(title: String, onClose: () -> Unit) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = infoText, fontSize = 22.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Text(title, color = infoText, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
         InfoChip(stringResource(R.string.info_close), onClick = onClose)
     }
 }
 
 @Composable
 private fun InfoParagraph(text: String) {
-    Text(text, color = infoText, fontSize = 20.sp)
+    Text(text, color = infoText, style = MaterialTheme.typography.bodySmall)
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun InfoChip(label: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .heightIn(min = 76.dp)
-            .clip(RoundedCornerShape(50))
-            .background(infoChip)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.heightIn(min = 76.dp).kitFocus(CircleShape),
+        contentPadding = PaddingValues(horizontal = 24.dp),
     ) {
-        Text(label, color = infoText, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+        Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }
 
 @Composable
 private fun NoticeRow(n: InfoNotice, open: (Int) -> Unit) {
-    val click = n.text?.let { res -> Modifier.clickable { open(res) } } ?: Modifier
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(infoChip)
-            .then(click)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(n.name, color = infoText, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-        Text("${n.author} · ${n.licence}", color = infoDim, fontSize = 20.sp)
-        n.attribution?.let { Text(it, color = infoAccent, fontSize = 20.sp) }
+    val lines: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
+            Text(n.name, color = infoText, style = MaterialTheme.typography.labelMedium)
+            Text("${n.author} · ${n.licence}", color = infoDim, style = MaterialTheme.typography.bodySmall)
+            n.attribution?.let { Text(it, color = infoAccent, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+    val m = Modifier.fillMaxWidth().heightIn(min = 76.dp)
+    val shape = MaterialTheme.shapes.large
+    val res = n.text
+    // A notice with a text to read opens it; the others are plain lines.
+    if (res != null) {
+        CarTile(onClick = { open(res) }, modifier = m, shape = shape, color = infoChip, contentColor = infoText, content = lines)
+    } else {
+        Surface(m, shape = shape, color = infoChip, contentColor = infoText, content = lines)
     }
 }

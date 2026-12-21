@@ -3,7 +3,6 @@ package org.librehu.fm.ui
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,17 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -50,10 +45,18 @@ import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,15 +66,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -162,59 +161,56 @@ fun AppShell(
         full = null
         menuShown = true
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(CarColors.Background)) {
-        val narrow = maxWidth < 600.dp
-        BackHandler(enabled = full == null) {
-            when {
-                query.isNotBlank() -> query = ""
-                narrow && !menuShown -> menuShown = true
-                else -> full = last
+    // The app's background: the container colour of the service's screens.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val narrow = maxWidth < 600.dp
+            BackHandler(enabled = full == null) {
+                when {
+                    query.isNotBlank() -> query = ""
+                    narrow && !menuShown -> menuShown = true
+                    else -> full = last
+                }
             }
-        }
-        val src = full
-        if (src != null) {
-            RadioScreen(send = send, shown = src, onSource = { full = it.also { s -> last = s } }, onMenu = toMenu)
-            return@BoxWithConstraints
-        }
-        val back: (() -> Unit)? = if (narrow) ({ menuShown = true }) else null
-        val content: @Composable () -> Unit = {
-            if (query.isNotBlank()) SearchResults(query, open) else SettingsPage(page, back, onExportLog)
-        }
-        if (narrow) {
-            if (menuShown || query.isNotBlank()) {
-                Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-                    MenuPane(radio, page, query, { query = it }, open, Modifier.weight(1f), showList = query.isBlank())
-                    if (query.isNotBlank()) Box(Modifier.weight(3f).fillMaxWidth()) { content() }
+            val src = full
+            if (src != null) {
+                RadioScreen(send = send, shown = src, onSource = { full = it.also { s -> last = s } }, onMenu = toMenu)
+                return@BoxWithConstraints
+            }
+            val back: (() -> Unit)? = if (narrow) ({ menuShown = true }) else null
+            val content: @Composable () -> Unit = {
+                if (query.isNotBlank()) SearchResults(query, open) else SettingsPage(page, back, onExportLog)
+            }
+            if (narrow) {
+                if (menuShown || query.isNotBlank()) {
+                    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+                        MenuPane(radio, page, query, { query = it }, open, Modifier.weight(1f), showList = query.isBlank())
+                        if (query.isNotBlank()) Box(Modifier.weight(3f).fillMaxWidth()) { content() }
+                    }
+                } else {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                        Box(Modifier.safeDrawingPadding().padding(horizontal = 12.dp, vertical = 8.dp)) { content() }
+                    }
                 }
             } else {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .safeDrawingPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) { content() }
-            }
-        } else {
-            val paneWidth = if (maxWidth < 1100.dp) 360.dp else 420.dp
-            Row(Modifier.fillMaxSize().safeDrawingPadding()) {
-                MenuPane(
-                    radio,
-                    page,
-                    query,
-                    { query = it },
-                    open,
-                    Modifier.width(paneWidth).fillMaxHeight().padding(start = 16.dp, top = 20.dp, bottom = 16.dp),
-                )
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(16.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(start = 24.dp, end = 24.dp, top = 16.dp),
-                ) { content() }
+                val paneWidth = if (maxWidth < 1100.dp) 360.dp else 420.dp
+                Row(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    MenuPane(
+                        radio,
+                        page,
+                        query,
+                        { query = it },
+                        open,
+                        Modifier.width(paneWidth).fillMaxHeight().padding(start = 16.dp, top = 20.dp, bottom = 16.dp),
+                    )
+                    Surface(
+                        Modifier.weight(1f).fillMaxHeight().padding(16.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surface,
+                    ) {
+                        Box(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) { content() }
+                    }
+                }
             }
         }
     }
@@ -315,46 +311,53 @@ private fun CategoryRow(
     // The current category: scrolled into view, and the first focus for the wheel and front keys.
     val view = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) runCatching { view.bringIntoView() } }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(end = 8.dp)
-            .bringIntoViewRequester(view)
-            .then(if (selected) Modifier.initialFocus(cat) else Modifier)
-            .heightIn(min = 88.dp)
-            .clip(CircleShape)
-            .background(if (selected) c.secondaryContainer else Color.Transparent)
-            .kitFocus(CircleShape)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CarTile(
+        onClick = onClick,
+        selected = selected,
+        shape = CircleShape,
+        color = if (selected) c.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) c.onSecondaryContainer else c.onSurface,
+        role = Role.Tab,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp)
+                .bringIntoViewRequester(view)
+                .then(if (selected) Modifier.initialFocus(cat) else Modifier)
+                .heightIn(min = 88.dp),
     ) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-            Icon(cat.icon, null, tint = fg, modifier = Modifier.size(28.dp))
-        }
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(cat.label),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (selected) c.onSecondaryContainer else c.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (summary.isNotEmpty()) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.size(52.dp), shape = CircleShape, color = bg, contentColor = fg) {
+                Box(contentAlignment = Alignment.Center) { Icon(cat.icon, null, modifier = Modifier.size(28.dp)) }
+            }
+            Spacer(Modifier.width(18.dp))
+            Column(Modifier.weight(1f)) {
                 Text(
-                    summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
-                    maxLines = 1,
+                    stringResource(cat.label),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) c.onSecondaryContainer else c.onSurface,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (summary.isNotEmpty()) {
+                    Text(
+                        summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
 }
 
-/** The search field, as the service's: a pill on the highest container, 76 dp high, text at the body size. */
+/**
+ * The search field, as the service's: the Material search bar's input field (Material 3 Expressive) in a pill on the
+ * highest container, 76 dp high, text at the body size. Clearing the text also leaves the field (keyboard closed).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchField(
     query: String,
@@ -362,45 +365,45 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.colorScheme
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQuery,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        shape = RoundedCornerShape(36.dp),
-        placeholder = {
-            // Smaller (down to 20 sp) rather than cut on a narrow pane.
-            Text(
-                stringResource(R.string.search_hint),
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize),
+    val shape = SearchBarDefaults.inputFieldShape
+    Surface(modifier.fillMaxWidth().heightIn(min = 76.dp).kitFocus(shape), shape = shape, color = c.surfaceContainerHighest) {
+        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQuery,
+                onSearch = {},
+                expanded = query.isNotBlank(),
+                onExpandedChange = {},
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = {
+                    // Smaller (down to 20 sp) rather than cut on a narrow pane.
+                    Text(
+                        stringResource(R.string.search_hint),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize),
+                    )
+                },
+                leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.onSurfaceVariant) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        CarIconButton(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface) { onQuery("") }
+                    }
+                },
+                colors =
+                    SearchBarDefaults.inputFieldColors(
+                        focusedTextColor = c.onSurface,
+                        unfocusedTextColor = c.onSurface,
+                        cursorColor = c.primary,
+                        focusedPlaceholderColor = c.onSurfaceVariant,
+                        unfocusedPlaceholderColor = c.onSurfaceVariant,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                    ),
             )
-        },
-        leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp)) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }, modifier = Modifier.padding(end = 4.dp)) {
-                    Icon(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface)
-                }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        colors =
-            OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = c.surfaceContainerHighest,
-                unfocusedContainerColor = c.surfaceContainerHighest,
-                focusedTextColor = c.onSurface,
-                unfocusedTextColor = c.onSurface,
-                focusedBorderColor = c.primary,
-                unfocusedBorderColor = Color.Transparent,
-                cursorColor = c.primary,
-                focusedPlaceholderColor = c.onSurfaceVariant,
-                unfocusedPlaceholderColor = c.onSurfaceVariant,
-            ),
-        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp),
-    )
+        }
+    }
 }
 
 /** Something the search finds: a category or one of its settings, by the label shown on its page. */
@@ -507,21 +510,20 @@ private fun ResultRow(
     onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 88.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .kitFocus(RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    CarTile(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = Color.Transparent,
+        contentColor = c.onSurface,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp),
     ) {
-        Icon(e.category.icon, null, tint = c.onSurfaceVariant, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(e.title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (e.path.isNotEmpty()) Text(e.path, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(e.category.icon, null, tint = c.onSurfaceVariant, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(18.dp))
+            Column(Modifier.weight(1f)) {
+                Text(e.title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (e.path.isNotEmpty()) Text(e.path, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -535,16 +537,7 @@ fun PageHeader(
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = KIT_TARGET), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
-            Box(
-                Modifier
-                    .size(KIT_TARGET)
-                    .clip(CircleShape)
-                    .kitFocus(CircleShape)
-                    .clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = c.onSurface, modifier = Modifier.size(32.dp))
-            }
+            CarIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = c.onSurface, onClick = onBack)
             Spacer(Modifier.width(8.dp))
         }
         Text(title, style = MaterialTheme.typography.headlineMedium, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -552,33 +545,33 @@ fun PageHeader(
 }
 
 /**
- * « Menu »: from the radio (full screen) to the menu with the search, the sources and the settings. [compact]: the
- * icon only (its name for a screen reader), where the source switch needs the room.
+ * « Menu »: from the radio (full screen) to the menu with the search, the sources and the settings. Material 3
+ * Expressive tonal button (shape morph on press); [compact]: the icon only (its name for a screen reader), where the
+ * source switch needs the room.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MenuButton(
     compact: Boolean,
     onClick: () -> Unit,
 ) {
-    val c = MaterialTheme.colorScheme
     val label = stringResource(R.string.menu)
-    Row(
-        Modifier
-            .heightIn(min = KIT_TARGET)
-            .widthIn(min = KIT_TARGET)
-            .clip(CircleShape)
-            .background(c.secondaryContainer)
-            .kitFocus(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .then(if (compact) Modifier.semantics { contentDescription = label } else Modifier)
-            .padding(horizontal = if (compact) 0.dp else 24.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Filled.Menu, null, tint = c.onSecondaryContainer, modifier = Modifier.size(32.dp))
-        if (!compact) {
+    if (compact) {
+        FilledTonalIconButton(
+            onClick = onClick,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.size(KIT_TARGET).kitFocus(CircleShape),
+        ) { Icon(Icons.Filled.Menu, label, modifier = Modifier.size(32.dp)) }
+    } else {
+        FilledTonalButton(
+            onClick = onClick,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = KIT_TARGET).kitFocus(CircleShape),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+        ) {
+            Icon(Icons.Filled.Menu, null, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(10.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, color = c.onSecondaryContainer, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }

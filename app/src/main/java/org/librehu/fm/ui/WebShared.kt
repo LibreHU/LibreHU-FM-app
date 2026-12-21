@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package org.librehu.fm.ui
 
 import android.content.Context
@@ -6,10 +8,6 @@ import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -41,11 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -158,7 +153,7 @@ private fun DialogKey(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = TOUCH)) { Text(label, fontSize = 20.sp) }
+    TextButton(shapes = ButtonDefaults.shapes(), onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = TOUCH)) { Text(label, style = MaterialTheme.typography.labelMedium) }
 }
 
 /** The internet station is the source and the user wants it to play (it may be connecting). */
@@ -224,7 +219,7 @@ private fun AddWebStationDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.web_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.web_add_hint), color = CarColors.TextDim, fontSize = 20.sp)
+                Text(stringResource(R.string.web_add_hint), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
                 WebField(url, { url = it }, stringResource(R.string.web_address), "https://…", KeyboardType.Uri)
                 WebField(name, { name = it }, stringResource(R.string.web_name), stringResource(R.string.web_name_hint), KeyboardType.Text)
             }
@@ -540,10 +535,10 @@ internal fun CatalogGrid(
                 if (cat.more) cat.open(cat.pick) else cat.open(CatalogPick.NONE)
             }
             Spacer(Modifier.width(16.dp))
-            Text(title, color = CarColors.Text, fontSize = 22.sp)
+            Text(title, color = CarColors.Text, style = MaterialTheme.typography.bodyMedium)
         }
         if (tiles.isEmpty()) {
-            Text(stringResource(R.string.web_catalog_loading), color = CarColors.TextDim, fontSize = 20.sp)
+            Text(stringResource(R.string.web_catalog_loading), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
             return
         }
         LazyVerticalGrid(
@@ -577,24 +572,19 @@ private fun GridTile(
                 }
             // Long names on two lines, smaller if needed; a line may end after a hyphen ("Provence-Alpes-" / "Côte d'Azur")
             // but never inside a word.
-            BasicText(
+            Text(
                 t.label.replace("-", "-\u200B"),
-                style = TextStyle(color = fg, textAlign = TextAlign.Center, lineHeight = 1.15.em),
+                color = fg,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.15.em),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
             )
-            if (t.count > 0) Text(t.count.toString(), color = fg.copy(alpha = 0.7f), fontSize = 20.sp)
+            if (t.count > 0) Text(t.count.toString(), color = fg.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
         }
     }
-    val m = modifier.height(76.dp)
-    Box(
-        m
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (chosen) CarColors.Accent else CarColors.SurfaceHigh)
-            .kitFocus()
-            .kitSelected(chosen)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { content() }
+    CarTile(onClick = onClick, selected = chosen, shape = MaterialTheme.shapes.large, modifier = modifier.height(76.dp)) {
+        Box(contentAlignment = Alignment.Center) { content() }
+    }
 }

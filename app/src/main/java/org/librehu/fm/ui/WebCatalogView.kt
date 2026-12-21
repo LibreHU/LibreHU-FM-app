@@ -1,7 +1,5 @@
 package org.librehu.fm.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,25 +14,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +37,10 @@ import org.librehu.fm.FmService
 import org.librehu.fm.R
 import org.librehu.fm.RadioState
 import org.librehu.fm.web.CatalogStation
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.PaddingValues
 
 /**
  * Radio Browser catalogue of the country of the settings: region, genre (tag) and name filters, one line per station
@@ -70,7 +67,7 @@ internal fun WebCatalogView(
             FilterChip(stringResource(R.string.web_genre), cat.genre ?: stringResource(R.string.web_genre_any), cat.genre != null, Modifier.weight(1f)) { cat.open(CatalogPick.GENRE) }
             if (cat.loading) {
                 Box(Modifier.size(TOUCH), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = CarColors.Accent, modifier = Modifier.size(30.dp))
+                    CarLoading()
                 }
             } else {
                 CarIconButton(Icons.Default.Refresh, stringResource(R.string.web_catalog_refresh), onClick = cat.refresh)
@@ -78,7 +75,7 @@ internal fun WebCatalogView(
         }
         Spacer(Modifier.size(8.dp))
         WebField(cat.query, cat.setQuery, null, stringResource(R.string.web_search), KeyboardType.Text, imeAction = ImeAction.Search)
-        Text(cat.countLine(), color = CarColors.TextDim, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
+        Text(cat.countLine(), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cat.entries, key = { it.station.uuid.ifBlank { it.station.url } }) { e ->
                 val st = e.station
@@ -97,6 +94,7 @@ internal fun WebCatalogView(
 }
 
 /** A filter key: what it filters (country, region, genre) over its value, lit when it narrows the list. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FilterChip(
     caption: String,
@@ -105,22 +103,24 @@ private fun FilterChip(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier =
-            modifier
-                .height(TOUCH)
-                .clip(RoundedCornerShape(20.dp))
-                .background(if (active) CarColors.Accent else CarColors.SurfaceHigh)
-                .clickable(onClick = onClick)
-                .padding(start = 14.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val fg = if (active) CarColors.OnAccent else CarColors.Text
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+        colors =
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor = if (active) CarColors.Accent else CarColors.SurfaceHigh,
+                contentColor = fg,
+            ),
+        modifier = modifier.height(TOUCH).kitFocus(CircleShape),
+        contentPadding = PaddingValues(start = 14.dp, end = 4.dp),
     ) {
-        val fg = if (active) CarColors.OnAccent else CarColors.Text
         Column(Modifier.weight(1f)) {
-            Text(caption, color = fg.copy(alpha = 0.75f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            BasicText(
+            Text(caption, color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
                 value,
-                style = TextStyle(color = fg, fontWeight = FontWeight.Medium),
+                color = fg,
+                style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
@@ -140,30 +140,22 @@ private fun CatalogRow(
     onPlay: () -> Unit,
     onSave: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TOUCH)
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (playing) CarColors.Accent else CarColors.SurfaceHigh)
-                .clickable(onClick = onPlay)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val fg = if (playing) CarColors.OnAccent else CarColors.Text
-        Column(Modifier.weight(1f)) {
-            Text(st.name, color = fg, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = (listOf(regionLabel) + st.tags.take(2)).filter { it.isNotBlank() }.joinToString(" · ")
-            if (sub.isNotBlank()) Text(sub, color = fg.copy(alpha = 0.75f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    CarTile(onClick = onPlay, selected = playing, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().heightIn(min = TOUCH)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val fg = if (playing) CarColors.OnAccent else CarColors.Text
+            Column(Modifier.weight(1f)) {
+                Text(st.name, color = fg, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val sub = (listOf(regionLabel) + st.tags.take(2)).filter { it.isNotBlank() }.joinToString(" · ")
+                if (sub.isNotBlank()) Text(sub, color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(8.dp))
+            val codec = st.codec.takeUnless { it.equals("UNKNOWN", true) }.orEmpty()
+            val audio = listOf(codec, if (st.bitrate > 0) "${st.bitrate}" else "").filter { it.isNotBlank() }.joinToString(" ")
+            Column(horizontalAlignment = Alignment.End) {
+                if (audio.isNotBlank()) Text(audio, color = fg, style = MaterialTheme.typography.labelMedium)
+                if (streams > 1) Text(stringResource(R.string.web_streams, streams), color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall)
+            }
+            CarIconButton(if (saved) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.web_save), tint = fg, enabled = !saved, onClick = onSave)
         }
-        Spacer(Modifier.width(8.dp))
-        val codec = st.codec.takeUnless { it.equals("UNKNOWN", true) }.orEmpty()
-        val audio = listOf(codec, if (st.bitrate > 0) "${st.bitrate}" else "").filter { it.isNotBlank() }.joinToString(" ")
-        Column(horizontalAlignment = Alignment.End) {
-            if (audio.isNotBlank()) Text(audio, color = fg, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-            if (streams > 1) Text(stringResource(R.string.web_streams, streams), color = fg.copy(alpha = 0.75f), fontSize = 20.sp)
-        }
-        CarIconButton(if (saved) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.web_save), tint = fg, enabled = !saved, onClick = onSave)
     }
 }

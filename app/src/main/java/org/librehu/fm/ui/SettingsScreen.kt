@@ -5,45 +5,35 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButton
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import android.text.format.Formatter
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -356,7 +345,8 @@ private fun LogoSection(
         )
         if (lib.running) {
             val total = lib.total
-            LinearProgressIndicator(
+            // Material 3 Expressive determinate progress: the wavy linear indicator.
+            LinearWavyProgressIndicator(
                 progress = { if (total > 0) lib.done / total.toFloat() else 0f },
                 color = CarColors.Accent,
                 trackColor = CarColors.SurfaceHigh,
@@ -417,6 +407,7 @@ private fun BodyText(text: String) {
 }
 
 /** A switch line, as the service's: the whole line toggles (a screen reader hears a switch and its state). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SwitchRow(
     label: String,
@@ -425,24 +416,34 @@ private fun SwitchRow(
     onChange: (Boolean) -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    Row(
+    val shape = MaterialTheme.shapes.largeIncreased
+    // The Material list item that toggles (its corners morph on press), the switch shows the state; a screen reader
+    // hears a switch, not the list item's default checkbox.
+    ListItem(
+        checked = checked,
+        onCheckedChange = onChange,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 88.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(c.surfaceContainerHigh)
-                .kitFocus(RoundedCornerShape(24.dp))
-                .toggleable(value = checked, role = Role.Switch) { onChange(it) }
-                .padding(horizontal = 24.dp, vertical = 12.dp),
+                .kitFocus(shape)
+                .semantics { role = Role.Switch },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         verticalAlignment = Alignment.CenterVertically,
+        supportingContent = hint?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+        shapes = ListItemDefaults.shapes(shape = shape, selectedShape = shape, focusedShape = shape),
+        colors =
+            ListItemDefaults.colors(
+                containerColor = c.surfaceContainerHigh,
+                selectedContainerColor = c.surfaceContainerHigh,
+                contentColor = c.onSurface,
+                selectedContentColor = c.onSurface,
+                supportingContentColor = c.onSurfaceVariant,
+                selectedSupportingContentColor = c.onSurfaceVariant,
+            ),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
-            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -490,7 +491,8 @@ private fun Actions(content: @Composable () -> Unit) {
     }
 }
 
-/** An action of a page: a tonal button at the car touch size. */
+/** An action of a page: a Material 3 Expressive tonal button (shape morph on press) at the car touch size. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Pill(
     label: String,
@@ -498,6 +500,7 @@ private fun Pill(
 ) {
     FilledTonalButton(
         onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.heightIn(min = KIT_TARGET).kitFocus(CircleShape),
         contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
     ) {

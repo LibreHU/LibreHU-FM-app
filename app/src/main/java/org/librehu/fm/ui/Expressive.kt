@@ -1,0 +1,271 @@
+package org.librehu.fm.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Badge
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.librehu.fm.R
+import kotlin.math.ceil
+
+/*
+ * Material 3 Expressive pieces of the radio screens (beta = M3E, 21/12/2026): connected button groups instead of the
+ * hand-made segmented pills, icon buttons whose shape morphs on press, the loading indicator instead of the spinner.
+ * Sizes stay the car's: 76 dp targets, 96 dp for play / pause, text at 20 sp seen at least.
+ */
+
+/** The smallest text size so that 20 sp are seen whatever the font size (16 sp at 130 %). */
+@Composable
+internal fun carFloor(): Int = ceil(20f / LocalDensity.current.fontScale).toInt().coerceIn(14, 20)
+
+/**
+ * A choice of views as a Material 3 Expressive connected button group (the segmented button's successor): the chosen
+ * one ticked by its colour, names on one or two lines and smaller rather than cut, icons only where there is room.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CarTabs(
+    tabs: List<CarTab>,
+    selected: Int,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit,
+) {
+    val floor = carFloor()
+    val scale = LocalDensity.current.fontScale
+    BoxWithConstraints(modifier) {
+        val icons = maxWidth / tabs.size >= 170.dp * scale
+        Row(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEachIndexed { i, t ->
+                val on = i == selected
+                val shapes = connectedShapes(i, tabs.size)
+                ToggleButton(
+                    checked = on,
+                    onCheckedChange = { onSelect(i) },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = TOUCH)
+                            .kitFocus(shapes.shape)
+                            .semantics { role = Role.Tab },
+                    shapes = shapes,
+                    colors = choiceColors(),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                ) {
+                    if (t.icon != null && icons) {
+                        Icon(t.icon, null, Modifier.size(26.dp))
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    // A name of several words may take two lines; a single word stays whole on one line and gets
+                    // smaller first (two lines broke "Internet" into "Inter" / "net", 21/12/2026).
+                    val lines = if (t.label.trim().contains(' ')) 2 else 1
+                    Text(
+                        t.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = lines,
+                        softWrap = lines > 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = floor.sp, maxFontSize = 24.sp),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (t.dot) {
+                        // The source that plays.
+                        Spacer(Modifier.width(8.dp))
+                        Badge(Modifier.size(10.dp), containerColor = LocalContentColor.current)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Play / pause: the screen's main key, filled, 96 dp, its shape morphing on press; the loading indicator while it waits. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun PlayButton(
+    playing: Boolean,
+    waiting: Boolean,
+    onClick: () -> Unit,
+) {
+    FilledIconButton(
+        onClick = onClick,
+        shapes = IconButtonDefaults.shapes(),
+        modifier =
+            Modifier
+                .size(96.dp)
+                // First focus of the wheel and front keys: play / pause.
+                .initialFocus()
+                .kitFocus(CircleShape),
+    ) {
+        if (waiting) {
+            LoadingIndicator(Modifier.size(56.dp), color = MaterialTheme.colorScheme.onPrimary)
+        } else {
+            Icon(
+                if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
+                modifier = Modifier.size(52.dp),
+            )
+        }
+    }
+}
+
+/** A transport key (seek, step, previous, next): tonal, 76 dp, shape morph on press. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun KeyButton(
+    icon: ImageVector,
+    label: Int,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.size(TOUCH).kitFocus(CircleShape),
+    ) { Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(36.dp)) }
+}
+
+/** An icon key of a panel (favourite, scan, add, import): standard icon button, 76 dp, shape morph on press. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CarIconButton(
+    icon: ImageVector,
+    description: String,
+    tint: Color = Color.Unspecified,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.size(TOUCH).kitFocus(CircleShape),
+    ) {
+        Icon(icon, description, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint, modifier = Modifier.size(34.dp))
+    }
+}
+
+/** A short wait of a panel (scan, catalogue): the Material 3 Expressive loading indicator. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CarLoading(modifier: Modifier = Modifier) {
+    LoadingIndicator(modifier.size(48.dp))
+}
+
+/**
+ * A tile or a line touched to act (station, catalogue entry, filter, search result, menu category): a Material
+ * Surface with its own click, ripple, selected state and the focus frame, never a hand-made `Box(...).clickable`.
+ * Colours: the chosen one in the accent, the others on the highest container. [onLongClick]: Surface has no long
+ * press, so the surface then takes `combinedClickable`.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun CarTile(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    shape: Shape = MaterialTheme.shapes.largeIncreased,
+    color: Color = if (selected) CarColors.Accent else CarColors.SurfaceHigh,
+    contentColor: Color = if (selected) CarColors.OnAccent else CarColors.Text,
+    role: Role = Role.Button,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val m = modifier.kitFocus(shape).kitSelected(selected).semantics { this.role = role }
+    if (onLongClick == null) {
+        Surface(selected = selected, onClick = onClick, modifier = m, shape = shape, color = color, contentColor = contentColor, content = content)
+    } else {
+        Surface(
+            modifier = m.clip(shape).combinedClickable(role = role, onClick = onClick, onLongClick = onLongClick),
+            shape = shape,
+            color = color,
+            contentColor = contentColor,
+            content = content,
+        )
+    }
+}
+
+/**
+ * A panel of the radio screens (now playing, station lists): a Material Surface on the high container, with the
+ * theme's extra-large corners (28 dp), instead of a hand-made `clip().background()`.
+ */
+@Composable
+internal fun CarPanel(
+    modifier: Modifier = Modifier,
+    padding: Dp = 24.dp,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.padding(padding), verticalArrangement = verticalArrangement, content = content)
+    }
+}
+
+/** A short state shown, not touched (RDS flags, codec and bit rate): a Material Surface pill; [strong] in the primary colour. */
+@Composable
+internal fun StatusPill(
+    label: String,
+    modifier: Modifier = Modifier,
+    strong: Boolean = false,
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        modifier,
+        shape = CircleShape,
+        color = if (strong) c.primary else c.surfaceContainerHighest,
+        contentColor = if (strong) c.onPrimary else c.onSurfaceVariant,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+    }
+}
