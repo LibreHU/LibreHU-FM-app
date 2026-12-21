@@ -1,10 +1,11 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package org.librehu.fm.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,17 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Refresh
@@ -38,11 +34,10 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,16 +50,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -72,7 +68,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,6 +80,9 @@ import org.librehu.fm.Source
 import org.librehu.fm.Station
 import org.librehu.fm.StationLogos
 import kotlin.math.roundToInt
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
 
 /**
  * The radio, full screen: now-playing card with transport controls, presets / stations beside it (one column on a
@@ -102,7 +100,6 @@ fun RadioScreen(
     val screen =
         Modifier
             .fillMaxSize()
-            .background(CarColors.Background)
             .safeDrawingPadding()
             .padding(16.dp)
     when (shown) {
@@ -145,7 +142,7 @@ internal fun PlayerLayout(
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NowPlaying(
     s: RadioState,
@@ -154,14 +151,7 @@ private fun NowPlaying(
     onSource: (Source) -> Unit,
     modifier: Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarColors.Surface)
-                .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
+    CarPanel(modifier, padding = 24.dp, verticalArrangement = Arrangement.SpaceBetween) {
         Column {
             SourceHeader(Source.FM, s, onSource, onSettings)
             Spacer(Modifier.height(HEADER_GAP))
@@ -173,22 +163,21 @@ private fun NowPlaying(
                     Text(
                         Band.format(s.frequency),
                         color = CarColors.Text,
-                        fontWeight = FontWeight.Light,
+                        style = MaterialTheme.typography.displayLargeEmphasized,
                         maxLines = 1,
                         softWrap = false,
                         autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 80.sp),
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("MHz", color = CarColors.TextDim, fontSize = 24.sp, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
+                    Text("MHz", color = CarColors.TextDim, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     s.title.ifBlank { " " },
                     color = CarColors.Text,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -207,7 +196,7 @@ private fun NowPlaying(
                     else -> " "
                 },
                 color = if (s.error.isNotEmpty() || !s.available || s.alarm) MaterialTheme.colorScheme.error else CarColors.TextDim,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.radioStatusLive(s),
@@ -230,34 +219,12 @@ private fun NowPlaying(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundButton(Icons.Default.SkipPrevious, R.string.seek_down) { send(FmService.ACTION_SEEK_DOWN, null) }
-            RoundButton(Icons.Default.ChevronLeft, R.string.step_down) { send(FmService.ACTION_STEP_DOWN, null) }
-            Box(
-                modifier =
-                    Modifier
-                        .size(96.dp)
-                        // First focus of the wheel and front keys: play / pause.
-                        .initialFocus()
-                        .clip(CircleShape)
-                        .background(CarColors.Accent)
-                        .kitFocus(CircleShape)
-                        // FM screen: play means FM, even when an internet station played last.
-                        .clickable(role = Role.Button) { send(if (s.poweredOn) FmService.ACTION_PAUSE else FmService.ACTION_PLAY_FM, null) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (s.busy) {
-                    CircularProgressIndicator(color = CarColors.OnAccent, modifier = Modifier.size(40.dp))
-                } else {
-                    Icon(
-                        if (s.poweredOn) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = stringResource(if (s.poweredOn) R.string.pause else R.string.play),
-                        tint = CarColors.OnAccent,
-                        modifier = Modifier.size(52.dp),
-                    )
-                }
-            }
-            RoundButton(Icons.Default.ChevronRight, R.string.step_up) { send(FmService.ACTION_STEP_UP, null) }
-            RoundButton(Icons.Default.SkipNext, R.string.seek_up) { send(FmService.ACTION_SEEK_UP, null) }
+            KeyButton(Icons.Default.SkipPrevious, R.string.seek_down) { send(FmService.ACTION_SEEK_DOWN, null) }
+            KeyButton(Icons.Default.ChevronLeft, R.string.step_down) { send(FmService.ACTION_STEP_DOWN, null) }
+            // FM screen: play means FM, even when an internet station played last.
+            PlayButton(playing = s.poweredOn, waiting = s.busy) { send(if (s.poweredOn) FmService.ACTION_PAUSE else FmService.ACTION_PLAY_FM, null) }
+            KeyButton(Icons.Default.ChevronRight, R.string.step_up) { send(FmService.ACTION_STEP_UP, null) }
+            KeyButton(Icons.Default.SkipNext, R.string.seek_up) { send(FmService.ACTION_SEEK_UP, null) }
         }
     }
 }
@@ -306,24 +273,14 @@ private fun Badge(
     strong: Boolean,
 ) {
     Spacer(Modifier.width(10.dp))
-    Text(
-        label,
-        color = if (strong) CarColors.OnAccent else CarColors.TextDim,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1,
-        modifier =
-            Modifier
-                .clip(RoundedCornerShape(50))
-                .background(if (strong) CarColors.Accent else CarColors.SurfaceHigh)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
+    StatusPill(label, strong = strong)
 }
 
 /**
  * Station logo when found, else a radio icon, on a light tile (most logos are made for light backgrounds). A touch
  * lets choose a picture for this frequency, or go back to the automatic logo.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StationLogo(s: RadioState) {
     val context = LocalContext.current
@@ -334,22 +291,31 @@ private fun StationLogo(s: RadioState) {
             if (uri != null) Thread({ logos.setManual(s.frequency, uri) }, "logo").start()
         }
     val logo = s.logo
-    Box(
+    val pickLabel = stringResource(R.string.logo_pick)
+    // No logo: the radio icon in a Material 3 Expressive shape (decorative); a logo on a white tile.
+    Surface(
+        onClick = { menu = true },
         modifier =
             Modifier
                 .size(112.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(if (logo != null) Color.White else CarColors.SurfaceHigh)
-                .kitFocus(RoundedCornerShape(24.dp))
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.logo_pick)) { menu = true }
-                .padding(if (logo != null) 8.dp else 28.dp),
-        contentAlignment = Alignment.Center,
+                .kitFocus(MaterialTheme.shapes.largeIncreased)
+                .semantics {
+                    role = Role.Button
+                    onClick(label = pickLabel) {
+                        menu = true
+                        true
+                    }
+                },
+        shape = if (logo != null) MaterialTheme.shapes.largeIncreased else MaterialShapes.Cookie9Sided.toShape(),
+        color = if (logo != null) Color.White else MaterialTheme.colorScheme.primaryContainer,
     ) {
-        if (logo != null) {
-            val image = remember(logo) { logo.asImageBitmap() }
-            Image(image, contentDescription = s.title, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-        } else {
-            Icon(Icons.Default.Radio, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.fillMaxSize())
+        Box(Modifier.padding(if (logo != null) 8.dp else 28.dp), contentAlignment = Alignment.Center) {
+            if (logo != null) {
+                val image = remember(logo) { logo.asImageBitmap() }
+                Image(image, contentDescription = s.title, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            } else {
+                Icon(Icons.Default.Radio, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxSize())
+            }
         }
     }
     if (menu) {
@@ -359,19 +325,19 @@ private fun StationLogo(s: RadioState) {
             title = { Text(stringResource(R.string.logo_title, Band.format(s.frequency))) },
             text = { Text(stringResource(R.string.logo_hint)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(shapes = ButtonDefaults.shapes(), onClick = {
                     menu = false
                     pick.launch("image/*")
                 }) { Text(stringResource(R.string.logo_pick)) }
             },
             dismissButton = {
                 if (manual) {
-                    TextButton(onClick = {
+                    TextButton(shapes = ButtonDefaults.shapes(), onClick = {
                         menu = false
                         logos.clearManual(s.frequency)
                     }) { Text(stringResource(R.string.logo_auto)) }
                 } else {
-                    TextButton(onClick = { menu = false }) { Text(stringResource(android.R.string.cancel)) }
+                    TextButton(shapes = ButtonDefaults.shapes(), onClick = { menu = false }) { Text(stringResource(android.R.string.cancel)) }
                 }
             },
         )
@@ -395,17 +361,12 @@ private fun TunerBar(
                 dragging = -1f
             },
             valueRange = Band.MIN.toFloat()..Band.MAX.toFloat(),
-            colors =
-                SliderDefaults.colors(
-                    thumbColor = CarColors.Accent,
-                    activeTrackColor = CarColors.Accent,
-                    inactiveTrackColor = CarColors.SurfaceHigh,
-                ),
+            modifier = Modifier.heightIn(min = TOUCH),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Band.format(Band.MIN), color = CarColors.TextDim, fontSize = 20.sp)
-            if (dragging >= 0) Text(Band.format(shown), color = CarColors.Accent, fontSize = 20.sp)
-            Text(Band.format(Band.MAX), color = CarColors.TextDim, fontSize = 20.sp)
+            Text(Band.format(Band.MIN), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
+            if (dragging >= 0) Text(Band.format(shown), color = CarColors.Accent, style = MaterialTheme.typography.bodySmall)
+            Text(Band.format(Band.MAX), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -417,13 +378,7 @@ private fun StationPanel(
     modifier: Modifier,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    Column(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarColors.Surface)
-                .padding(16.dp),
-    ) {
+    CarPanel(modifier, padding = 16.dp) {
         PanelHeader(
             { m ->
                     CarTabs(
@@ -453,7 +408,7 @@ private fun StationPanel(
             Text(
                 stringResource(if (tab == 0) R.string.no_favorites else R.string.no_stations),
                 color = CarColors.TextDim,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(16.dp),
             )
         } else {
@@ -478,44 +433,14 @@ private fun StationTile(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(96.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(if (selected) CarColors.Accent else CarColors.SurfaceHigh)
-                .kitFocus(RoundedCornerShape(20.dp))
-                .kitSelected(selected)
-                .clickable(role = Role.Button, onClick = onClick)
-                .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        val fg = if (selected) CarColors.OnAccent else CarColors.Text
-        Text(Band.format(st.frequency), color = fg, fontSize = 28.sp, fontWeight = FontWeight.Medium)
-        if (st.name.isNotBlank()) {
-            Text(st.name, color = fg, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    CarTile(onClick = onClick, selected = selected, modifier = Modifier.fillMaxWidth().height(96.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.Center) {
+            val fg = if (selected) CarColors.OnAccent else CarColors.Text
+            Text(Band.format(st.frequency), color = fg, style = MaterialTheme.typography.titleLargeEmphasized)
+            if (st.name.isNotBlank()) {
+                Text(st.name, color = fg, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
-    }
-}
-
-@Composable
-private fun RoundButton(
-    icon: ImageVector,
-    label: Int,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier =
-            Modifier
-                .size(TOUCH)
-                .clip(CircleShape)
-                .background(CarColors.SurfaceHigh)
-                .kitFocus(CircleShape)
-                .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = stringResource(label), tint = CarColors.Text, modifier = Modifier.size(36.dp))
     }
 }
 

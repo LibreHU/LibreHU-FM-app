@@ -164,31 +164,49 @@ private fun sans(w: Int) = Font(R.font.google_sans_flex, FontWeight(w), variatio
 
 internal val GoogleSans = FontFamily(sans(400), sans(500), sans(600), sans(700))
 
-private fun style(
-    size: Int,
-    line: Int,
-    weight: Int = 400,
-) = TextStyle(fontFamily = GoogleSans, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
-
-/** The Material type scale, enlarged for a car screen seen from the driver's seat (body 24 sp, nothing under 20 sp). */
-internal val CarTypography =
-    Typography(
-        displayLarge = style(72, 80),
-        displayMedium = style(60, 68),
-        displaySmall = style(52, 60),
-        headlineLarge = style(44, 52),
-        headlineMedium = style(36, 44),
-        headlineSmall = style(30, 38),
-        titleLarge = style(28, 36, 500),
-        titleMedium = style(26, 32, 500),
-        titleSmall = style(24, 30, 500),
-        bodyLarge = style(24, 32),
-        bodyMedium = style(22, 30),
-        bodySmall = style(20, 28),
-        labelLarge = style(22, 28, 500),
-        labelMedium = style(20, 26, 500),
-        labelSmall = style(20, 26, 500),
-    )
+/**
+ * The Material type scale (with its emphasized styles, Material 3 Expressive) in Google Sans Flex, enlarged for a car
+ * screen seen from the driver's seat: body 24 sp, nothing under 20 sp. Weights and letter spacing stay Material's.
+ */
+internal val CarTypography: Typography =
+    Typography().let { t ->
+        fun TextStyle.at(
+            size: Int,
+            line: Int,
+        ) = copy(fontFamily = GoogleSans, fontSize = size.sp, lineHeight = line.sp)
+        Typography(
+            displayLarge = t.displayLarge.at(72, 80),
+            displayMedium = t.displayMedium.at(60, 68),
+            displaySmall = t.displaySmall.at(52, 60),
+            headlineLarge = t.headlineLarge.at(44, 52),
+            headlineMedium = t.headlineMedium.at(36, 44),
+            headlineSmall = t.headlineSmall.at(30, 38),
+            titleLarge = t.titleLarge.at(28, 36),
+            titleMedium = t.titleMedium.at(26, 32),
+            titleSmall = t.titleSmall.at(24, 30),
+            bodyLarge = t.bodyLarge.at(24, 32),
+            bodyMedium = t.bodyMedium.at(22, 30),
+            bodySmall = t.bodySmall.at(20, 28),
+            labelLarge = t.labelLarge.at(22, 28),
+            labelMedium = t.labelMedium.at(20, 26),
+            labelSmall = t.labelSmall.at(20, 26),
+            displayLargeEmphasized = t.displayLargeEmphasized.at(72, 80),
+            displayMediumEmphasized = t.displayMediumEmphasized.at(60, 68),
+            displaySmallEmphasized = t.displaySmallEmphasized.at(52, 60),
+            headlineLargeEmphasized = t.headlineLargeEmphasized.at(44, 52),
+            headlineMediumEmphasized = t.headlineMediumEmphasized.at(36, 44),
+            headlineSmallEmphasized = t.headlineSmallEmphasized.at(30, 38),
+            titleLargeEmphasized = t.titleLargeEmphasized.at(28, 36),
+            titleMediumEmphasized = t.titleMediumEmphasized.at(26, 32),
+            titleSmallEmphasized = t.titleSmallEmphasized.at(24, 30),
+            bodyLargeEmphasized = t.bodyLargeEmphasized.at(24, 32),
+            bodyMediumEmphasized = t.bodyMediumEmphasized.at(22, 30),
+            bodySmallEmphasized = t.bodySmallEmphasized.at(20, 28),
+            labelLargeEmphasized = t.labelLargeEmphasized.at(22, 28),
+            labelMediumEmphasized = t.labelMediumEmphasized.at(20, 26),
+            labelSmallEmphasized = t.labelSmallEmphasized.at(20, 26),
+        )
+    }
 
 /** Light / dark and accent from [ThemeFollower] (headlights → night mode, or the launcher's theme). */
 object CarThemeState {

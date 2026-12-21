@@ -1,57 +1,35 @@
 package org.librehu.fm.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CellTower
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,20 +39,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.librehu.fm.FmService
 import org.librehu.fm.R
 import org.librehu.fm.RadioState
@@ -142,13 +118,14 @@ private fun DabHelp(
 ) {
     val context = LocalContext.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(dabLine(context, s), color = color, fontSize = 20.sp)
+        Text(dabLine(context, s), color = color, style = MaterialTheme.typography.bodySmall)
         if (s.dabStatus == DabStatus.NO_DONGLE || s.dabStatus == DabStatus.UNSUPPORTED) {
-            Text(stringResource(R.string.dab_no_dongle_hint), color = dim, fontSize = 20.sp)
+            Text(stringResource(R.string.dab_no_dongle_hint), color = dim, style = MaterialTheme.typography.bodySmall)
         }
         val scan = s.dabScan
         if (scan != null && scan.total > 0) {
-            LinearProgressIndicator(
+            // Material 3 Expressive determinate progress: the wavy linear indicator.
+            LinearWavyProgressIndicator(
                 progress = { (scan.index + 1f) / scan.total },
                 color = CarColors.Accent,
                 trackColor = dim.copy(alpha = 0.3f),
@@ -187,14 +164,7 @@ private fun DabNowPlaying(
     val context = LocalContext.current
     val active = s.source == Source.DAB
     val st = s.dab
-    Column(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarColors.Surface)
-                .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
+    CarPanel(modifier, padding = 24.dp, verticalArrangement = Arrangement.SpaceBetween) {
         Column {
             SourceHeader(Source.DAB, s, onSource, onSettings)
             Spacer(Modifier.height(HEADER_GAP))
@@ -205,15 +175,13 @@ private fun DabNowPlaying(
                     Text(
                         st?.name ?: stringResource(R.string.dab_radio),
                         color = CarColors.Text,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (st != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(dabInfo(st), color = CarColors.TextDim, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Text(dabInfo(st), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             if (active && s.dabWanted && s.dabStatus != DabStatus.NO_DONGLE) {
                                 Spacer(Modifier.width(10.dp))
                                 SignalBars(s.dabBars, CarColors.Text, CarColors.TextDim.copy(alpha = 0.4f))
@@ -223,37 +191,16 @@ private fun DabNowPlaying(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(dabShownLine(s).ifBlank { " " }, color = CarColors.TextDim, fontSize = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(dabShownLine(s).ifBlank { " " }, color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WebRoundButton(Icons.Default.SkipPrevious, R.string.previous) { dabStep(context, s, false) }
-            Box(
-                modifier =
-                    Modifier
-                        .size(96.dp)
-                        // First focus of the wheel and front keys: play / pause.
-                        .initialFocus()
-                        .clip(CircleShape)
-                        .background(CarColors.Accent)
-                        .clickable { dabToggle(context, s, send) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (s.dabActive && s.dabStatus == DabStatus.TUNING) {
-                    CircularProgressIndicator(color = CarColors.OnAccent, modifier = Modifier.size(40.dp))
-                } else {
-                    Icon(
-                        if (s.dabActive) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = stringResource(if (s.dabActive) R.string.pause else R.string.play),
-                        tint = CarColors.OnAccent,
-                        modifier = Modifier.size(52.dp),
-                    )
-                }
-            }
-            WebRoundButton(Icons.Default.SkipNext, R.string.next) { dabStep(context, s, true) }
+            KeyButton(Icons.Default.SkipPrevious, R.string.previous) { dabStep(context, s, false) }
+            PlayButton(playing = s.dabActive, waiting = s.dabActive && s.dabStatus == DabStatus.TUNING) { dabToggle(context, s, send) }
+            KeyButton(Icons.Default.SkipNext, R.string.next) { dabStep(context, s, true) }
         }
     }
 }
@@ -262,26 +209,26 @@ private fun DabNowPlaying(
  * The picture sent with the sound (slideshow) when there is one, else the tower: the same box as the FM and internet
  * logos in the modern look ([rounded]: 112 dp, 24 dp corners, 28 dp around the icon), framed in LHU-Link.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DabPicture(
     picture: android.graphics.Bitmap?,
     size: Dp,
     rounded: Boolean,
 ) {
-    Box(
-        Modifier
-            .size(size)
-            .clip(if (rounded) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp))
-            .background(if (rounded) CarColors.SurfaceHigh else Color.Transparent)
-            .then(if (rounded) Modifier else Modifier.border(BorderStroke(1.dp, CarColors.Accent)))
-            .padding(if (picture != null) 8.dp else if (rounded) 28.dp else 1.dp),
-        contentAlignment = Alignment.Center,
+    // No picture: the mast in a Material 3 Expressive shape (decorative); a slideshow picture on a rounded tile.
+    Surface(
+        Modifier.size(size),
+        shape = if (picture != null) MaterialTheme.shapes.largeIncreased else MaterialShapes.Cookie9Sided.toShape(),
+        color = if (picture != null) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.primaryContainer,
     ) {
-        if (picture != null) {
-            val image = remember(picture) { picture.asImageBitmap() }
-            Image(image, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-        } else {
-            Icon(Icons.Default.CellTower, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.fillMaxSize())
+        Box(Modifier.padding(if (picture != null) 8.dp else if (rounded) 28.dp else 1.dp), contentAlignment = Alignment.Center) {
+            if (picture != null) {
+                val image = remember(picture) { picture.asImageBitmap() }
+                Image(image, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            } else {
+                Icon(Icons.Default.CellTower, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }
@@ -295,13 +242,7 @@ private fun DabPanel(
 ) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(if (s.dabFavourites.isEmpty()) 1 else 0) }
-    Column(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarColors.Surface)
-                .padding(16.dp),
-    ) {
+    CarPanel(modifier, padding = 16.dp) {
         PanelHeader(
             { m ->
                     CarTabs(
@@ -321,7 +262,7 @@ private fun DabPanel(
                 ) { send(FmService.ACTION_DAB_FAVOURITE, null) }
                 if (s.dabStatus == DabStatus.SCANNING) {
                     Box(Modifier.size(TOUCH), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = CarColors.Accent, modifier = Modifier.size(30.dp))
+                        CarLoading()
                     }
                 } else {
                     val canScan = s.dabStatus != DabStatus.NO_DONGLE && s.dabStatus != DabStatus.UNSUPPORTED
@@ -341,7 +282,7 @@ private fun DabPanel(
                 Text(
                     stringResource(if (tab == 0 && s.dabStations.isNotEmpty()) R.string.no_favorites else R.string.dab_no_stations),
                     color = CarColors.TextDim,
-                    fontSize = 20.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(16.dp),
                 )
 
@@ -366,19 +307,11 @@ private fun DabTile(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(96.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(if (selected) CarColors.Accent else CarColors.SurfaceHigh)
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        val fg = if (selected) CarColors.OnAccent else CarColors.Text
-        Text(st.name, color = fg, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(listOf(st.ensemble, st.channel).filter { it.isNotBlank() }.joinToString(" · "), color = fg.copy(alpha = 0.8f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    CarTile(onClick = onClick, selected = selected, modifier = Modifier.fillMaxWidth().height(96.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.Center) {
+            val fg = if (selected) CarColors.OnAccent else CarColors.Text
+            Text(st.name, color = fg, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(listOf(st.ensemble, st.channel).filter { it.isNotBlank() }.joinToString(" · "), color = fg.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

@@ -1,7 +1,6 @@
 package org.librehu.fm.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -11,13 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
@@ -43,15 +39,6 @@ internal fun Modifier.kitFocus(shape: Shape = RoundedCornerShape(16.dp)): Modifi
 
 /** LibreHU: tells a screen reader that this line, key or tile is the selected one. */
 internal fun Modifier.kitSelected(selected: Boolean): Modifier = if (selected) semantics { this.selected = true } else this
-
-/** Rounded corners of a panel. */
-internal fun carShape(radius: Dp): Shape = RoundedCornerShape(radius)
-
-/** A panel's background: [color], rounded. */
-internal fun Modifier.carPanel(
-    radius: Dp = 28.dp,
-    color: Color = CarColors.Surface,
-): Modifier = clip(RoundedCornerShape(radius)).background(color)
 
 /** The Material dialog (kept under this name for the screens that call it). */
 @Composable
