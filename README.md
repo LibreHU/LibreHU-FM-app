@@ -179,19 +179,22 @@ liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas e
 
 Onglet **DAB+** (entre FM et Internet) dès qu'une clé DAB+ USB a été branchée ; touche **DAB+** dans les styles
 Modularer Infotainment-Baukasten et LHU-Link. Moteur : [DABplay+](https://github.com/jvspier/dabplayplus) de jvspier
-(licence MIT, Kotlin pur, sans code natif), repris dans [`dab/`](dab/README.md) : la clé envoie le multiplex brut,
-l'autoradio décode (FIC, super-trames DAB+ en AAC par `MediaCodec`, MP2 pour le DAB).
+(licence MIT, Kotlin pur), repris dans [`dab/`](dab/README.md) : la clé envoie le multiplex brut, l'autoradio décode
+(FIC, super-trames DAB+ en AAC par `MediaCodec`, MP2 pour le DAB). Pour les clés RTL-SDR, qui n'envoient que le signal
+radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README.md#clés-rtl-sdr-driver-rtlsdr)).
 
 | Clé | USB | État |
 |---|---|---|
 | wRadio **C100 / DTR-100** (XTRONS USBDAB01, Joying, Pumpkin Y0251, Dasaita…) | `16c0:05dc` | testée sur autoradio par l'auteur de DABplay+ ; pas encore sur l'UJC201 |
 | **Si4684** (Eonon A503, XFA-DAB220) | `1a86:5537` | non testée |
 | **Siano SMS2160** (Rhine800, Denver TDMB) | `187f:0800`, `0700`, `0802` | non testée |
-| Siano SMS2270 « Rio », RTL-SDR, clés vues comme une clé USB de stockage (AP8224, Dension) | — | non prises en charge |
+| **RTL2832U / RTL-SDR** (clés TNT, RTL-SDR Blog V3 et V4, NOXON DAB Stick… ; tuner R820T, R828D, E4000, FC0012, FC0013) | `0bda:2832`, `0bda:2838` et 40 autres | **bêta**, essayée avec des signaux fabriqués seulement, jamais avec une vraie clé |
+| Siano SMS2270 « Rio », clés vues comme une clé USB de stockage (AP8224, Dension) | — | non prises en charge |
 
 - **Brancher** : Android demande l'accès à la clé (cocher « utiliser par défaut » : plus de question aux démarrages
   suivants). La première fois, recherche automatique de la bande III (canaux 5A à 13F) ; ⟳ la relance. L'antenne DAB
-  se branche sur la prise SMA de la clé.
+  se branche sur la prise SMA ou MCX de la clé. Antenne active sur une clé RTL-SDR Blog V3 / V4 : « Alimentation de
+  l'antenne DAB+ », page Réception (coupée par défaut).
 - **Écouter** : favoris (étoile) puis toutes les stations, ⏮ ⏭ et touches du volant d'une station à l'autre (favoris
   d'abord), texte de la station (DLS ; les « Artiste – Titre » vont dans l'historique des titres), image du diaporama,
   barres de signal, multiplex et débit ; **suivi de la station** sur un autre multiplex quand le signal se perd,
@@ -385,6 +388,9 @@ ci-dessous ; ils gardent leur licence.
 - [DABplay+](https://github.com/jvspier/dabplayplus) de **jvspier** (MIT) : tout le moteur DAB+ (`dab/`, voir
   [dab/README.md](dab/README.md)) et la base de la clé USB et du focus audio
   (`app/src/main/java/org/librehu/fm/dab/DabRadio.kt`).
+- [rtl-sdr](https://github.com/rtlsdrblog/rtl-sdr-blog) de **Steve Markgraf, Dimitri Stolnikov**, Osmocom et
+  **RTL-SDR Blog** (GPL-2.0-or-later) et [libusb](https://github.com/libusb/libusb) (LGPL-2.1-or-later) : accès aux clés
+  RTL-SDR, `dab/driver-rtlsdr/src/main/cpp/third_party/` ([README](dab/driver-rtlsdr/src/main/cpp/third_party/README.md)).
 - **JNI FM d'AOSP** (The Android Open Source Project, Apache 2.0), version
   [LineageOS FMRadio](https://github.com/LineageOS/android_packages_apps_FMRadio/tree/lineage-16.0/jni/fmr) :
   `app/src/main/cpp/fmr/` ([README](app/src/main/cpp/fmr/README.md)), avis dans `third_party/AOSP-NOTICE.txt`.

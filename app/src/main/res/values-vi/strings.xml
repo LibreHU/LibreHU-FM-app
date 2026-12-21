@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Dò và quét chỉ dừng ở đài địa phương (khoảng 25 dBµV), không dừng ở đài ở xa (DX)</string>
     <string name="set_antenna_power">Bộ khuếch đại ăng-ten</string>
     <string name="set_antenna_power_hint">Cấp nguồn ăng-ten (MCU 43) khi radio FM đang phát, cho ăng-ten chủ động hoặc bộ khuếch đại ăng-ten. Tắt: ăng-ten thụ động, hoặc thu FM sạch hơn khi không có bộ khuếch đại</string>
+    <string name="set_dab_power">Cấp nguồn ăng-ten DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V trong cáp cho ăng-ten chủ động (RTL-SDR Blog V3 hoặc V4). Để tắt với ăng-ten thụ động.</string>
     <string name="set_history">Bài hát đã nghe</string>
     <string name="set_history_hint">Nghệ sĩ và tên bài do đài gắn thẻ (RT+), kèm giờ.</string>
     <string name="set_history_empty">Chưa có: đài cần gửi RT+.</string>
@@ -252,7 +254,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Hãy cắm đầu thu USB DAB+</string>
-    <string name="dab_no_dongle_hint">Đầu thu được hỗ trợ: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. Ăng-ten DAB cắm vào cổng SMA của đầu thu.</string>
+    <string name="dab_no_dongle_hint">Đầu thu được hỗ trợ: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). Ăng-ten DAB cắm vào cổng SMA / MCX của đầu thu.</string>
     <string name="dab_unsupported">Thiết bị USB này không phải đầu thu DAB+ được hỗ trợ</string>
     <string name="dab_not_responding">Đầu thu DAB+ không phản hồi: đang kết nối lại…</string>
     <string name="dab_scanning">Đang tìm đài: kênh %1$s (%2$d/%3$d), đã tìm thấy %4$d</string>

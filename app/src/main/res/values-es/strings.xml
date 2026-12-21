@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">La búsqueda y la exploración solo se detienen en emisoras locales (unos 25 dBµV), no en las lejanas (DX)</string>
     <string name="set_antenna_power">Amplificador de antena</string>
     <string name="set_antenna_power_hint">Alimentación de la antena (MCU 43) mientras suena la radio FM, para una antena activa o un amplificador de antena. Desactivado: antena pasiva, o una recepción FM más limpia sin el amplificador</string>
+    <string name="set_dab_power">Alimentación de la antena DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V en el cable para una antena activa (RTL-SDR Blog V3 o V4). Dejar desactivado con una antena pasiva.</string>
     <string name="set_history">Canciones escuchadas</string>
     <string name="set_history_hint">Artista y título etiquetados por las emisoras (RT+), con la hora.</string>
     <string name="set_history_empty">Ninguna todavía: la emisora debe enviar RT+.</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Conecta un receptor USB DAB+</string>
-    <string name="dab_no_dongle_hint">Receptores compatibles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. La antena DAB va en la toma SMA del receptor.</string>
+    <string name="dab_no_dongle_hint">Receptores compatibles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). La antena DAB va en la toma SMA / MCX del receptor.</string>
     <string name="dab_unsupported">Este dispositivo USB no es un receptor DAB+ compatible</string>
     <string name="dab_not_responding">El receptor DAB+ no responde: reconectando…</string>
     <string name="dab_scanning">Buscando emisoras: canal %1$s (%2$d/%3$d), %4$d encontradas</string>

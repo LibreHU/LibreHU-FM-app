@@ -1,6 +1,7 @@
 package io.github.jvspier.dabplay.engine
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -27,5 +28,14 @@ class DriverRegistryTest {
     @Test fun theOtherFamiliesHaveTheirOwnIds() {
         assertTrue(DriverRegistry.fits(DongleKind.SIANO, emptyList()))
         assertTrue(DriverRegistry.fits(DongleKind.SI4684, emptyList()))
+    }
+
+    @Test fun rtlSdrSticksByTheirIdsAndTheirSampleEndpoint() {
+        assertEquals(DongleKind.RTLSDR, DriverRegistry.kindOf(0x0bda, 0x2838))      // RTL-SDR Blog V3, V4 and most others
+        assertEquals(DongleKind.RTLSDR, DriverRegistry.kindOf(0x0bda, 0x2832))
+        assertEquals(null, DriverRegistry.kindOf(0x0bda, 0x8152))                   // Realtek's network adapter
+        assertTrue(DriverRegistry.fits(DongleKind.RTLSDR, listOf(EndpointInfo(0x81, bulk = true))))
+        assertFalse(DriverRegistry.fits(DongleKind.RTLSDR, listOf(EndpointInfo(0x81, bulk = false))))
+        assertFalse(DriverRegistry.fits(DongleKind.RTLSDR, emptyList()))
     }
 }

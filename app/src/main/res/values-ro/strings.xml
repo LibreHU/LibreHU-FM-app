@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Căutarea și scanarea se opresc doar pe posturi locale (circa 25 dBµV), nu pe cele îndepărtate (DX)</string>
     <string name="set_antenna_power">Amplificator de antenă</string>
     <string name="set_antenna_power_hint">Alimentarea antenei (MCU 43) cât timp cântă radioul FM, pentru o antenă activă sau un amplificator de antenă. Oprit: antenă pasivă, sau o recepție FM mai curată fără amplificator</string>
+    <string name="set_dab_power">Alimentarea antenei DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V în cablu pentru o antenă activă (RTL-SDR Blog V3 sau V4). Lăsați oprit cu o antenă pasivă.</string>
     <string name="set_history">Melodii ascultate</string>
     <string name="set_history_hint">Artist și titlu marcate de posturi (RT+), cu ora.</string>
     <string name="set_history_empty">Încă niciuna: postul trebuie să trimită RT+.</string>
@@ -254,7 +256,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Conectează un receptor USB DAB+</string>
-    <string name="dab_no_dongle_hint">Receptoare compatibile: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. Antena DAB se conectează la mufa SMA a receptorului.</string>
+    <string name="dab_no_dongle_hint">Receptoare compatibile: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). Antena DAB se conectează la mufa SMA / MCX a receptorului.</string>
     <string name="dab_unsupported">Acest dispozitiv USB nu e un receptor DAB+ compatibil</string>
     <string name="dab_not_responding">Receptorul DAB+ nu răspunde: reconectare…</string>
     <string name="dab_scanning">Se caută posturi: canalul %1$s (%2$d/%3$d), găsite: %4$d</string>

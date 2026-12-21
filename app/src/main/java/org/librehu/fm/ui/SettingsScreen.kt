@@ -1,5 +1,6 @@
 package org.librehu.fm.ui
 
+import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,10 +69,23 @@ import org.librehu.fm.Settings
 import org.librehu.fm.StationLogos
 import org.librehu.fm.TitleHistory
 import org.librehu.fm.WebQuality
+import org.librehu.fm.dab.DabRadio
 import org.librehu.fm.headunit.switchesAntenna
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+
+/** Whether the setting [label] is on its page here: the search finds only those. */
+internal fun settingShown(
+    context: Context,
+    label: Int,
+): Boolean =
+    when (label) {
+        R.string.set_antenna_power -> switchesAntenna(context)
+        // While an RTL-SDR stick is plugged in; also when left on, so that it can be switched off without one.
+        R.string.set_dab_power -> DabRadio.get(context).rtlSdr || RadioSettings.get(context).value.dabAntennaPower
+        else -> true
+    }
 
 /**
  * A settings page of the menu ([Category]): its title (Back on a phone or a sub-page), then its settings. Until
@@ -87,7 +101,8 @@ fun SettingsPage(
     val s by RadioSettings.get(context).collectAsStateWithLifecycle()
     val radio by FmService.state.collectAsStateWithLifecycle()
     val update: ((Settings) -> Settings) -> Unit = { RadioSettings.update(context, it) }
-    val antenna = remember { switchesAntenna(context) }
+    val antenna = remember { settingShown(context, R.string.set_antenna_power) }
+    val dabPower = remember(radio.dabStatus, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(cat.label), onBack)
         Column(
@@ -184,6 +199,11 @@ fun SettingsPage(
                     if (antenna) {
                         SwitchRow(stringResource(R.string.set_antenna_power), s.antennaPower, stringResource(R.string.set_antenna_power_hint)) { on ->
                             update { it.copy(antennaPower = on) }
+                        }
+                    }
+                    if (dabPower) {
+                        SwitchRow(stringResource(R.string.set_dab_power), s.dabAntennaPower, stringResource(R.string.set_dab_power_hint)) { on ->
+                            update { it.copy(dabAntennaPower = on) }
                         }
                     }
                 }

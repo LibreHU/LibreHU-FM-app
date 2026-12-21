@@ -20,11 +20,14 @@ dependencies {
     implementation(project(":driver-dtr100"))
     implementation(project(":driver-si4684"))
     implementation(project(":driver-siano"))
+    api(project(":driver-rtlsdr"))                   // api: the app sets the antenna power on it
     compileOnly(libs.orgjson)
     testImplementation(libs.orgjson)
     testImplementation(libs.kotlin.test)
 }
 
 tasks.test {
+    // RtlSdrEngineTest only (dab/driver-rtlsdr/host/README.md): the library with the made-up dongle
+    System.getenv("RTLDAB_LIB_DIR")?.let { systemProperty("java.library.path", it) }
     testLogging { events("passed", "skipped", "failed"); showStandardStreams = true }
 }

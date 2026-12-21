@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Zoeken en scannen stoppen alleen bij lokale zenders (ongeveer 25 dBµV), niet bij verre (DX)</string>
     <string name="set_antenna_power">Antenneversterker</string>
     <string name="set_antenna_power_hint">Antennevoeding (MCU 43) terwijl de FM-radio speelt, voor een actieve antenne of een antenneversterker. Uit: passieve antenne, of een schonere FM-ontvangst zonder versterker</string>
+    <string name="set_dab_power">Voeding DAB+-antenne (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V in de kabel voor een actieve antenne (RTL-SDR Blog V3 of V4). Uit laten bij een passieve antenne.</string>
     <string name="set_history">Gehoorde nummers</string>
     <string name="set_history_hint">Artiest en titel die de zenders meesturen (RT+), met de tijd.</string>
     <string name="set_history_empty">Nog geen: de zender moet RT+ sturen.</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+-radio</string>
     <string name="dab_no_dongle">Sluit een DAB+-USB-dongle aan</string>
-    <string name="dab_no_dongle_hint">Ondersteunde dongles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. De DAB-antenne gaat op de SMA-aansluiting van de dongle.</string>
+    <string name="dab_no_dongle_hint">Ondersteunde dongles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). De DAB-antenne gaat op de SMA / MCX-aansluiting van de dongle.</string>
     <string name="dab_unsupported">Dit USB-apparaat is geen ondersteunde DAB+-dongle</string>
     <string name="dab_not_responding">De DAB+-dongle reageert niet: opnieuw verbinden…</string>
     <string name="dab_scanning">Zenders zoeken: kanaal %1$s (%2$d/%3$d), %4$d gevonden</string>
