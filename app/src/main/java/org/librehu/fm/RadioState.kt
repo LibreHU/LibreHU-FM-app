@@ -43,6 +43,8 @@ data class RadioState(
     val ta: Boolean = false,
     /** Audio path in use, for the settings screen. */
     val audioPath: FmAudio.Path = FmAudio.Path.NONE,
+    /** The sound goes through the app (capture) and Android has not given the microphone access it needs. */
+    val micNeeded: Boolean = false,
     /** Signal of the tuned station in dBm (null: unknown) and stereo reception. */
     val rssi: Int? = null,
     val stereo: Boolean = false,

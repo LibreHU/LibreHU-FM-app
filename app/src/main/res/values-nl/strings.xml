@@ -289,4 +289,6 @@
     <string name="search_hint">Instelling of menu zoeken</string>
     <string name="search_clear">Wissen</string>
     <string name="search_empty">Niets gevonden</string>
+    <string name="mic_reason">Het radiogeluid loopt via de app: Android vraagt toegang tot de microfoon. Er wordt niets opgenomen.</string>
+    <string name="mic_allow">Microfoon toestaan</string>
 </resources>

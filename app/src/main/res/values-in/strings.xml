@@ -288,4 +288,6 @@
     <string name="search_hint">Cari setelan atau menu</string>
     <string name="search_clear">Hapus</string>
     <string name="search_empty">Tidak ditemukan</string>
+    <string name="mic_reason">Suara radio melewati aplikasi: Android meminta akses mikrofon. Tidak ada yang direkam.</string>
+    <string name="mic_allow">Izinkan mikrofon</string>
 </resources>

@@ -288,4 +288,6 @@
     <string name="search_hint">Tìm cài đặt hoặc menu</string>
     <string name="search_clear">Xóa</string>
     <string name="search_empty">Không tìm thấy gì</string>
+    <string name="mic_reason">Âm thanh radio đi qua ứng dụng: Android yêu cầu quyền micrô. Không ghi âm gì cả.</string>
+    <string name="mic_allow">Cho phép micrô</string>
 </resources>

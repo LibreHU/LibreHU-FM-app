@@ -1,5 +1,6 @@
 package org.librehu.fm
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,6 +9,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.BitmapFactory
 import android.media.AudioAttributes
@@ -27,15 +29,6 @@ import io.github.jvspier.dabplay.core.Reception
 import io.github.jvspier.dabplay.data.ServiceKey
 import io.github.jvspier.dabplay.data.Snapshot
 import io.github.jvspier.dabplay.engine.EngineState
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
-import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,8 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,6 +57,15 @@ import org.librehu.fm.web.WebCatalog
 import org.librehu.fm.web.WebLogos
 import org.librehu.fm.web.WebPlayer
 import org.librehu.fm.web.WebStation
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Owns the FM chip: power, tuning, seek, scan, RDS, audio, audio focus and the media session (used by the
@@ -402,6 +404,10 @@ class FmService : Service() {
                 chip.execute { if (standby) powerDownChip() }
             }
 
+            ACTION_RETRY_AUDIO -> {
+                chip.execute { retryAudio() }
+            }
+
             else -> {}
         }
         chip.execute { if (!state.value.playing && !standby) scope.launch { stopForeground(STOP_FOREGROUND_REMOVE) } }
@@ -692,7 +698,7 @@ class FmService : Service() {
             monoSet = false
             applyReception()
             audio.start(mode)
-            _state.update { it.copy(poweredOn = true, busy = false, error = "", audioPath = audio.path) }
+            _state.update { it.copy(poweredOn = true, busy = false, error = "", audioPath = audio.path, micNeeded = micMissing()) }
             startRds()
             // The render thread reports a missing capture permission asynchronously.
             Thread.sleep(500)
@@ -763,6 +769,26 @@ class FmService : Service() {
         Log.i(TAG, "traffic announcements: standby on ${Band.format(state.value.frequency)}")
     }
 
+    /**
+     * The sound goes through the app (capture) and RECORD_AUDIO is missing: the radio screen then asks for it, with the
+     * reason, instead of a permission request at launch (skill headunit-car-ux, 21/12/2026).
+     */
+    private fun micMissing(): Boolean =
+        audio.path == FmAudio.Path.RENDER && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+
+    /** Microphone access just given: start the sound again, the chip stays on (chip thread). */
+    private fun retryAudio() {
+        if (!state.value.poweredOn || standby) {
+            _state.update { it.copy(micNeeded = false) }
+            return
+        }
+        audio.stop()
+        audio.start(settings.value.audioMode)
+        _state.update { it.copy(error = "", audioPath = audio.path, micNeeded = micMissing()) }
+        Thread.sleep(500)
+        if (audio.lastError.isNotEmpty()) _state.update { it.copy(error = audio.lastError) }
+    }
+
     /** Play pressed during the standby: the radio plays again without powering the chip up (chip thread). */
     private fun resumeFromStandby() {
         if (state.value.announcing) endAnnouncement()
@@ -773,7 +799,7 @@ class FmService : Service() {
         standby = false
         FmNative.setMute(false)
         audio.start(settings.value.audioMode)
-        _state.update { it.copy(poweredOn = true, standby = false, error = "", audioPath = audio.path) }
+        _state.update { it.copy(poweredOn = true, standby = false, error = "", audioPath = audio.path, micNeeded = micMissing()) }
     }
 
     /**
@@ -798,7 +824,7 @@ class FmService : Service() {
             return
         }
         announceSince = SystemClock.elapsedRealtime()
-        _state.update { it.copy(announcing = true, audioPath = audio.path) }
+        _state.update { it.copy(announcing = true, audioPath = audio.path, micNeeded = micMissing()) }
         Log.i(TAG, "traffic announcement on ${state.value.title}")
         // A TA flag stuck on (some stations): the announcement ends after TA_MAX_MS, until the flag drops.
         scope.launch {
@@ -1429,6 +1455,7 @@ class FmService : Service() {
         const val ACTION_STOP_SCAN = "org.librehu.fm.STOP_SCAN"
         const val ACTION_TOGGLE_PRESET = "org.librehu.fm.TOGGLE_PRESET"
         const val ACTION_STOP_STANDBY = "org.librehu.fm.STOP_STANDBY"
+        const val ACTION_RETRY_AUDIO = "org.librehu.fm.RETRY_AUDIO"
         const val EXTRA_FREQUENCY = "frequency"
 
         /** Plays the internet station [EXTRA_STATION] (its id; the last one played without it). */
