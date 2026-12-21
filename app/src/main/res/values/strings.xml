@@ -288,4 +288,8 @@
     <string name="kit_on">ON</string>
     <string name="kit_off">OFF</string>
     <string name="kit_page">Page %1$d of %2$d</string>
+    <string name="menu">Menu</string>
+    <string name="search_hint">Search a setting or a menu</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_empty">Nothing found</string>
 </resources>

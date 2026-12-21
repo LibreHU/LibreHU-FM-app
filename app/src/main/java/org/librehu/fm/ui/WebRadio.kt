@@ -51,6 +51,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -84,10 +86,14 @@ internal fun SourceHeader(
     onSource: (Source) -> Unit,
     onSettings: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    // « Menu » with its name where there is room, its icon alone on a narrow card (a phone).
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val compact = maxWidth < 520.dp
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         val playing = if (s.playing) s.source else null
-        // DAB+ only once a dongle was plugged in (or stations were found with one).
-        val sources = listOfNotNull(Source.FM, if (s.dabAvailable) Source.DAB else null, Source.WEB)
+        // DAB+ once a dongle was plugged in (or stations were found with one).
+        // DAB+ also while its page is shown from the menu without a dongle (it says what to plug in).
+        val sources = listOfNotNull(Source.FM, if (s.dabAvailable || shown == Source.DAB) Source.DAB else null, Source.WEB)
         CarTabs(
             sources.map { src ->
                 when (src) {
@@ -97,9 +103,10 @@ internal fun SourceHeader(
                 }
             },
             sources.indexOf(shown).coerceAtLeast(0),
-            Modifier.weight(1f, fill = false).widthIn(max = if (sources.size > 2) 560.dp else 440.dp),
+            Modifier.weight(1f).widthIn(max = if (sources.size > 2) 560.dp else 440.dp),
         ) { onSource(sources[it]) }
-        CarIconButton(Icons.Default.Settings, stringResource(R.string.settings), tint = CarColors.TextDim, onClick = onSettings)
+        MenuButton(compact, onSettings)
+    }
     }
 }
 
@@ -128,23 +135,37 @@ internal fun CarTabs(
             .background(CarColors.SurfaceHigh)
             .padding(4.dp),
     ) {
-        // One size for all the names: the biggest (22 sp down to 15 sp) at which each fits its segment; when even 15 sp
-        // does not fit, the icons make room.
+        // One size for all the names: the biggest (24 sp down to the car minimum) at which each fits its segment; when
+        // it does not, the icons make room, then the names go on two lines (« Stations / internet »). The minimum is
+        // 20 sp at the normal font size, less with a larger one (20 sp seen at least: 16 sp at 130 %).
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
+        val floor = kotlin.math.ceil(20f / density.fontScale).toInt().coerceIn(14, 20)
         val labels = tabs.map { it.label }
         fun room(icons: Boolean) =
             with(density) {
                 val extra = 24.dp + (if (icons && tabs.any { it.icon != null }) 38.dp else 0.dp) + (if (tabs.any { it.dot }) 20.dp else 0.dp)
                 (maxWidth / tabs.size - extra).roundToPx()
             }
-        val (size, icons) =
-            remember(labels, maxWidth) {
-                fun fit(room: Int) =
-                    (22 downTo 15).firstOrNull { sp ->
-                        labels.all { measurer.measure(it, TextStyle(fontSize = sp.sp, fontWeight = FontWeight.Medium), maxLines = 1).size.width <= room }
+        fun style(sp: Int) = TextStyle(fontFamily = GoogleSans, fontSize = sp.sp, fontWeight = FontWeight.Medium, lineHeight = 1.1.em)
+        val (size, icons, lines) =
+            remember(labels, maxWidth, density) {
+                fun oneLine(room: Int) = (24 downTo floor).firstOrNull { sp -> labels.all { measurer.measure(it, style(sp), maxLines = 1).size.width <= room } }
+                val height = with(density) { (TOUCH - 8.dp).roundToPx() }
+                fun twoLines(room: Int) =
+                    (24 downTo floor).firstOrNull { sp ->
+                        labels.all { l ->
+                            // Whole words only: a word broken in the middle reads worse than a smaller size.
+                            l.split(' ').all { w -> measurer.measure(w, style(sp), maxLines = 1).size.width <= room } &&
+                                measurer.measure(l, style(sp), constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.coerceAtLeast(1))).let {
+                                    it.lineCount <= 2 && it.size.height <= height
+                                }
+                        }
                     }
-                fit(room(true))?.let { it to true } ?: ((fit(room(false)) ?: 15) to false)
+                oneLine(room(true))?.let { Triple(it, true, 1) }
+                    ?: oneLine(room(false))?.let { Triple(it, false, 1) }
+                    ?: twoLines(room(false))?.let { Triple(it, false, 2) }
+                    ?: Triple(floor, false, 1)
             }
         Row(Modifier.fillMaxSize()) {
             tabs.forEachIndexed { i, t ->
@@ -156,6 +177,7 @@ internal fun CarTabs(
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(50))
                         .background(if (chosen) CarColors.Accent else Color.Transparent)
+                        .kitFocus(RoundedCornerShape(50))
                         .selectable(selected = chosen, role = Role.Tab) { onSelect(i) }
                         .padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -170,7 +192,9 @@ internal fun CarTabs(
                         color = fg,
                         fontSize = size.sp,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 1,
+                        lineHeight = 1.1.em,
+                        textAlign = TextAlign.Center,
+                        maxLines = lines,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -222,10 +246,11 @@ internal fun WebRadioScreen(
     modifier: Modifier,
 ) {
     val ui = rememberWebUi()
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        WebNowPlaying(s, send, onSettings, onSource, ui, Modifier.weight(1.1f).fillMaxSize())
-        WebPanel(s, ui, Modifier.weight(1f).fillMaxSize())
-    }
+    PlayerLayout(
+        modifier,
+        { m -> WebNowPlaying(s, send, onSettings, onSource, ui, m) },
+        { m -> WebPanel(s, ui, m) },
+    )
     WebDialogs(ui)
 }
 
@@ -271,7 +296,7 @@ private fun WebNowPlaying(
                         TextButton(onClick = { FmService.addWebStations(context, listOf(current)) }, modifier = Modifier.heightIn(min = TOUCH)) {
                             Icon(Icons.Default.StarBorder, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.web_save), color = CarColors.Accent, fontSize = 18.sp)
+                            Text(stringResource(R.string.web_save), color = CarColors.Accent, fontSize = 20.sp)
                         }
                     }
                     val audio = webAudio(s)
@@ -280,7 +305,7 @@ private fun WebNowPlaying(
                         Text(
                             audio,
                             color = CarColors.TextDim,
-                            fontSize = 14.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.Medium,
                             modifier =
                                 Modifier
@@ -312,6 +337,8 @@ private fun WebNowPlaying(
                 modifier =
                     Modifier
                         .size(96.dp)
+                        // First focus of the wheel and front keys: play / pause.
+                        .initialFocus()
                         .clip(CircleShape)
                         .background(CarColors.Accent)
                         .clickable { webToggle(context, s, send) },
@@ -396,12 +423,15 @@ private fun WebPanel(
                 .background(CarColors.Surface)
                 .padding(16.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            CarTabs(
-                listOf(CarTab(stringResource(R.string.web_stations)), CarTab(stringResource(R.string.web_catalog))),
-                if (catalogTab) 1 else 0,
-                Modifier.weight(1f, fill = false).widthIn(max = 440.dp),
-            ) { catalogTab = it == 1 }
+        PanelHeader(
+            { m ->
+                    CarTabs(
+                        listOf(CarTab(stringResource(R.string.web_stations)), CarTab(stringResource(R.string.web_catalog))),
+                        if (catalogTab) 1 else 0,
+                        m,
+                    ) { catalogTab = it == 1 }
+            },
+        ) {
             if (!catalogTab) {
                 Row {
                     CarIconButton(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
@@ -413,7 +443,7 @@ private fun WebPanel(
         if (catalogTab) {
             WebCatalogView(s)
         } else if (s.webStations.isEmpty()) {
-            Text(stringResource(R.string.web_no_stations), color = CarColors.TextDim, fontSize = 18.sp, modifier = Modifier.padding(16.dp))
+            Text(stringResource(R.string.web_no_stations), color = CarColors.TextDim, fontSize = 20.sp, modifier = Modifier.padding(16.dp))
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(170.dp),
@@ -453,9 +483,9 @@ private fun WebTile(
         verticalArrangement = Arrangement.Center,
     ) {
         val fg = if (selected) CarColors.OnAccent else CarColors.Text
-        Text(st.name, color = fg, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(st.name, color = fg, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val info = stationAudio(st.codec, st.bitrate).let { if (it.isNotBlank() && st.bitrate > 0) "$it kbit/s" else it }
-        if (info.isNotBlank()) Text(info, color = fg, fontSize = 14.sp, maxLines = 1)
+        if (info.isNotBlank()) Text(info, color = fg, fontSize = 20.sp, maxLines = 1)
     }
 }
 
@@ -478,6 +508,31 @@ internal fun OfferChip(
     ) {
         Icon(icon, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
-        Text(label, color = CarColors.Text, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = CarColors.Text, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * The top of a panel: its tabs, then its icon keys beside them; on a phone or with a large font the keys go under the
+ * tabs, which keep the room their names need.
+ */
+@Composable
+internal fun PanelHeader(
+    tabs: @Composable (Modifier) -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < TOUCH * 2 + 260.dp * LocalDensity.current.fontScale
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                tabs(Modifier.fillMaxWidth())
+                Row { actions() }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                tabs(Modifier.weight(1f, fill = false).widthIn(max = 440.dp))
+                Row { actions() }
+            }
+        }
     }
 }

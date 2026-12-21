@@ -286,4 +286,8 @@
     <string name="kit_on">DA</string>
     <string name="kit_off">NU</string>
     <string name="kit_page">Pagina %1$d din %2$d</string>
+    <string name="menu">Meniu</string>
+    <string name="search_hint">Caută o setare sau un meniu</string>
+    <string name="search_clear">Golește</string>
+    <string name="search_empty">Nimic găsit</string>
 </resources>

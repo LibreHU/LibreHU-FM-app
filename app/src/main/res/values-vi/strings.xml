@@ -284,4 +284,8 @@
     <string name="kit_on">BẬT</string>
     <string name="kit_off">TẮT</string>
     <string name="kit_page">Trang %1$d/%2$d</string>
+    <string name="menu">Menu</string>
+    <string name="search_hint">Tìm cài đặt hoặc menu</string>
+    <string name="search_clear">Xóa</string>
+    <string name="search_empty">Không tìm thấy gì</string>
 </resources>

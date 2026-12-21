@@ -198,6 +198,27 @@ enum class Region(
                 in AMERICAS_COUNTRIES -> AMERICAS
                 else -> EUROPE
             }
+
+        /** Pacific and Asian zones of the countries above (the Americas' own zones start with America/, US/, Canada/). */
+        private val AMERICAS_ZONES = setOf("Pacific/Honolulu", "Pacific/Guam", "Pacific/Saipan", "Pacific/Pago_Pago", "Pacific/Midway", "Asia/Seoul")
+
+        /**
+         * The band plan chosen automatically: the country's ([forCountry]), unless that country is an American one and
+         * the head unit's time zone is clearly elsewhere. The country comes from the language when the user set none,
+         * and English (United States) is common on head units sold in Europe: an American plan there steps over the
+         * even tenths (100.0, 102.2…), so the stations are missing and the RDS programme types get American names.
+         * An unknown zone (UTC, GMT, Etc/…) keeps the country's plan.
+         */
+        fun auto(
+            country: String,
+            timeZone: String,
+        ): Region {
+            val byCountry = forCountry(country)
+            if (byCountry != AMERICAS) return byCountry
+            val known = timeZone.contains('/') && !timeZone.startsWith("Etc/")
+            val american = timeZone.startsWith("America/") || timeZone.startsWith("US/") || timeZone.startsWith("Canada/") || timeZone in AMERICAS_ZONES
+            return if (known && !american) EUROPE else AMERICAS
+        }
     }
 }
 

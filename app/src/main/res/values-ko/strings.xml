@@ -284,4 +284,8 @@
     <string name="kit_on">켜기</string>
     <string name="kit_off">끄기</string>
     <string name="kit_page">%2$d페이지 중 %1$d페이지</string>
+    <string name="menu">메뉴</string>
+    <string name="search_hint">설정 또는 메뉴 검색</string>
+    <string name="search_clear">지우기</string>
+    <string name="search_empty">찾은 항목 없음</string>
 </resources>

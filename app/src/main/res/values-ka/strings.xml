@@ -285,4 +285,8 @@
     <string name="kit_on">ჩართ.</string>
     <string name="kit_off">გამორთ.</string>
     <string name="kit_page">გვერდი %1$d / %2$d</string>
+    <string name="menu">მენიუ</string>
+    <string name="search_hint">პარამეტრის ან მენიუს ძიება</string>
+    <string name="search_clear">გასუფთავება</string>
+    <string name="search_empty">ვერაფერი მოიძებნა</string>
 </resources>

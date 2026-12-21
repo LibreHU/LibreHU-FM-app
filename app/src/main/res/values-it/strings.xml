@@ -285,4 +285,8 @@
     <string name="kit_on">SÌ</string>
     <string name="kit_off">NO</string>
     <string name="kit_page">Pagina %1$d di %2$d</string>
+    <string name="menu">Menu</string>
+    <string name="search_hint">Cerca un\'impostazione o un menu</string>
+    <string name="search_clear">Cancella</string>
+    <string name="search_empty">Nessun risultato</string>
 </resources>

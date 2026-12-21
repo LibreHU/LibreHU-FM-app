@@ -55,6 +55,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -81,55 +87,65 @@ import org.librehu.fm.StationLogos
 import kotlin.math.roundToInt
 
 /**
- * Car-style radio screen: now-playing card with transport controls on the left, presets / stations on the right.
- * "FM | Internet" at the top switches between the FM radio and the internet stations ([WebNowPlaying], [WebPanel]).
+ * The radio, full screen: now-playing card with transport controls, presets / stations beside it (one column on a
+ * phone). "FM | DAB+ | Internet" at the top switches the source shown ([WebNowPlaying], [WebPanel]); « Menu » opens
+ * the frame with the search and the settings ([AppShell]).
  */
 @Composable
 fun RadioScreen(
     send: (String, Int?) -> Unit,
-    onSettings: () -> Unit,
+    shown: Source,
+    onSource: (Source) -> Unit,
+    onMenu: () -> Unit,
 ) {
     val s by FmService.state.collectAsStateWithLifecycle()
-    // FM, DAB or internet stations on screen (the source played changes only when something is played).
-    var shown by rememberSaveable { mutableStateOf(s.source) }
-    val go: (Source) -> Unit = { shown = it }
-    // LibreHU Launcher's car styles: the launcher asks the app for them (see RetroLook).
-    if (RetroLook.factory) {
-        return when (shown) {
-            Source.WEB -> FactoryWebRadio(s, send, onSettings, go)
-            Source.DAB -> FactoryDabRadio(s, send, onSettings, go)
-            Source.FM -> FactoryRadio(s, send, onSettings, go)
-        }
-    }
-    if (RetroLook.ambient) {
-        return when (shown) {
-            Source.WEB -> AmbientWebRadio(s, send, onSettings, go)
-            Source.DAB -> AmbientDabRadio(s, send, onSettings, go)
-            Source.FM -> AmbientRadio(s, send, onSettings, go)
-        }
-    }
     val screen =
         Modifier
             .fillMaxSize()
             .background(CarColors.Background)
             .safeDrawingPadding()
             .padding(16.dp)
-    if (shown == Source.WEB) return WebRadioScreen(s, send, onSettings, go, screen)
-    if (shown == Source.DAB) return DabRadioScreen(s, send, onSettings, go, screen)
-    Row(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(CarColors.Background)
-                .safeDrawingPadding()
-                .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        NowPlaying(s, send, onSettings, go, Modifier.weight(1.1f).fillMaxHeight())
-        StationPanel(s, send, Modifier.weight(1f).fillMaxHeight())
+    when (shown) {
+        Source.WEB -> WebRadioScreen(s, send, onMenu, onSource, screen)
+        Source.DAB -> DabRadioScreen(s, send, onMenu, onSource, screen)
+        Source.FM ->
+            PlayerLayout(
+                screen,
+                { m -> NowPlaying(s, send, onMenu, onSource, m) },
+                { m -> StationPanel(s, send, m) },
+            )
     }
 }
 
+/**
+ * The two cards of a source: side by side on a head unit or a tablet, one above the other on a phone (under 600 dp
+ * the side-by-side cards were 150 dp wide: the frequency was written downwards and the buttons cut).
+ */
+@Composable
+internal fun PlayerLayout(
+    modifier: Modifier,
+    playing: @Composable (Modifier) -> Unit,
+    panel: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier) {
+        if (maxWidth < 600.dp) {
+            // The now-playing card, then the stations at the screen's height under it (scroll down to them): with a
+            // large font the card took the whole screen and left the stations a thin strip.
+            val panelHeight = maxHeight
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                playing(Modifier.fillMaxWidth())
+                panel(Modifier.fillMaxWidth().height(panelHeight))
+            }
+        } else {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                playing(Modifier.weight(1.1f).fillMaxHeight())
+                panel(Modifier.weight(1f).fillMaxHeight())
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun NowPlaying(
     s: RadioState,
@@ -152,10 +168,19 @@ private fun NowPlaying(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StationLogo(s)
                 Spacer(Modifier.width(20.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(Band.format(s.frequency), color = CarColors.Text, fontSize = 80.sp, fontWeight = FontWeight.Light)
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    // Smaller rather than broken over lines on a narrow card or with a large font.
+                    Text(
+                        Band.format(s.frequency),
+                        color = CarColors.Text,
+                        fontWeight = FontWeight.Light,
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 80.sp),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     Spacer(Modifier.width(8.dp))
-                    Text("MHz", color = CarColors.TextDim, fontSize = 24.sp, modifier = Modifier.padding(bottom = 16.dp))
+                    Text("MHz", color = CarColors.TextDim, fontSize = 24.sp, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -182,7 +207,7 @@ private fun NowPlaying(
                     else -> " "
                 },
                 color = if (s.error.isNotEmpty() || !s.available || s.alarm) MaterialTheme.colorScheme.error else CarColors.TextDim,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.radioStatusLive(s),
@@ -198,10 +223,12 @@ private fun NowPlaying(
 
         TunerBar(s.frequency) { send(FmService.ACTION_TUNE, it) }
 
-        Row(
+        // Five keys at the car size: on one line on a head unit, over two on a phone (they were cut at the right edge).
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             RoundButton(Icons.Default.SkipPrevious, R.string.seek_down) { send(FmService.ACTION_SEEK_DOWN, null) }
             RoundButton(Icons.Default.ChevronLeft, R.string.step_down) { send(FmService.ACTION_STEP_DOWN, null) }
@@ -209,10 +236,13 @@ private fun NowPlaying(
                 modifier =
                     Modifier
                         .size(96.dp)
+                        // First focus of the wheel and front keys: play / pause.
+                        .initialFocus()
                         .clip(CircleShape)
                         .background(CarColors.Accent)
+                        .kitFocus(CircleShape)
                         // FM screen: play means FM, even when an internet station played last.
-                        .clickable { send(if (s.poweredOn) FmService.ACTION_PAUSE else FmService.ACTION_PLAY_FM, null) },
+                        .clickable(role = Role.Button) { send(if (s.poweredOn) FmService.ACTION_PAUSE else FmService.ACTION_PLAY_FM, null) },
                 contentAlignment = Alignment.Center,
             ) {
                 if (s.busy) {
@@ -279,7 +309,7 @@ private fun Badge(
     Text(
         label,
         color = if (strong) CarColors.OnAccent else CarColors.TextDim,
-        fontSize = 14.sp,
+        fontSize = 20.sp,
         fontWeight = FontWeight.Medium,
         maxLines = 1,
         modifier =
@@ -310,7 +340,8 @@ private fun StationLogo(s: RadioState) {
                 .size(112.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(if (logo != null) Color.White else CarColors.SurfaceHigh)
-                .clickable { menu = true }
+                .kitFocus(RoundedCornerShape(24.dp))
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.logo_pick)) { menu = true }
                 .padding(if (logo != null) 8.dp else 28.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -372,9 +403,9 @@ private fun TunerBar(
                 ),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Band.format(Band.MIN), color = CarColors.TextDim, fontSize = 14.sp)
-            if (dragging >= 0) Text(Band.format(shown), color = CarColors.Accent, fontSize = 14.sp)
-            Text(Band.format(Band.MAX), color = CarColors.TextDim, fontSize = 14.sp)
+            Text(Band.format(Band.MIN), color = CarColors.TextDim, fontSize = 20.sp)
+            if (dragging >= 0) Text(Band.format(shown), color = CarColors.Accent, fontSize = 20.sp)
+            Text(Band.format(Band.MAX), color = CarColors.TextDim, fontSize = 20.sp)
         }
     }
 }
@@ -393,12 +424,15 @@ private fun StationPanel(
                 .background(CarColors.Surface)
                 .padding(16.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            CarTabs(
-                listOf(CarTab(stringResource(R.string.favorites)), CarTab(stringResource(R.string.stations))),
-                tab,
-                Modifier.weight(1f, fill = false).widthIn(max = 440.dp),
-            ) { tab = it }
+        PanelHeader(
+            { m ->
+                    CarTabs(
+                        listOf(CarTab(stringResource(R.string.favorites)), CarTab(stringResource(R.string.stations))),
+                        tab,
+                        m,
+                    ) { tab = it }
+            },
+        ) {
             Row {
                 CarIconButton(
                     if (s.isPreset) Icons.Default.Star else Icons.Default.StarBorder,
@@ -419,7 +453,7 @@ private fun StationPanel(
             Text(
                 stringResource(if (tab == 0) R.string.no_favorites else R.string.no_stations),
                 color = CarColors.TextDim,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 modifier = Modifier.padding(16.dp),
             )
         } else {
@@ -451,14 +485,16 @@ private fun StationTile(
                 .height(96.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(if (selected) CarColors.Accent else CarColors.SurfaceHigh)
-                .clickable(onClick = onClick)
+                .kitFocus(RoundedCornerShape(20.dp))
+                .kitSelected(selected)
+                .clickable(role = Role.Button, onClick = onClick)
                 .padding(16.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         val fg = if (selected) CarColors.OnAccent else CarColors.Text
         Text(Band.format(st.frequency), color = fg, fontSize = 28.sp, fontWeight = FontWeight.Medium)
         if (st.name.isNotBlank()) {
-            Text(st.name, color = fg, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(st.name, color = fg, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -475,7 +511,8 @@ private fun RoundButton(
                 .size(TOUCH)
                 .clip(CircleShape)
                 .background(CarColors.SurfaceHigh)
-                .clickable(onClick = onClick),
+                .kitFocus(CircleShape)
+                .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = stringResource(label), tint = CarColors.Text, modifier = Modifier.size(36.dp))

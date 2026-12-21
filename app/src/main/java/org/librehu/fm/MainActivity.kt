@@ -9,17 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.librehu.fm.ui.RadioScreen
+import org.librehu.fm.ui.AppShell
 import org.librehu.fm.ui.RadioTheme
-import org.librehu.fm.ui.SettingsScreen
 import org.librehu.fm.ui.ThemeFollower
 
 class MainActivity : ComponentActivity() {
@@ -58,15 +53,11 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             RadioTheme {
-                var settings by rememberSaveable { mutableStateOf(false) }
-                if (settings) {
-                    SettingsScreen(onBack = { settings = false }, onExportLog = { logLauncher.launch(FmLog.fileName()) })
-                } else {
-                    RadioScreen(
-                        send = { action, freq -> FmService.send(this, action, freq) },
-                        onSettings = { settings = true },
-                    )
-                }
+                // The service's frame (21/12/2026): the radio full screen, « Menu » to the search and the settings.
+                AppShell(
+                    send = { action, freq -> FmService.send(this, action, freq) },
+                    onExportLog = { logLauncher.launch(FmLog.fileName()) },
+                )
             }
         }
     }

@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -157,7 +158,7 @@ private fun DialogKey(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = TOUCH)) { Text(label, fontSize = 18.sp) }
+    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = TOUCH)) { Text(label, fontSize = 20.sp) }
 }
 
 /** The internet station is the source and the user wants it to play (it may be connecting). */
@@ -223,7 +224,7 @@ private fun AddWebStationDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.web_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.web_add_hint), color = CarColors.TextDim, fontSize = 15.sp)
+                Text(stringResource(R.string.web_add_hint), color = CarColors.TextDim, fontSize = 20.sp)
                 WebField(url, { url = it }, stringResource(R.string.web_address), "https://…", KeyboardType.Uri)
                 WebField(name, { name = it }, stringResource(R.string.web_name), stringResource(R.string.web_name_hint), KeyboardType.Text)
             }
@@ -259,14 +260,14 @@ internal fun WebField(
         keyboardOptions = KeyboardOptions(keyboardType = type, imeAction = imeAction),
         colors =
             OutlinedTextFieldDefaults.colors(
-                focusedTextColor = if (carStyled) KitLight else CarColors.Text,
-                unfocusedTextColor = if (carStyled) KitLight else CarColors.Text,
+                focusedTextColor = CarColors.Text,
+                unfocusedTextColor = CarColors.Text,
                 focusedBorderColor = CarColors.Accent,
-                unfocusedBorderColor = if (carStyled) KitDim else CarColors.TextDim,
+                unfocusedBorderColor = CarColors.TextDim,
                 focusedLabelColor = CarColors.Accent,
-                unfocusedLabelColor = if (carStyled) KitDim else CarColors.TextDim,
-                focusedPlaceholderColor = if (carStyled) KitDim else CarColors.TextDim,
-                unfocusedPlaceholderColor = if (carStyled) KitDim else CarColors.TextDim,
+                unfocusedLabelColor = CarColors.TextDim,
+                focusedPlaceholderColor = CarColors.TextDim,
+                unfocusedPlaceholderColor = CarColors.TextDim,
                 cursorColor = CarColors.Accent,
             ),
         modifier = modifier,
@@ -539,10 +540,10 @@ internal fun CatalogGrid(
                 if (cat.more) cat.open(cat.pick) else cat.open(CatalogPick.NONE)
             }
             Spacer(Modifier.width(16.dp))
-            Text(title, color = if (carStyled) KitLight else CarColors.Text, fontSize = 22.sp)
+            Text(title, color = CarColors.Text, fontSize = 22.sp)
         }
         if (tiles.isEmpty()) {
-            Text(stringResource(R.string.web_catalog_loading), color = if (carStyled) KitDim else CarColors.TextDim, fontSize = 18.sp)
+            Text(stringResource(R.string.web_catalog_loading), color = CarColors.TextDim, fontSize = 20.sp)
             return
         }
         LazyVerticalGrid(
@@ -559,7 +560,7 @@ internal fun CatalogGrid(
     }
 }
 
-/** A big tile of the grid: a white frame (factory), the lit key (LHU-Link), a rounded tile (modern). */
+/** A big tile of the grid: a rounded tile, the chosen one in the accent colour. */
 @Composable
 private fun GridTile(
     t: PickTile,
@@ -571,8 +572,6 @@ private fun GridTile(
         Column(Modifier.padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val fg =
                 when {
-                    RetroLook.factory && chosen -> CarColors.Accent
-                    carStyled -> KitLight
                     chosen -> CarColors.OnAccent
                     else -> CarColors.Text
                 }
@@ -583,25 +582,19 @@ private fun GridTile(
                 style = TextStyle(color = fg, textAlign = TextAlign.Center, lineHeight = 1.15.em),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 18.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
             )
-            if (t.count > 0) Text(t.count.toString(), color = fg.copy(alpha = 0.7f), fontSize = 13.sp)
+            if (t.count > 0) Text(t.count.toString(), color = fg.copy(alpha = 0.7f), fontSize = 20.sp)
         }
     }
     val m = modifier.height(76.dp)
-    when {
-        RetroLook.factory ->
-            FramedKey(m.then(if (chosen) Modifier.border(BorderStroke(1.5.dp, CarColors.Accent)) else Modifier), onClick = onClick) { content() }
-
-        RetroLook.ambient -> AmbientGridKey(m, selected = chosen, onClick = onClick) { content() }
-
-        else ->
-            Box(
-                m
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (chosen) CarColors.Accent else CarColors.SurfaceHigh)
-                    .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) { content() }
-    }
+    Box(
+        m
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (chosen) CarColors.Accent else CarColors.SurfaceHigh)
+            .kitFocus()
+            .kitSelected(chosen)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }

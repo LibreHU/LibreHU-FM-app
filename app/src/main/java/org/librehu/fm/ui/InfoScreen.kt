@@ -97,10 +97,10 @@ fun InfoContent(modifier: Modifier = Modifier) {
         item {
             Column {
                 Text(stringResource(R.string.app_name), color = infoText, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 16.sp)
+                Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 20.sp)
             }
         }
-        item { Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
+        item { Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium) }
         item { InfoParagraph(stringResource(R.string.info_copyright)) }
         item { InfoParagraph(stringResource(R.string.info_licence)) }
         item { InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE)) }
@@ -114,8 +114,8 @@ fun InfoContent(modifier: Modifier = Modifier) {
         if (INFO_NOTICES.isNotEmpty()) {
             item {
                 Column(Modifier.padding(top = 12.dp)) {
-                    Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                    Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 15.sp)
+                    Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 20.sp)
                 }
             }
             items(INFO_NOTICES) { n -> NoticeRow(n) { res -> shown = n.name to res } }
@@ -134,8 +134,8 @@ fun InfoColumn(modifier: Modifier = Modifier) {
     val terms = stringResource(R.string.info_terms)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.app_name), color = infoText, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-        Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 16.sp)
-        Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.info_version, version), color = infoDim, fontSize = 20.sp)
+        Text(stringResource(R.string.info_based_on), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         InfoParagraph(stringResource(R.string.info_copyright))
         InfoParagraph(stringResource(R.string.info_licence))
         InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE))
@@ -145,8 +145,8 @@ fun InfoColumn(modifier: Modifier = Modifier) {
             InfoChip(terms) { shown = terms to R.raw.licence_terms }
         }
         if (INFO_NOTICES.isNotEmpty()) {
-            Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
-            Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 15.sp)
+            Text(stringResource(R.string.info_others), color = infoAccent, fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.info_others_hint), color = infoDim, fontSize = 20.sp)
             INFO_NOTICES.forEach { n -> NoticeRow(n) { res -> shown = n.name to res } }
         }
     }
@@ -182,7 +182,7 @@ private fun LicenceTextDialog(title: String, res: Int, onDismiss: () -> Unit) {
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(paragraphs) { p -> Text(p, color = infoText, fontSize = 14.sp, fontFamily = FontFamily.Monospace) }
+                items(paragraphs) { p -> Text(p, color = infoText, fontSize = 20.sp, fontFamily = FontFamily.Monospace) }
             }
         }
     }
@@ -201,7 +201,7 @@ private fun InfoBar(title: String, onClose: () -> Unit) {
 
 @Composable
 private fun InfoParagraph(text: String) {
-    Text(text, color = infoText, fontSize = 16.sp)
+    Text(text, color = infoText, fontSize = 20.sp)
 }
 
 @Composable
@@ -215,7 +215,7 @@ private fun InfoChip(label: String, onClick: () -> Unit) {
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = infoText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = infoText, fontSize = 20.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -232,8 +232,8 @@ private fun NoticeRow(n: InfoNotice, open: (Int) -> Unit) {
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(n.name, color = infoText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        Text("${n.author} · ${n.licence}", color = infoDim, fontSize = 15.sp)
-        n.attribution?.let { Text(it, color = infoAccent, fontSize = 15.sp) }
+        Text(n.name, color = infoText, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+        Text("${n.author} · ${n.licence}", color = infoDim, fontSize = 20.sp)
+        n.attribution?.let { Text(it, color = infoAccent, fontSize = 20.sp) }
     }
 }
