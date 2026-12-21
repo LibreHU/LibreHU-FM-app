@@ -1,7 +1,5 @@
 package org.librehu.fm
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Toast
@@ -47,10 +45,8 @@ class MainActivity : ComponentActivity() {
         RadioSettings.get(this) // band plan of the scales, before the first frame
         theme.value.start()
         enableEdgeToEdge()
-        // The FM capture source needs RECORD_AUDIO on top of the privileged CAPTURE_AUDIO_OUTPUT.
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
-        }
+        // RECORD_AUDIO (the FM capture source, "through the app" sound) is asked by the radio screen when that path
+        // plays, with the reason: never at launch (skill headunit-car-ux, 21/12/2026).
         setContent {
             RadioTheme {
                 // The service's frame (21/12/2026): the radio full screen, « Menu » to the search and the settings.

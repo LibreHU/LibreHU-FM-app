@@ -2,13 +2,22 @@
 
 package org.librehu.fm.ui
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -23,9 +33,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Refresh
@@ -34,12 +48,15 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,23 +67,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.toShape
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,9 +92,6 @@ import org.librehu.fm.Source
 import org.librehu.fm.Station
 import org.librehu.fm.StationLogos
 import kotlin.math.roundToInt
-import androidx.compose.material3.Surface
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.onClick
 
 /**
  * The radio, full screen: now-playing card with transport controls, presets / stations beside it (one column on a
@@ -173,19 +182,34 @@ private fun NowPlaying(
                     Text("MHz", color = CarColors.TextDim, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.padding(bottom = 16.dp))
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    s.title.ifBlank { " " },
-                    color = CarColors.Text,
-                    style = MaterialTheme.typography.headlineSmallEmphasized,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                RdsBadges(s)
+            // Name and RDS badges side by side; on a narrow panel (phone, large font) the badges go under the name,
+            // which keeps the whole line instead of "LI…".
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val title = @Composable { modifier: Modifier ->
+                    Text(
+                        s.title.ifBlank { " " },
+                        color = CarColors.Text,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = modifier,
+                    )
+                }
+                if (maxWidth < 420.dp * LocalDensity.current.fontScale) {
+                    Column {
+                        title(Modifier)
+                        Row(verticalAlignment = Alignment.CenterVertically) { RdsBadges(s, first = true) }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        title(Modifier.weight(1f, fill = false))
+                        RdsBadges(s)
+                    }
+                }
             }
             Text(
                 when {
+                    s.micNeeded && s.poweredOn -> stringResource(R.string.mic_reason)
                     !s.available || s.error.isNotEmpty() -> s.error.ifEmpty { stringResource(R.string.error_driver) }
                     s.alarm -> stringResource(R.string.alarm_on_air)
                     s.announcing -> stringResource(R.string.ta_announcing)
@@ -195,12 +219,19 @@ private fun NowPlaying(
                     !s.poweredOn -> stringResource(R.string.off)
                     else -> " "
                 },
-                color = if (s.error.isNotEmpty() || !s.available || s.alarm) MaterialTheme.colorScheme.error else CarColors.TextDim,
+                color = if (s.error.isNotEmpty() || !s.available || s.alarm || (s.micNeeded && s.poweredOn)) MaterialTheme.colorScheme.error else CarColors.TextDim,
                 style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
+                // The reason for the microphone is read in full (no "…"); the other states fit on two lines.
+                maxLines = if (s.micNeeded && s.poweredOn) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.radioStatusLive(s),
             )
+            // Sound through the app without the microphone access: the key that fixes it, here, with the reason above.
+            if (s.micNeeded && s.poweredOn) {
+                val askMic = rememberMicRequest()
+                Spacer(Modifier.height(8.dp))
+                OfferChip(Icons.Default.Mic, stringResource(R.string.mic_allow), askMic)
+            }
             // The station is also on the internet and the internet works: offer to switch to its stream.
             val offer = s.webOffer
             if (offer != null) {
@@ -231,9 +262,13 @@ private fun NowPlaying(
 
 /** Call letters (US), RDS programme type and traffic flags (TP: traffic programme, TA: traffic announcement on air). */
 @Composable
-private fun RdsBadges(s: RadioState) {
+private fun RdsBadges(
+    s: RadioState,
+    first: Boolean = false,
+) {
     s.bars?.let {
-        Spacer(Modifier.width(10.dp))
+        // No gap at the start of its own line.
+        if (!first) Spacer(Modifier.width(10.dp))
         SignalBars(it, CarColors.Text, CarColors.SurfaceHigh)
     }
     if (s.stereo) Badge("ST", false)
@@ -447,3 +482,35 @@ private fun StationTile(
 /** Status worth announcing (scan, error, alarm, traffic news); not the radio text, which changes all the time. */
 internal fun Modifier.radioStatusLive(s: RadioState): Modifier =
     if (s.scanning || s.error.isNotEmpty() || !s.available || s.alarm || s.announcing) semantics { liveRegion = LiveRegionMode.Polite } else this
+
+/**
+ * Asks for the microphone (RECORD_AUDIO), which the FM capture needs when the sound goes through the app. Given: the
+ * sound starts again. Refused for good: Android's page of the app opens, where it can still be allowed.
+ */
+@Composable
+internal fun rememberMicRequest(): () -> Unit {
+    val context = LocalContext.current
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val activity = context.findActivity()
+            when {
+                granted -> FmService.send(context, FmService.ACTION_RETRY_AUDIO, null)
+                activity != null && !activity.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) ->
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+            }
+        }
+    return { launcher.launch(Manifest.permission.RECORD_AUDIO) }
+}
+
+/** Whether the microphone (RECORD_AUDIO) is given to the app. */
+internal fun Context.micGranted(): Boolean = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }

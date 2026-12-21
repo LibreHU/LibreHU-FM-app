@@ -291,4 +291,6 @@
     <string name="search_hint">Поиск настройки или меню</string>
     <string name="search_clear">Очистить</string>
     <string name="search_empty">Ничего не найдено</string>
+    <string name="mic_reason">Звук радио идёт через приложение: Android запрашивает доступ к микрофону. Ничего не записывается.</string>
+    <string name="mic_allow">Разрешить микрофон</string>
 </resources>

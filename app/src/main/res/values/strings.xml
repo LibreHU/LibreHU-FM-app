@@ -292,4 +292,6 @@
     <string name="search_hint">Search a setting or a menu</string>
     <string name="search_clear">Clear</string>
     <string name="search_empty">Nothing found</string>
+    <string name="mic_reason">The radio sound goes through the app: Android asks for microphone access. Nothing is recorded.</string>
+    <string name="mic_allow">Allow the microphone</string>
 </resources>

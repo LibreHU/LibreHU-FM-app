@@ -288,4 +288,6 @@
     <string name="search_hint">설정 또는 메뉴 검색</string>
     <string name="search_clear">지우기</string>
     <string name="search_empty">찾은 항목 없음</string>
+    <string name="mic_reason">라디오 소리가 앱을 거쳐 나옵니다. Android가 마이크 권한을 요청합니다. 아무것도 녹음되지 않습니다.</string>
+    <string name="mic_allow">마이크 허용</string>
 </resources>

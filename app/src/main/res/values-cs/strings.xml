@@ -291,4 +291,6 @@
     <string name="search_hint">Hledat nastavení nebo nabídku</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_empty">Nic nenalezeno</string>
+    <string name="mic_reason">Zvuk rádia jde přes aplikaci: Android žádá o přístup k mikrofonu. Nic se nenahrává.</string>
+    <string name="mic_allow">Povolit mikrofon</string>
 </resources>
