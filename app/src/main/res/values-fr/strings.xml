@@ -288,4 +288,8 @@
     <string name="kit_on">OUI</string>
     <string name="kit_off">NON</string>
     <string name="kit_page">Page %1$d sur %2$d</string>
+    <string name="menu">Menu</string>
+    <string name="search_hint">Rechercher un réglage ou un menu</string>
+    <string name="search_clear">Effacer</string>
+    <string name="search_empty">Aucun résultat</string>
 </resources>

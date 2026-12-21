@@ -144,7 +144,7 @@ private fun DabHelp(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(dabLine(context, s), color = color, fontSize = 20.sp)
         if (s.dabStatus == DabStatus.NO_DONGLE || s.dabStatus == DabStatus.UNSUPPORTED) {
-            Text(stringResource(R.string.dab_no_dongle_hint), color = dim, fontSize = 16.sp)
+            Text(stringResource(R.string.dab_no_dongle_hint), color = dim, fontSize = 20.sp)
         }
         val scan = s.dabScan
         if (scan != null && scan.total > 0) {
@@ -169,10 +169,11 @@ internal fun DabRadioScreen(
     onSource: (Source) -> Unit,
     modifier: Modifier,
 ) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        DabNowPlaying(s, send, onSettings, onSource, Modifier.weight(1.1f).fillMaxSize())
-        DabPanel(s, send, Modifier.weight(1f).fillMaxSize())
-    }
+    PlayerLayout(
+        modifier,
+        { m -> DabNowPlaying(s, send, onSettings, onSource, m) },
+        { m -> DabPanel(s, send, m) },
+    )
 }
 
 @Composable
@@ -212,7 +213,7 @@ private fun DabNowPlaying(
                     )
                     if (st != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(dabInfo(st), color = CarColors.TextDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Text(dabInfo(st), color = CarColors.TextDim, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             if (active && s.dabWanted && s.dabStatus != DabStatus.NO_DONGLE) {
                                 Spacer(Modifier.width(10.dp))
                                 SignalBars(s.dabBars, CarColors.Text, CarColors.TextDim.copy(alpha = 0.4f))
@@ -234,6 +235,8 @@ private fun DabNowPlaying(
                 modifier =
                     Modifier
                         .size(96.dp)
+                        // First focus of the wheel and front keys: play / pause.
+                        .initialFocus()
                         .clip(CircleShape)
                         .background(CarColors.Accent)
                         .clickable { dabToggle(context, s, send) },
@@ -277,10 +280,8 @@ private fun DabPicture(
         if (picture != null) {
             val image = remember(picture) { picture.asImageBitmap() }
             Image(image, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-        } else if (rounded) {
-            Icon(Icons.Default.CellTower, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.fillMaxSize())
         } else {
-            MetalIcon(Icons.Default.CellTower, size * 0.6f)
+            Icon(Icons.Default.CellTower, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.fillMaxSize())
         }
     }
 }
@@ -301,12 +302,15 @@ private fun DabPanel(
                 .background(CarColors.Surface)
                 .padding(16.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            CarTabs(
-                listOf(CarTab(stringResource(R.string.favorites)), CarTab(stringResource(R.string.stations))),
-                tab,
-                Modifier.weight(1f, fill = false).widthIn(max = 440.dp),
-            ) { tab = it }
+        PanelHeader(
+            { m ->
+                    CarTabs(
+                        listOf(CarTab(stringResource(R.string.favorites)), CarTab(stringResource(R.string.stations))),
+                        tab,
+                        m,
+                    ) { tab = it }
+            },
+        ) {
             Row {
                 val favourite = s.dab?.key in s.dabFavourites
                 CarIconButton(
@@ -337,7 +341,7 @@ private fun DabPanel(
                 Text(
                     stringResource(if (tab == 0 && s.dabStations.isNotEmpty()) R.string.no_favorites else R.string.dab_no_stations),
                     color = CarColors.TextDim,
-                    fontSize = 18.sp,
+                    fontSize = 20.sp,
                     modifier = Modifier.padding(16.dp),
                 )
 
@@ -374,232 +378,7 @@ private fun DabTile(
         verticalArrangement = Arrangement.Center,
     ) {
         val fg = if (selected) CarColors.OnAccent else CarColors.Text
-        Text(st.name, color = fg, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(listOf(st.ensemble, st.channel).filter { it.isNotBlank() }.joinToString(" · "), color = fg.copy(alpha = 0.8f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-// --- Factory ---------------------------------------------------------------------------------------------------------
-
-private val FACTORY_DIM = Color(0xFFD2D3D8)
-private const val DAB_BY_PAGE = 6
-
-@Composable
-internal fun FactoryDabRadio(
-    s: RadioState,
-    send: (String, Int?) -> Unit,
-    onSettings: () -> Unit,
-    onSource: (Source) -> Unit,
-) {
-    val context = LocalContext.current
-    val favourite = s.dab?.key in s.dabFavourites
-    FactoryScreen(
-        title = null,
-        back = false,
-        keys =
-            listOf(
-                SoftKey(stringResource(R.string.source_fm), Icons.Outlined.Radio) { onSource(Source.FM) },
-                SoftKey(stringResource(R.string.source_web), Icons.Outlined.Public) { onSource(Source.WEB) },
-                SoftKey(
-                    stringResource(if (s.dabActive) R.string.pause else R.string.play),
-                    if (s.dabActive) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                ) { dabToggle(context, s, send) },
-                SoftKey(stringResource(R.string.dab_scan_short), Icons.Outlined.Refresh, s.dabStatus == DabStatus.SCANNING) {
-                    send(FmService.ACTION_DAB_SCAN, null)
-                },
-                SoftKey(stringResource(R.string.dab_favourite_short), if (favourite) Icons.Outlined.Star else Icons.Outlined.StarBorder, favourite) {
-                    send(FmService.ACTION_DAB_FAVOURITE, null)
-                },
-                null,
-                SoftKey(stringResource(R.string.car_setup), Icons.Outlined.Settings, onClick = onSettings),
-            ),
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            FactoryDabStation(s)
-            Box(Modifier.weight(1f).fillMaxWidth()) { FactoryDabTiles(s) }
-        }
-    }
-}
-
-/** The station between framed ‹ › keys (previous / next station), its text or the dongle's state under it. */
-@Composable
-private fun FactoryDabStation(s: RadioState) {
-    val context = LocalContext.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
-        FramedKey(onClick = { dabStep(context, s, false) }) {
-            Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.previous), tint = Color.White, modifier = Modifier.size(40.dp))
-        }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (s.dabActive && s.dabStatus == DabStatus.TUNING) {
-                    CircularProgressIndicator(color = CarColors.Accent, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
-                    Spacer(Modifier.width(14.dp))
-                }
-                Text(s.dab?.name ?: stringResource(R.string.dab_radio), color = Color.White, fontSize = 40.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            val line = listOf(dabShownLine(s), s.dab?.let(::dabInfo).orEmpty()).filter { it.isNotBlank() }.distinct().joinToString("  ·  ")
-            Text(line.ifEmpty { " " }, color = FACTORY_DIM, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        FramedKey(onClick = { dabStep(context, s, true) }) {
-            Icon(Icons.Outlined.ChevronRight, stringResource(R.string.next), tint = Color.White, modifier = Modifier.size(40.dp))
-        }
-    }
-}
-
-/** Pages of six station tiles, numbered, favourites first; the station playing shows its picture. */
-@Composable
-private fun FactoryDabTiles(s: RadioState) {
-    val context = LocalContext.current
-    val list = s.dabOrdered
-    if (list.isEmpty() || s.dabStatus == DabStatus.SCANNING) {
-        DabHelp(s, Color.White, FACTORY_DIM, Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 16.dp))
-        return
-    }
-    val pages = (list.size + DAB_BY_PAGE - 1) / DAB_BY_PAGE
-    val pager = rememberPagerState { pages }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                repeat(DAB_BY_PAGE) { k ->
-                    val i = page * DAB_BY_PAGE + k
-                    val st = list.getOrNull(i)
-                    val current = st != null && s.source == Source.DAB && s.dab?.key == st.key
-                    FactoryTile(
-                        label = st?.name.orEmpty(),
-                        selected = current,
-                        aspect = 1.45f,
-                        modifier = Modifier.weight(1f),
-                        onClick = { if (st != null) FmService.playDab(context, st.key) },
-                    ) {
-                        if (st != null) {
-                            Text((i + 1).toString(), color = Color.White, fontSize = 30.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 12.dp))
-                            val picture = s.dabSlide
-                            if (current && picture != null) {
-                                val image = remember(picture) { picture.asImageBitmap() }
-                                Image(image, st.name, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.Center).fillMaxWidth(0.62f).fillMaxHeight(0.42f))
-                            } else {
-                                Text(st.channel, color = FACTORY_DIM, fontSize = 16.sp, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        PageDots(pages, pager.currentPage, Modifier.padding(vertical = 14.dp))
-    }
-}
-
-// --- LHU-Link ----------------------------------------------------------------------------------------------------------
-
-@Composable
-internal fun AmbientDabRadio(
-    s: RadioState,
-    send: (String, Int?) -> Unit,
-    onSettings: () -> Unit,
-    onSource: (Source) -> Unit,
-) {
-    val context = LocalContext.current
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    val favourite = s.dab?.key in s.dabFavourites
-    AmbientScreen(
-        title = stringResource(R.string.dab_radio),
-        keys =
-            listOf(
-                AmbientKey(stringResource(R.string.source_fm)) { onSource(Source.FM) },
-                AmbientKey(stringResource(R.string.source_web)) { onSource(Source.WEB) },
-                AmbientKey(stringResource(if (s.dabActive) R.string.pause else R.string.play), enabled = s.dab != null || s.dabStations.isNotEmpty()) {
-                    dabToggle(context, s, send)
-                },
-            ),
-        options =
-            listOfNotNull(
-                AmbientOption(stringResource(R.string.dab_scan), enabled = s.dabStatus != DabStatus.NO_DONGLE && s.dabStatus != DabStatus.UNSUPPORTED) {
-                    send(FmService.ACTION_DAB_SCAN, null)
-                },
-                if (s.dab != null) {
-                    AmbientOption(stringResource(if (favourite) R.string.dab_favourite_remove else R.string.dab_favourite_add)) {
-                        send(FmService.ACTION_DAB_FAVOURITE, null)
-                    }
-                } else {
-                    null
-                },
-                AmbientOption(stringResource(R.string.settings), onClick = onSettings),
-            ),
-    ) {
-        val accent = CarColors.Accent
-        Column(Modifier.fillMaxSize()) {
-            AmbientTabs(listOf(stringResource(R.string.web_playing), stringResource(R.string.stations)), tab) { tab = it }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .drawBehind {
-                        val w = 1.dp.toPx()
-                        drawLine(accent, Offset(w / 2, 0f), Offset(w / 2, size.height), w)
-                        drawLine(accent, Offset(size.width - w / 2, 0f), Offset(size.width - w / 2, size.height), w)
-                        drawLine(accent, Offset(0f, size.height - w / 2), Offset(size.width, size.height - w / 2), w)
-                    },
-            ) {
-                if (tab == 0) AmbientDabPlaying(s) else AmbientDabStations(s)
-            }
-        }
-    }
-}
-
-/** The station panel: ⏮ ⏭ on the sides, picture, name, text or state, flags (DAB+, kbit/s, signal). */
-@Composable
-private fun AmbientDabPlaying(s: RadioState) {
-    val context = LocalContext.current
-    val active = s.source == Source.DAB
-    Column(Modifier.fillMaxSize().padding(14.dp)) {
-        AmbientFrame(Modifier.weight(1f).fillMaxWidth(), glow = true) {
-            Row(Modifier.fillMaxSize()) {
-                AmbientSideKey(Icons.Outlined.SkipPrevious, description = stringResource(R.string.previous)) { dabStep(context, s, false) }
-                Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    val index = s.dabOrdered.indexOfFirst { it.key == s.dab?.key }
-                    if (index >= 0 && active) Box(Modifier.align(Alignment.TopStart)) { NumberBadge(index + 1, strong = true) }
-                    Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val st = s.dab
-                        if (active && s.dabWanted && s.dabStatus != DabStatus.NO_DONGLE) SignalBars(s.dabBars, KitLight, KitDim)
-                        if (st != null) FlagBox(if (st.dabPlus) "DAB+" else "DAB")
-                        if (st != null && st.bitrate > 0) FlagBox("${st.bitrate} kbit/s")
-                    }
-                    Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-                        DabPicture(if (active) s.dabSlide else null, 132.dp, rounded = false)
-                        Spacer(Modifier.width(28.dp))
-                        Column(Modifier.weight(1f, fill = false)) {
-                            Text(s.dab?.name ?: stringResource(R.string.dab_radio), color = KitLight, fontSize = 34.sp, fontWeight = FontWeight.Light, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(dabShownLine(s), color = KitDim, fontSize = 19.sp, fontWeight = FontWeight.Light, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            if (s.dabActive && s.dabStatus == DabStatus.TUNING) {
-                                Spacer(Modifier.height(8.dp))
-                                CircularProgressIndicator(color = KitLight, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                            }
-                        }
-                    }
-                }
-                AmbientSideKey(Icons.Outlined.SkipNext, description = stringResource(R.string.next)) { dabStep(context, s, true) }
-            }
-        }
-    }
-}
-
-/** The stations as a numbered list on the red selection line, favourites first. */
-@Composable
-private fun AmbientDabStations(s: RadioState) {
-    val context = LocalContext.current
-    val list = s.dabOrdered
-    if (list.isEmpty() || s.dabStatus == DabStatus.SCANNING) {
-        DabHelp(s, KitLight, KitDim, Modifier.fillMaxWidth().padding(32.dp))
-        return
-    }
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 1.dp)) {
-        itemsIndexed(list, key = { _, st -> st.key }) { i, st ->
-            AmbientListRow(
-                st.name,
-                value = listOf(st.ensemble, st.channel).filter { it.isNotBlank() }.joinToString(" · "),
-                selected = s.source == Source.DAB && s.dab?.key == st.key,
-                leading = { NumberBadge(i + 1) },
-            ) { FmService.playDab(context, st.key) }
-        }
+        Text(st.name, color = fg, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(listOf(st.ensemble, st.channel).filter { it.isNotBlank() }.joinToString(" · "), color = fg.copy(alpha = 0.8f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

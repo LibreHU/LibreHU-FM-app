@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
+import java.util.TimeZone
 
 /** How the FM audio reaches the speakers (see [FmAudio]). */
 enum class AudioMode { AUTO, PATCH, RENDER }
@@ -68,9 +69,13 @@ data class Settings(
     val webCountryCode: String
         get() = webCountry.trim().uppercase(Locale.ROOT).ifBlank { countryCode }
 
+    /** Band plan chosen automatically (no region set): see [Region.auto]. */
+    val autoBand: Region
+        get() = Region.auto(countryCode, TimeZone.getDefault().id)
+
     /** Band plan in use. */
     val band: Region
-        get() = region ?: Region.forCountry(countryCode)
+        get() = region ?: autoBand
 
     companion object {
         const val DEFAULT_SERVER = "all.api.radio-browser.info"

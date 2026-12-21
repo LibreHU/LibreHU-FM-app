@@ -79,7 +79,7 @@ pour le lanceur
 - **eRT+** : artiste et titre balisés dans le radiotexte étendu (application 0x4BD8), comme le RT+ du radiotexte.
 - **Logo des stations américaines** cherché avec l'indicatif (stable) plutôt qu'avec le PS, que beaucoup de stations
   font défiler.
-- **Paramètres** (roue dentée) : RDS (dont RT+, annonces trafic, heure), bande et région, réception, chemin audio (automatique / patch matériel / recopie), logos : serveur Radio
+- **Paramètres** (roue dentée ; **Menu** dans la bêta) : RDS (dont RT+, annonces trafic, heure), bande et région, réception, chemin audio (automatique / patch matériel / recopie), logos : serveur Radio
   Browser (automatique, miroir de la liste officielle ou URL personnalisée), pays, **bibliothèque hors ligne**
   (téléchargement des logos des stations du pays, les plus populaires ou toutes) et mode hors ligne.
 - `MediaSession` : touches au volant, notification, carte « média » du lanceur.
@@ -304,7 +304,17 @@ règles gardent aussi ce qui n'est appelé que par son nom (méthodes natives, h
 une fonction plante avec « class / method not found », regarder `usage.txt` dans l'artefact *R8 reports* de la CI (ce
 que R8 a retiré) et ajouter une règle `-keep`.
 
-**Styles Modularer Infotainment-Baukasten et LHU-Link de LibreHU Launcher** : c'est le launcher qui les choisit et les demande à l'appli (il publie `style` = `factory` ou `ambient`, comme pour le style rétro) ; l'appli suit tout de suite : palette noire du style même en mode jour, coins carrés partout, police Source Sans 3 pour Modularer Infotainment-Baukasten (SIL OFL 1.1, `third_party/SourceSans3-LICENSE.md`), lettres fines pour LHU-Link. Rien à régler dans l'appli.
+**Look de la bêta (21/12/2026)** : celui de LibreHU-service, comme toutes les applis LibreHU. Radio (FM, DAB+,
+Internet) en plein écran avec un bouton **Menu** ; le menu a la recherche, les sources et une page par rubrique de
+réglages (RDS, bande et région, son du tuner, réception, radio internet, logos, titres entendus, journal, infos).
+Material 3 Expressive, police Google Sans Flex (SIL OFL 1.1, `third_party/GoogleSansFlex-OFL.txt`), textes de 20 sp au
+moins, cibles de 76 dp, une colonne sur téléphone. Du launcher, l'appli ne prend plus que clair / sombre et l'accent :
+les styles Modularer Infotainment-Baukasten et LHU-Link décrits ci-dessous ne concernent plus que la version stable.
+La rubrique **DAB+** est dans le menu même sans clé (elle dit quelles clés marchent). Région automatique : un pays
+américain tiré de la langue (anglais des États-Unis) ne donne plus la bande Amériques quand le fuseau horaire est
+ailleurs (Europe, Asie, Afrique).
+
+**Styles Modularer Infotainment-Baukasten et LHU-Link de LibreHU Launcher** (version stable) : c'est le launcher qui les choisit et les demande à l'appli (il publie `style` = `factory` ou `ambient`, comme pour le style rétro) ; l'appli suit tout de suite : palette noire du style même en mode jour, coins carrés partout, police Source Sans 3 pour Modularer Infotainment-Baukasten (SIL OFL 1.1, `third_party/SourceSans3-LICENSE.md`), lettres fines pour LHU-Link. Rien à régler dans l'appli.
 
 Les **fenêtres** (confirmations, choix, listes) suivent aussi le style : boîte noire à filet blanc (Modularer Infotainment-Baukasten) ou bleu nuit à filet d'accent (LHU-Link). L'écran **Réglages** est encadré comme les autres (touche Retour, titre, sections, interrupteurs et choix du style).
 

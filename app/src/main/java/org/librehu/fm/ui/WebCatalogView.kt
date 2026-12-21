@@ -78,7 +78,7 @@ internal fun WebCatalogView(
         }
         Spacer(Modifier.size(8.dp))
         WebField(cat.query, cat.setQuery, null, stringResource(R.string.web_search), KeyboardType.Text, imeAction = ImeAction.Search)
-        Text(cat.countLine(), color = CarColors.TextDim, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+        Text(cat.countLine(), color = CarColors.TextDim, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cat.entries, key = { it.station.uuid.ifBlank { it.station.url } }) { e ->
                 val st = e.station
@@ -117,13 +117,13 @@ private fun FilterChip(
     ) {
         val fg = if (active) CarColors.OnAccent else CarColors.Text
         Column(Modifier.weight(1f)) {
-            Text(caption, color = fg.copy(alpha = 0.75f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(caption, color = fg.copy(alpha = 0.75f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicText(
                 value,
                 style = TextStyle(color = fg, fontWeight = FontWeight.Medium),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 18.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
             )
         }
         Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = fg)
@@ -153,16 +153,16 @@ private fun CatalogRow(
     ) {
         val fg = if (playing) CarColors.OnAccent else CarColors.Text
         Column(Modifier.weight(1f)) {
-            Text(st.name, color = fg, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(st.name, color = fg, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = (listOf(regionLabel) + st.tags.take(2)).filter { it.isNotBlank() }.joinToString(" · ")
-            if (sub.isNotBlank()) Text(sub, color = fg.copy(alpha = 0.75f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotBlank()) Text(sub, color = fg.copy(alpha = 0.75f), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         val codec = st.codec.takeUnless { it.equals("UNKNOWN", true) }.orEmpty()
         val audio = listOf(codec, if (st.bitrate > 0) "${st.bitrate}" else "").filter { it.isNotBlank() }.joinToString(" ")
         Column(horizontalAlignment = Alignment.End) {
-            if (audio.isNotBlank()) Text(audio, color = fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            if (streams > 1) Text(stringResource(R.string.web_streams, streams), color = fg.copy(alpha = 0.75f), fontSize = 12.sp)
+            if (audio.isNotBlank()) Text(audio, color = fg, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            if (streams > 1) Text(stringResource(R.string.web_streams, streams), color = fg.copy(alpha = 0.75f), fontSize = 20.sp)
         }
         CarIconButton(if (saved) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.web_save), tint = fg, enabled = !saved, onClick = onSave)
     }

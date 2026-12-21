@@ -285,4 +285,8 @@
     <string name="kit_on">AÇIK</string>
     <string name="kit_off">KAPALI</string>
     <string name="kit_page">Sayfa %1$d / %2$d</string>
+    <string name="menu">Menü</string>
+    <string name="search_hint">Ayar ya da menü ara</string>
+    <string name="search_clear">Temizle</string>
+    <string name="search_empty">Hiçbir şey bulunamadı</string>
 </resources>

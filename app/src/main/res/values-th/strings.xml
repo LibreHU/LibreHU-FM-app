@@ -284,4 +284,8 @@
     <string name="kit_on">เปิด</string>
     <string name="kit_off">ปิด</string>
     <string name="kit_page">หน้า %1$d จาก %2$d</string>
+    <string name="menu">เมนู</string>
+    <string name="search_hint">ค้นหาการตั้งค่าหรือเมนู</string>
+    <string name="search_clear">ล้าง</string>
+    <string name="search_empty">ไม่พบอะไร</string>
 </resources>

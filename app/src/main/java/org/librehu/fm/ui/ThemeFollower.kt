@@ -9,7 +9,6 @@ import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 
 /**
@@ -47,8 +46,8 @@ class ThemeFollower(
     }
 
     fun stop() {
-        context.unregisterReceiver(receiver)
-        context.contentResolver.unregisterContentObserver(observer)
+        runCatching { context.unregisterReceiver(receiver) }
+        runCatching { context.contentResolver.unregisterContentObserver(observer) }
     }
 
     /** Reads the launcher theme, or the system one when the launcher is missing. */
@@ -61,7 +60,10 @@ class ThemeFollower(
         dark: Boolean,
         accent: Int,
     ) {
-        CarColors.palette = CarPalette.of(dark, if (accent != 0) Color(accent) else null)
+        // One look (21/12/2026): only light / dark and the accent come from the launcher; RetroLook keeps its click
+        // sound and the widget's style.
+        CarThemeState.dark = dark
+        CarThemeState.accent = accent
     }
 
     companion object {
