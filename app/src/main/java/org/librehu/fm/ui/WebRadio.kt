@@ -31,9 +31,15 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,6 +56,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.librehu.fm.Band
@@ -61,11 +66,6 @@ import org.librehu.fm.R
 import org.librehu.fm.RadioState
 import org.librehu.fm.Source
 import org.librehu.fm.web.WebStation
-import androidx.compose.material3.Surface
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.role
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ButtonDefaults
 
 /**
  * Top of the now-playing card: the "FM | Internet" switch (what the screen shows; the source changes on play, a dot
@@ -166,8 +166,13 @@ private fun WebNowPlaying(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (s.webCanSave && current != null) {
-                        TextButton(shapes = ButtonDefaults.shapes(), onClick = { FmService.addWebStations(context, listOf(current)) }, modifier = Modifier.heightIn(min = TOUCH)) {
-                            Icon(Icons.Default.StarBorder, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.size(28.dp))
+                        TextButton(
+                            shapes = ButtonDefaults.shapesFor(SIZE_M),
+                            onClick = { FmService.addWebStations(context, listOf(current)) },
+                            modifier = Modifier.heightIn(min = SIZE_M),
+                            contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+                        ) {
+                            Icon(Icons.Default.StarBorder, contentDescription = null, tint = CarColors.Accent, modifier = Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.web_save), color = CarColors.Accent, style = MaterialTheme.typography.labelMedium)
                         }
@@ -312,11 +317,11 @@ internal fun OfferChip(
 ) {
     FilledTonalButton(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.heightIn(min = TOUCH).kitFocus(CircleShape),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        shapes = ButtonDefaults.shapesFor(SIZE_M),
+        modifier = Modifier.heightIn(min = SIZE_M).kitFocus(CircleShape),
+        contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
         Spacer(Modifier.width(12.dp))
         // Two lines rather than a cut action name (phone, large font, long languages).
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)

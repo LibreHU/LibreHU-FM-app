@@ -423,7 +423,7 @@ private fun SwitchRow(
     onChange: (Boolean) -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.largeIncreased
+    val shape = MaterialTheme.shapes.large
     // The Material list item that toggles (its corners morph on press), the switch shows the state; a screen reader
     // hears a switch, not the list item's default checkbox.
     ListItem(
@@ -438,7 +438,8 @@ private fun SwitchRow(
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         verticalAlignment = Alignment.CenterVertically,
         supportingContent = hint?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
-        shapes = ListItemDefaults.shapes(shape = shape, selectedShape = shape, focusedShape = shape),
+        // M3E list item on its own: 16 dp corners (m3.material.io Lists > Specs), morphing on press.
+        shapes = ListItemDefaults.segmentedShapes(0, 1),
         colors =
             ListItemDefaults.colors(
                 containerColor = c.surfaceContainerHigh,
@@ -455,8 +456,9 @@ private fun SwitchRow(
 }
 
 /**
- * One choice among a few, as every LibreHU app (skill librehu-ui-checklist): connected toggle buttons when they fit
- * on one line, separate ones over several lines otherwise; 76 dp both ways, the chosen one ticked.
+ * One choice among a few, as every LibreHU app (skill librehu-ui-checklist): a connected button group (M3E size M,
+ * Material's own shapes) when there are 4 choices at most and they fit on one line; otherwise a drop-down list
+ * (control 25). The chosen one ticked.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -465,21 +467,23 @@ private fun <T> Choices(
     selected: T?,
     onSelect: (T) -> Unit,
 ) {
-    FitGroup(options.size, Modifier.fillMaxWidth().padding(vertical = 4.dp).selectableGroup()) { i, connected ->
+    val dropdown = @Composable { CarDropdown(options, selected, Modifier.fillMaxWidth().padding(vertical = 4.dp), onSelect = onSelect) }
+    if (options.size > 4) return dropdown()
+    FitGroup(options.size, Modifier.fillMaxWidth().padding(vertical = 4.dp).selectableGroup(), fallback = dropdown) { i, _ ->
         val (value, label) = options[i]
         val on = value == selected
-        val shapes = if (connected) connectedShapes(i, options.size) else connectedShapes(0, 1)
+        val shapes = connectedShapes(i, options.size)
         ToggleButton(
             checked = on,
             onCheckedChange = { onSelect(value) },
             modifier =
                 Modifier
-                    .heightIn(min = KIT_TARGET)
-                    .widthIn(min = KIT_TARGET)
+                    .heightIn(min = SIZE_M)
                     .kitFocus(shapes.shape)
                     .semantics { role = Role.RadioButton },
             shapes = shapes,
             colors = choiceColors(),
+            contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
         ) {
             if (on) {
                 Icon(Icons.Filled.Check, null, Modifier.size(24.dp))
@@ -498,7 +502,7 @@ private fun Actions(content: @Composable () -> Unit) {
     }
 }
 
-/** An action of a page: a Material 3 Expressive tonal button (shape morph on press) at the car touch size. */
+/** An action of a page: a Material 3 Expressive tonal button, size M (56 dp), shape morph on press. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Pill(
@@ -507,9 +511,9 @@ private fun Pill(
 ) {
     FilledTonalButton(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.heightIn(min = KIT_TARGET).kitFocus(CircleShape),
-        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+        shapes = ButtonDefaults.shapesFor(SIZE_M),
+        modifier = Modifier.heightIn(min = SIZE_M).kitFocus(CircleShape),
+        contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
