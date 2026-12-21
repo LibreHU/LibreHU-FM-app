@@ -2,25 +2,30 @@ package org.librehu.fm.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.material3.Surface
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -30,17 +35,26 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.librehu.fm.R
@@ -268,4 +283,63 @@ internal fun StatusPill(
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }
+}
+
+/**
+ * Material 3 Expressive slider, size L (m3.material.io, Sliders > Specs: track 56 dp with 16 dp corners, handle
+ * 68 x 4 dp, inset icon 24 dp). The icon sits in the active track and moves past the handle when the active track
+ * is too short for it, as the spec shows.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CarSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val colors = SliderDefaults.colors()
+    val painter = rememberVectorPainter(icon)
+    val onActive = MaterialTheme.colorScheme.onPrimary
+    val onInactive = MaterialTheme.colorScheme.onSecondaryContainer
+    val state = remember(valueRange) { SliderState(value, 0, valueRange) }
+    // The value comes from the caller (the tuned frequency, or the one being dragged).
+    SideEffect { if (state.value != value) state.value = value }
+    Slider(
+        state = state,
+        onValueChange = {
+            state.value = it
+            onValueChange(it)
+        },
+        modifier = modifier.fillMaxWidth().heightIn(min = TOUCH),
+        onValueChangeFinished = onValueChangeFinished,
+        colors = colors,
+        interactionSource = interaction,
+        thumb = { SliderDefaults.Thumb(interaction, colors = colors, thumbSize = DpSize(4.dp, 68.dp)) },
+        track = { st ->
+            SliderDefaults.Track(
+                st,
+                trackCornerSize = 16.dp,
+                colors = colors,
+                modifier =
+                    Modifier.height(56.dp).drawWithContent {
+                        drawContent()
+                        val fraction = state.coercedValueAsFraction
+                        val iconPx = 24.dp.toPx()
+                        val pad = 16.dp.toPx()
+                        val active = size.width * fraction
+                        val inActive = active >= iconPx + pad * 2
+                        val left = if (inActive) pad else active + pad
+                        if (left + iconPx <= size.width) {
+                            translate(left, (size.height - iconPx) / 2) {
+                                with(painter) { draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(if (inActive) onActive else onInactive)) }
+                            }
+                        }
+                    },
+            )
+        },
+    )
 }

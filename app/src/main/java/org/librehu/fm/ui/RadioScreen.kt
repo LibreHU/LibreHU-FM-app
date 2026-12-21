@@ -52,7 +52,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -388,7 +387,7 @@ private fun TunerBar(
     var dragging by remember { mutableFloatStateOf(-1f) }
     val shown = if (dragging >= 0) Band.clamp(dragging.roundToInt()) else frequency
     Column {
-        Slider(
+        CarSlider(
             value = shown.toFloat(),
             onValueChange = { dragging = it },
             onValueChangeFinished = {
@@ -396,7 +395,7 @@ private fun TunerBar(
                 dragging = -1f
             },
             valueRange = Band.MIN.toFloat()..Band.MAX.toFloat(),
-            modifier = Modifier.heightIn(min = TOUCH),
+            icon = Icons.Default.Radio,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(Band.format(Band.MIN), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
