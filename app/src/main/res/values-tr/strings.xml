@@ -289,4 +289,6 @@
     <string name="search_hint">Ayar ya da menü ara</string>
     <string name="search_clear">Temizle</string>
     <string name="search_empty">Hiçbir şey bulunamadı</string>
+    <string name="mic_reason">Radyo sesi uygulamadan geçiyor: Android mikrofon erişimi istiyor. Hiçbir şey kaydedilmez.</string>
+    <string name="mic_allow">Mikrofona izin ver</string>
 </resources>

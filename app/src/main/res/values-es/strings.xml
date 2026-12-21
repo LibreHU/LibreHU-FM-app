@@ -289,4 +289,6 @@
     <string name="search_hint">Buscar un ajuste o un menú</string>
     <string name="search_clear">Borrar</string>
     <string name="search_empty">No se ha encontrado nada</string>
+    <string name="mic_reason">El sonido de la radio pasa por la app: Android pide acceso al micrófono. No se graba nada.</string>
+    <string name="mic_allow">Permitir el micrófono</string>
 </resources>

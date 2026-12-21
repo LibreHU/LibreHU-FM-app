@@ -292,4 +292,6 @@
     <string name="search_hint">Rechercher un réglage ou un menu</string>
     <string name="search_clear">Effacer</string>
     <string name="search_empty">Aucun résultat</string>
+    <string name="mic_reason">Le son de la radio passe par l\'appli : Android demande l\'accès au micro. Rien n\'est enregistré.</string>
+    <string name="mic_allow">Autoriser le micro</string>
 </resources>

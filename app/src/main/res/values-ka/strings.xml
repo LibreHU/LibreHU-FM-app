@@ -289,4 +289,6 @@
     <string name="search_hint">პარამეტრის ან მენიუს ძიება</string>
     <string name="search_clear">გასუფთავება</string>
     <string name="search_empty">ვერაფერი მოიძებნა</string>
+    <string name="mic_reason">რადიოს ხმა აპლიკაციაზე გადის: Android მიკროფონზე წვდომას ითხოვს. არაფერი იწერება.</string>
+    <string name="mic_allow">მიკროფონის დაშვება</string>
 </resources>

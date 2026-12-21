@@ -289,4 +289,6 @@
     <string name="search_hint">कोई सेटिंग या मेनू खोजें</string>
     <string name="search_clear">साफ़ करें</string>
     <string name="search_empty">कुछ नहीं मिला</string>
+    <string name="mic_reason">रेडियो की आवाज़ ऐप से होकर जाती है: Android माइक्रोफ़ोन की अनुमति मांगता है। कुछ भी रिकॉर्ड नहीं होता।</string>
+    <string name="mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
 </resources>

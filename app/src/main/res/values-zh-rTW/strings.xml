@@ -288,4 +288,6 @@
     <string name="search_hint">搜尋設定或選單</string>
     <string name="search_clear">清除</string>
     <string name="search_empty">找不到任何結果</string>
+    <string name="mic_reason">收音機聲音經由應用程式播放：Android 需要麥克風權限。不會錄製任何內容。</string>
+    <string name="mic_allow">允許使用麥克風</string>
 </resources>
