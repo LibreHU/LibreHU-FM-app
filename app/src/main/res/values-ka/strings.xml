@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">ძებნა და სკანირება ჩერდება მხოლოდ ადგილობრივ სადგურებზე (დაახლ. 25 dBµV), არა შორეულებზე (DX)</string>
     <string name="set_antenna_power">ანტენის გამაძლიერებელი</string>
     <string name="set_antenna_power_hint">ანტენის კვება (MCU 43), სანამ FM რადიო უკრავს, აქტიური ანტენისთვის ან ანტენის გამაძლიერებლისთვის. გამორთული: პასიური ანტენა, ან უფრო სუფთა FM მიღება გამაძლიერებლის გარეშე</string>
+    <string name="set_dab_power">DAB+ ანტენის კვება (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V კაბელში აქტიური ანტენისთვის (RTL-SDR Blog V3 ან V4). პასიურ ანტენასთან დატოვეთ გამორთული.</string>
     <string name="set_history">მოსმენილი სიმღერები</string>
     <string name="set_history_hint">სადგურების მიერ მონიშნული შემსრულებელი და სათაური (RT+), დროით.</string>
     <string name="set_history_empty">ჯერ არაფერი: სადგურმა უნდა გადასცეს RT+.</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ რადიო</string>
     <string name="dab_no_dongle">შეაერთეთ DAB+ USB მიმღები</string>
-    <string name="dab_no_dongle_hint">მხარდაჭერილი მიმღებები: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. DAB ანტენა მიმღების SMA ბუდეს უერთდება.</string>
+    <string name="dab_no_dongle_hint">მხარდაჭერილი მიმღებები: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). DAB ანტენა მიმღების SMA / MCX ბუდეს უერთდება.</string>
     <string name="dab_unsupported">ეს USB მოწყობილობა მხარდაჭერილი DAB+ მიმღები არ არის</string>
     <string name="dab_not_responding">DAB+ მიმღები არ პასუხობს: ხელახლა დაკავშირება…</string>
     <string name="dab_scanning">სადგურების ძებნა: არხი %1$s (%2$d/%3$d), ნაპოვნია %4$d</string>

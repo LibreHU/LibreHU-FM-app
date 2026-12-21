@@ -49,6 +49,8 @@
     <string name="set_local_search_hint">Seek and scan stop on local stations only (about 25 dBµV), not on distant ones (DX)</string>
     <string name="set_antenna_power">Antenna amplifier</string>
     <string name="set_antenna_power_hint">Antenna power (MCU 43) while the FM radio plays, for an active antenna or an antenna amplifier. Off: passive antenna, or a clearer FM reception without the amplifier</string>
+    <string name="set_dab_power">DAB+ aerial power (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4.5 V in the cable for an active aerial (RTL-SDR Blog V3 or V4). Leave off with a passive aerial.</string>
     <string name="set_history">Songs heard</string>
     <string name="set_history_hint">Artist and title tagged by the stations (RT+), with the time.</string>
     <string name="set_history_empty">None yet: the station must send RT+.</string>
@@ -256,7 +258,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ radio</string>
     <string name="dab_no_dongle">Plug in a DAB+ USB dongle</string>
-    <string name="dab_no_dongle_hint">Supported dongles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. The DAB aerial goes on the dongle\'s SMA socket.</string>
+    <string name="dab_no_dongle_hint">Supported dongles: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). The DAB aerial goes on the dongle\'s SMA / MCX socket.</string>
     <string name="dab_unsupported">This USB device is not a supported DAB+ dongle</string>
     <string name="dab_not_responding">The DAB+ dongle does not answer: reconnecting…</string>
     <string name="dab_scanning">Looking for stations: channel %1$s (%2$d/%3$d), %4$d found</string>

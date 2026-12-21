@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Arama ve tarama yalnızca yerel istasyonlarda durur (yaklaşık 25 dBµV), uzaktakilerde (DX) durmaz</string>
     <string name="set_antenna_power">Anten amfisi</string>
     <string name="set_antenna_power_hint">FM radyo çalarken anten beslemesi (MCU 43), aktif anten ya da anten amfisi için. Kapalı: pasif anten veya amfisiz daha temiz FM alışı</string>
+    <string name="set_dab_power">DAB+ anten beslemesi (RTL-SDR)</string>
+    <string name="set_dab_power_hint">Aktif anten için kabloda 4,5 V (RTL-SDR Blog V3 veya V4). Pasif antenle kapalı bırakın.</string>
     <string name="set_history">Dinlenen şarkılar</string>
     <string name="set_history_hint">İstasyonların etiketlediği sanatçı ve başlık (RT+), saatiyle.</string>
     <string name="set_history_empty">Henüz yok: istasyonun RT+ göndermesi gerekir.</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ radyo</string>
     <string name="dab_no_dongle">Bir DAB+ USB alıcısı takın</string>
-    <string name="dab_no_dongle_hint">Desteklenen alıcılar: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. DAB anteni alıcının SMA soketine takılır.</string>
+    <string name="dab_no_dongle_hint">Desteklenen alıcılar: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). DAB anteni alıcının SMA / MCX soketine takılır.</string>
     <string name="dab_unsupported">Bu USB aygıtı desteklenen bir DAB+ alıcısı değil</string>
     <string name="dab_not_responding">DAB+ alıcısı yanıt vermiyor: yeniden bağlanıyor…</string>
     <string name="dab_scanning">İstasyon aranıyor: kanal %1$s (%2$d/%3$d), %4$d bulundu</string>

@@ -2,14 +2,16 @@ package io.github.jvspier.dabplay.usb
 
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
-import io.github.jvspier.dabplay.tuner.Transport
+import io.github.jvspier.dabplay.tuner.NativeTransport
 import java.io.IOException
 
 /** [Transport] over the Android USB host API (bulkTransfer on the claimed interface's endpoints). */
 class AndroidUsbTransport(
     private val connection: UsbDeviceConnection,
     private val endpoints: Map<Int, UsbEndpoint>,
-) : Transport {
+) : NativeTransport {
+    override val fileDescriptor: Int get() = connection.fileDescriptor
+
     override fun write(endpoint: Int, data: ByteArray, timeoutMs: Int): Int {
         val n = connection.bulkTransfer(ep(endpoint), data, data.size, timeoutMs)
         if (n < 0) throw IOException("bulk OUT to 0x%02x failed".format(endpoint))

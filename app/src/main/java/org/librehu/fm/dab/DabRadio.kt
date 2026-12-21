@@ -21,14 +21,17 @@ import io.github.jvspier.dabplay.engine.DabEngine
 import io.github.jvspier.dabplay.engine.Dongle
 import io.github.jvspier.dabplay.engine.DongleKind
 import io.github.jvspier.dabplay.engine.DriverRegistry
+import io.github.jvspier.dabplay.engine.Drivers
 import io.github.jvspier.dabplay.engine.EndpointInfo
 import io.github.jvspier.dabplay.engine.EngineLog
 import io.github.jvspier.dabplay.engine.Focus
 import io.github.jvspier.dabplay.engine.FocusChange
 import io.github.jvspier.dabplay.engine.OpenDongle
 import io.github.jvspier.dabplay.engine.UnsupportedDongle
+import io.github.jvspier.dabplay.tuner.RawTuner
 import io.github.jvspier.dabplay.tuner.Transport
 import io.github.jvspier.dabplay.usb.AndroidUsbTransport
+import org.librehu.dab.rtlsdr.RtlSdr
 import java.io.File
 
 /** A DAB service as the screens show it; [key] = ECC.SId ("E3.83C7"), stable from one ensemble to another. */
@@ -73,6 +76,10 @@ class DabRadio private constructor(
     @Volatile
     var announcements = false
 
+    /** Power for an active aerial through its cable, on the RTL-SDR sticks that can (their setting). */
+    @Volatile
+    var antennaPower = false
+
     private val log =
         object : EngineLog {
             override fun i(
@@ -115,6 +122,14 @@ class DabRadio private constructor(
             resumeOnStart = { wanted },
             followStation = { true },
             trafficAnnouncements = { announcements },
+            drivers =
+                object : Drivers by DriverRegistry {
+                    override fun rawTuner(
+                        kind: DongleKind,
+                        t: Transport,
+                        log: (String) -> Unit,
+                    ): RawTuner? = DriverRegistry.rawTuner(kind, t, log).also { if (it is RtlSdr) it.antennaPower = { antennaPower } }
+                },
             usbThreadSetup = { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) },
         )
 
@@ -154,6 +169,9 @@ class DabRadio private constructor(
     private fun dongles(): List<UsbDevice> = usb.deviceList.values.filter { kindOf(it) != null }
 
     val plugged: Boolean get() = dongles().isNotEmpty()
+
+    /** An RTL-SDR stick is plugged in: some of them can power the aerial. */
+    val rtlSdr: Boolean get() = dongles().any { kindOf(it) == DongleKind.RTLSDR }
 
     /**
      * Connects the dongle plugged in. Android asks the driver once for the USB access ([ask]) unless the dongle opens

@@ -431,7 +431,7 @@ internal object SearchIndex {
                 ),
             Category.REGION to listOf(R.string.set_region_europe, R.string.set_region_americas, R.string.set_region_brazil, R.string.set_region_japan),
             Category.AUDIO to listOf(R.string.set_audio_auto, R.string.set_audio_patch, R.string.set_audio_render),
-            Category.RECEPTION to listOf(R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power),
+            Category.RECEPTION to listOf(R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power, R.string.set_dab_power),
             Category.WEB_SETTINGS to listOf(R.string.set_web_best, R.string.set_web_eco, R.string.set_web_suggest),
             Category.LOGOS to
                 listOf(
@@ -453,6 +453,7 @@ internal object SearchIndex {
             val name = context.getString(cat.label)
             out += SearchEntry(cat, name, "", normalise(name))
             for (id in SETTINGS[cat].orEmpty()) {
+                if (!settingShown(context, id)) continue
                 val t = context.getString(id)
                 out += SearchEntry(cat, t, name, normalise("$t $name"))
             }
@@ -489,7 +490,7 @@ private fun SearchResults(
 ) {
     val context = LocalContext.current
     val radio by FmService.state.collectAsStateWithLifecycle()
-    val all = remember(radio.dabAvailable) { SearchIndex.build(context, Category.shown(radio)) }
+    val all = remember(radio.dabAvailable, radio.dabStatus) { SearchIndex.build(context, Category.shown(radio)) }
     val hits = remember(query, all) { SearchIndex.find(all, query) }
     if (hits.isEmpty()) {
         Text(

@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">การค้นหาและสแกนหยุดเฉพาะที่สถานีท้องถิ่น (ประมาณ 25 dBµV) ไม่หยุดที่สถานีระยะไกล (DX)</string>
     <string name="set_antenna_power">แอมป์เสาอากาศ</string>
     <string name="set_antenna_power_hint">จ่ายไฟให้เสาอากาศ (MCU 43) ขณะเล่นวิทยุ FM สำหรับเสาอากาศแบบแอ็กทีฟหรือแอมป์เสาอากาศ ปิด: เสาอากาศแบบพาสซีฟ หรือรับ FM ได้สะอาดขึ้นเมื่อไม่มีแอมป์</string>
+    <string name="set_dab_power">จ่ายไฟเสาอากาศ DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">จ่าย 4.5 V ในสายสำหรับเสาอากาศแบบแอ็กทีฟ (RTL-SDR Blog V3 หรือ V4) ปิดไว้หากใช้เสาอากาศแบบพาสซีฟ</string>
     <string name="set_history">เพลงที่ฟังแล้ว</string>
     <string name="set_history_hint">ศิลปินและชื่อเพลงที่สถานีระบุแท็กไว้ (RT+) พร้อมเวลา</string>
     <string name="set_history_empty">ยังไม่มี: สถานีต้องส่ง RT+</string>
@@ -252,7 +254,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">วิทยุ DAB+</string>
     <string name="dab_no_dongle">เสียบดองเกิล USB DAB+</string>
-    <string name="dab_no_dongle_hint">ดองเกิลที่รองรับ: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160 เสาอากาศ DAB เสียบที่ช่อง SMA ของดองเกิล</string>
+    <string name="dab_no_dongle_hint">ดองเกิลที่รองรับ: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U) เสาอากาศ DAB เสียบที่ช่อง SMA / MCX ของดองเกิล</string>
     <string name="dab_unsupported">อุปกรณ์ USB นี้ไม่ใช่ดองเกิล DAB+ ที่รองรับ</string>
     <string name="dab_not_responding">ดองเกิล DAB+ ไม่ตอบสนอง: กำลังเชื่อมต่อใหม่…</string>
     <string name="dab_scanning">กำลังค้นหาสถานี: ช่อง %1$s (%2$d/%3$d) พบ %4$d</string>

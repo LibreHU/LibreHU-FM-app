@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">खोज और स्कैन सिर्फ़ स्थानीय स्टेशनों पर रुकते हैं (लगभग 25 dBµV), दूर के (DX) पर नहीं</string>
     <string name="set_antenna_power">एंटेना एम्पलीफ़ायर</string>
     <string name="set_antenna_power_hint">FM रेडियो चलते समय एंटेना को बिजली (MCU 43), एक्टिव एंटेना या एंटेना एम्पलीफ़ायर के लिए। बंद: पैसिव एंटेना, या एम्पलीफ़ायर के बिना साफ़ FM रिसेप्शन</string>
+    <string name="set_dab_power">DAB+ एंटेना की बिजली (RTL-SDR)</string>
+    <string name="set_dab_power_hint">एक्टिव एंटेना के लिए केबल में 4.5 V (RTL-SDR Blog V3 या V4)। पैसिव एंटेना के साथ बंद रखें।</string>
     <string name="set_history">सुने गए गाने</string>
     <string name="set_history_hint">स्टेशनों द्वारा टैग किए गए कलाकार और शीर्षक (RT+), समय के साथ।</string>
     <string name="set_history_empty">अभी कुछ नहीं: स्टेशन को RT+ भेजना होगा।</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ रेडियो</string>
     <string name="dab_no_dongle">DAB+ USB डोंगल लगाएँ</string>
-    <string name="dab_no_dongle_hint">समर्थित डोंगल: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160। DAB एंटेना डोंगल के SMA सॉकेट में लगता है।</string>
+    <string name="dab_no_dongle_hint">समर्थित डोंगल: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U)। DAB एंटेना डोंगल के SMA / MCX सॉकेट में लगता है।</string>
     <string name="dab_unsupported">यह USB डिवाइस समर्थित DAB+ डोंगल नहीं है</string>
     <string name="dab_not_responding">DAB+ डोंगल जवाब नहीं दे रहा: फिर से कनेक्ट हो रहा है…</string>
     <string name="dab_scanning">स्टेशन खोजे जा रहे हैं: चैनल %1$s (%2$d/%3$d), %4$d मिले</string>

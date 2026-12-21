@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Поиск и сканирование останавливаются только на местных станциях (около 25 дБмкВ), не на дальних (DX)</string>
     <string name="set_antenna_power">Антенный усилитель</string>
     <string name="set_antenna_power_hint">Питание антенны (MCU 43), пока играет FM-радио, для активной антенны или антенного усилителя. Выкл.: пассивная антенна или более чистый приём FM без усилителя</string>
+    <string name="set_dab_power">Питание антенны DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 В в кабеле для активной антенны (RTL-SDR Blog V3 или V4). С пассивной антенной не включать.</string>
     <string name="set_history">Прослушанные песни</string>
     <string name="set_history_hint">Исполнитель и название от станций (RT+), со временем.</string>
     <string name="set_history_empty">Пока нет: станция должна передавать RT+.</string>
@@ -255,7 +257,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Радио DAB+</string>
     <string name="dab_no_dongle">Подключите USB-приёмник DAB+</string>
-    <string name="dab_no_dongle_hint">Поддерживаемые приёмники: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. Антенна DAB подключается к разъёму SMA приёмника.</string>
+    <string name="dab_no_dongle_hint">Поддерживаемые приёмники: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). Антенна DAB подключается к разъёму SMA / MCX приёмника.</string>
     <string name="dab_unsupported">Это USB-устройство не является поддерживаемым приёмником DAB+</string>
     <string name="dab_not_responding">Приёмник DAB+ не отвечает: переподключение…</string>
     <string name="dab_scanning">Поиск станций: канал %1$s (%2$d/%3$d), найдено %4$d</string>

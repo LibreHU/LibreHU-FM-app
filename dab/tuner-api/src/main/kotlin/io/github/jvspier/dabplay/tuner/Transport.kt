@@ -13,3 +13,8 @@ interface Transport {
 
     fun close()
 }
+
+/** A [Transport] whose USB device native code can use too, through its file descriptor (usbfs); it stays this one's. */
+interface NativeTransport : Transport {
+    val fileDescriptor: Int
+}

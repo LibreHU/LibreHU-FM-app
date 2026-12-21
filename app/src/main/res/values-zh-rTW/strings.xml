@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">搜尋和掃描只停在本地電台（約 25 dBµV），不停在遠距離電台（DX）</string>
     <string name="set_antenna_power">天線放大器</string>
     <string name="set_antenna_power_hint">FM 收音機播放時為天線供電（MCU 43），供主動式天線或天線放大器使用。關閉：被動式天線，或不用放大器讓 FM 接收更乾淨</string>
+    <string name="set_dab_power">DAB+ 天線供電（RTL-SDR）</string>
+    <string name="set_dab_power_hint">透過纜線為主動式天線提供 4.5 V（RTL-SDR Blog V3 或 V4）。使用被動式天線時請保持關閉。</string>
     <string name="set_history">聽過的歌曲</string>
     <string name="set_history_hint">電台標示的演出者和標題（RT+），附時間。</string>
     <string name="set_history_empty">還沒有：電台必須傳送 RT+。</string>
@@ -252,7 +254,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ 收音機</string>
     <string name="dab_no_dongle">請插入 DAB+ USB 接收器</string>
-    <string name="dab_no_dongle_hint">支援的接收器：C100 / DTR-100（XTRONS、Joying、Pumpkin、Dasaita…）、Si4684（Eonon A503）、Siano SMS2160。DAB 天線接在接收器的 SMA 插座上。</string>
+    <string name="dab_no_dongle_hint">支援的接收器：C100 / DTR-100（XTRONS、Joying、Pumpkin、Dasaita…）、Si4684（Eonon A503）、Siano SMS2160、RTL-SDR（RTL2832U）。DAB 天線接在接收器的 SMA / MCX 插座上。</string>
     <string name="dab_unsupported">這個 USB 裝置不是支援的 DAB+ 接收器</string>
     <string name="dab_not_responding">DAB+ 接收器沒有回應：正在重新連線…</string>
     <string name="dab_scanning">正在搜尋電台：頻道 %1$s（%2$d/%3$d），已找到 %4$d 個</string>
