@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Pencarian dan pemindaian hanya berhenti di stasiun lokal (sekitar 25 dBµV), bukan di stasiun jauh (DX)</string>
     <string name="set_antenna_power">Penguat antena</string>
     <string name="set_antenna_power_hint">Daya antena (MCU 43) selama radio FM diputar, untuk antena aktif atau penguat antena. Mati: antena pasif, atau penerimaan FM lebih bersih tanpa penguat</string>
+    <string name="set_dab_power">Daya antena DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V di kabel untuk antena aktif (RTL-SDR Blog V3 atau V4). Biarkan mati dengan antena pasif.</string>
     <string name="set_history">Lagu yang didengar</string>
     <string name="set_history_hint">Artis dan judul yang ditandai stasiun (RT+), dengan waktunya.</string>
     <string name="set_history_empty">Belum ada: stasiun harus mengirim RT+.</string>
@@ -252,7 +254,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Colokkan dongle USB DAB+</string>
-    <string name="dab_no_dongle_hint">Dongle yang didukung: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. Antena DAB dicolokkan ke soket SMA dongle.</string>
+    <string name="dab_no_dongle_hint">Dongle yang didukung: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). Antena DAB dicolokkan ke soket SMA / MCX dongle.</string>
     <string name="dab_unsupported">Perangkat USB ini bukan dongle DAB+ yang didukung</string>
     <string name="dab_not_responding">Dongle DAB+ tidak merespons: menghubungkan ulang…</string>
     <string name="dab_scanning">Mencari stasiun: kanal %1$s (%2$d/%3$d), %4$d ditemukan</string>

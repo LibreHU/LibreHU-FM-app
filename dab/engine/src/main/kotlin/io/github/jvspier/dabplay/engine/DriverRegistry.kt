@@ -8,6 +8,7 @@ import io.github.jvspier.dabplay.tuner.ModuleListener
 import io.github.jvspier.dabplay.tuner.ModuleTuner
 import io.github.jvspier.dabplay.tuner.RawTuner
 import io.github.jvspier.dabplay.tuner.Transport
+import org.librehu.dab.rtlsdr.RtlSdr
 
 /** The dongle families the app drives (see README "Supported dongles"). */
 enum class DongleKind {
@@ -17,6 +18,8 @@ enum class DongleKind {
     SI4684,
     /** Siano sticks with firmware on board (Rhine800, Denver TDMB): the host decodes. Untested. */
     SIANO,
+    /** RTL2832U sticks (RTL-SDR, DVB-T): plain radio samples, everything is decoded here. Untested. */
+    RTLSDR,
 }
 
 /** Opening a dongle's driver by family: [DriverRegistry] in the app, scripted tuners in tests. */
@@ -43,6 +46,7 @@ object DriverRegistry : Drivers {
      */
     fun fits(kind: DongleKind, endpoints: List<EndpointInfo>): Boolean = when (kind) {
         DongleKind.C100 -> listOf(Dtr100.EP_OUT, Dtr100.EP_IN).all { ep -> endpoints.any { it.bulk && it.address == ep } }
+        DongleKind.RTLSDR -> endpoints.any { it.bulk && it.address == RtlSdr.EP_IN }
         else -> true
     }
 
@@ -50,6 +54,7 @@ object DriverRegistry : Drivers {
         vendorId == Dtr100.VID && productId == Dtr100.PID -> DongleKind.C100
         vendorId == Si4684.VID && productId == Si4684.PID -> DongleKind.SI4684
         vendorId == Siano.VID && productId in Siano.PIDS -> DongleKind.SIANO
+        (vendorId shl 16 or productId) in RtlSdr.IDS -> DongleKind.RTLSDR
         else -> null
     }
 
@@ -57,6 +62,7 @@ object DriverRegistry : Drivers {
     override fun rawTuner(kind: DongleKind, t: Transport, log: (String) -> Unit): RawTuner? = when (kind) {
         DongleKind.C100 -> C100.open(t, log = log)
         DongleKind.SIANO -> Siano.open(t, log = log)
+        DongleKind.RTLSDR -> try { RtlSdr.open(t, log) } catch (e: RtlSdr.Unsupported) { throw UnsupportedDongle(e.message ?: "RTL-SDR") }
         DongleKind.SI4684 -> null
     }
 

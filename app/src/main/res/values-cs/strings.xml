@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Hledání a prohledávání se zastaví jen na místních stanicích (asi 25 dBµV), ne na vzdálených (DX)</string>
     <string name="set_antenna_power">Anténní zesilovač</string>
     <string name="set_antenna_power_hint">Napájení antény (MCU 43), když hraje FM rádio, pro aktivní anténu nebo anténní zesilovač. Vypnuto: pasivní anténa, nebo čistší příjem FM bez zesilovače</string>
+    <string name="set_dab_power">Napájení antény DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V v kabelu pro aktivní anténu (RTL-SDR Blog V3 nebo V4). S pasivní anténou nechat vypnuté.</string>
     <string name="set_history">Slyšené skladby</string>
     <string name="set_history_hint">Interpret a název, které stanice vysílají (RT+), s časem.</string>
     <string name="set_history_empty">Zatím žádné: stanice musí vysílat RT+.</string>
@@ -255,7 +257,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Rádio DAB+</string>
     <string name="dab_no_dongle">Připojte USB přijímač DAB+</string>
-    <string name="dab_no_dongle_hint">Podporované přijímače: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. Anténa DAB se připojuje do konektoru SMA přijímače.</string>
+    <string name="dab_no_dongle_hint">Podporované přijímače: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). Anténa DAB se připojuje do konektoru SMA / MCX přijímače.</string>
     <string name="dab_unsupported">Toto zařízení USB není podporovaný přijímač DAB+</string>
     <string name="dab_not_responding">Přijímač DAB+ neodpovídá: znovu se připojuji…</string>
     <string name="dab_scanning">Hledání stanic: kanál %1$s (%2$d/%3$d), nalezeno %4$d</string>

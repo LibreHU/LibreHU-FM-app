@@ -34,6 +34,8 @@ data class Settings(
     val localSearch: Boolean = false,
     /** Antenna amplifier powered (MCU 0x43) while the FM chip is on; shown when the head unit switches it. */
     val antennaPower: Boolean = true,
+    /** Power for an active DAB+ aerial through its cable (RTL-SDR sticks that can). Off: some passive ones short it. */
+    val dabAntennaPower: Boolean = false,
     /** Traffic announcements (TA) of the station: louder while the radio plays, played over another source. */
     val trafficAnnouncements: Boolean = false,
     /** Head unit clock set from the RDS clock time when it is more than a minute off. */
@@ -110,6 +112,7 @@ object RadioSettings {
             .putBoolean("force_mono", s.forceMono)
             .putBoolean("local_search", s.localSearch)
             .putBoolean("antenna_power", s.antennaPower)
+            .putBoolean("dab_antenna_power", s.dabAntennaPower)
             .putBoolean("traffic_announcements", s.trafficAnnouncements)
             .putBoolean("rds_clock", s.rdsClock)
             .putString("audio_mode", s.audioMode.name)
@@ -144,6 +147,7 @@ object RadioSettings {
             forceMono = p.getBoolean("force_mono", d.forceMono),
             localSearch = p.getBoolean("local_search", d.localSearch),
             antennaPower = p.getBoolean("antenna_power", d.antennaPower),
+            dabAntennaPower = p.getBoolean("dab_antenna_power", d.dabAntennaPower),
             trafficAnnouncements = p.getBoolean("traffic_announcements", d.trafficAnnouncements),
             rdsClock = p.getBoolean("rds_clock", d.rdsClock),
             audioMode = runCatching { AudioMode.valueOf(p.getString("audio_mode", null) ?: "") }.getOrDefault(d.audioMode),

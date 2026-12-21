@@ -56,12 +56,15 @@ private const val INFO_SOURCE = "https://github.com/LibreHU/LibreHU-FM-app"
 
 internal val INFO_NOTICES = listOf(
     InfoNotice("DABplay+", "jvspier", "MIT", R.raw.licence_mit_dabplay),
+    InfoNotice("rtl-sdr (rtl-sdr-blog)", "Steve Markgraf, Osmocom, RTL-SDR Blog", "GPL-2.0-or-later", R.raw.licence_gpl2),
+    InfoNotice("libusb", "Johannes Erdfelt, Daniel Drake, libusb", "LGPL-2.1-or-later", R.raw.licence_lgpl21),
     InfoNotice("FM JNI (LineageOS FMRadio)", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
     InfoNotice("redsea", "Oona Räisänen", "MIT", R.raw.licence_mit_redsea),
     InfoNotice("Media3 ExoPlayer", "Google", "Apache-2.0", R.raw.licence_apache),
     InfoNotice("Jetpack Compose, AndroidX, Material 3", "Google, The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
     InfoNotice("Kotlin, kotlinx.coroutines", "JetBrains", "Apache-2.0", R.raw.licence_apache),
     InfoNotice("Source Sans 3", "Adobe", "SIL OFL 1.1", R.raw.licence_ofl_source_sans),
+    InfoNotice("Google Sans Flex", "Google", "SIL OFL 1.1", R.raw.licence_ofl_google_sans_flex),
     InfoNotice("LibreHU Seg14 (DSEG14)", "keshikan", "SIL OFL 1.1", R.raw.licence_ofl_dseg),
     InfoNotice("Effect_Tick, KeypressStandard, KeypressSpacebar", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
     InfoNotice("Interface Sounds", "Kenney, Hugo Locurcio", "CC0 1.0", R.raw.licence_cc0_kenney),

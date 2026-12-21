@@ -50,6 +50,8 @@
     <string name="set_local_search_hint">Ricerca e scansione si fermano solo sulle stazioni locali (circa 25 dBµV), non su quelle lontane (DX)</string>
     <string name="set_antenna_power">Amplificatore d\'antenna</string>
     <string name="set_antenna_power_hint">Alimentazione dell\'antenna (MCU 43) mentre suona la radio FM, per un\'antenna attiva o un amplificatore d\'antenna. Spento: antenna passiva, o una ricezione FM più pulita senza amplificatore</string>
+    <string name="set_dab_power">Alimentazione dell\'antenna DAB+ (RTL-SDR)</string>
+    <string name="set_dab_power_hint">4,5 V nel cavo per un\'antenna attiva (RTL-SDR Blog V3 o V4). Lasciare spento con un\'antenna passiva.</string>
     <string name="set_history">Brani ascoltati</string>
     <string name="set_history_hint">Artista e titolo etichettati dalle stazioni (RT+), con l\'ora.</string>
     <string name="set_history_empty">Ancora nessuno: la stazione deve inviare RT+.</string>
@@ -253,7 +255,7 @@
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Collega una chiavetta USB DAB+</string>
-    <string name="dab_no_dongle_hint">Chiavette supportate: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160. L\'antenna DAB va sulla presa SMA della chiavetta.</string>
+    <string name="dab_no_dongle_hint">Chiavette supportate: C100 / DTR-100 (XTRONS, Joying, Pumpkin, Dasaita…), Si4684 (Eonon A503), Siano SMS2160, RTL-SDR (RTL2832U). L\'antenna DAB va sulla presa SMA / MCX della chiavetta.</string>
     <string name="dab_unsupported">Questo dispositivo USB non è una chiavetta DAB+ supportata</string>
     <string name="dab_not_responding">La chiavetta DAB+ non risponde: riconnessione…</string>
     <string name="dab_scanning">Ricerca stazioni: canale %1$s (%2$d/%3$d), %4$d trovate</string>

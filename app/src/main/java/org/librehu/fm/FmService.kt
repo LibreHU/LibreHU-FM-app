@@ -127,6 +127,7 @@ class FmService : Service() {
         bridge.setAntennaPower(settings.value.antennaPower)
         dab = DabRadio.get(this)
         dab.announcements = settings.value.trafficAnnouncements
+        dab.antennaPower = settings.value.dabAntennaPower
         val webStations = store.webStations
         _state.update {
             it.copy(
@@ -270,6 +271,7 @@ class FmService : Service() {
                 }
         }
         scope.launch { settings.map { it.trafficAnnouncements }.distinctUntilChanged().collect { dab.announcements = it } }
+        scope.launch { settings.map { it.dabAntennaPower }.distinctUntilChanged().collect { dab.antennaPower = it } }
         // A dongle plugged in before the radio started: connected now (Android asks once for the USB access).
         dab.connect()
         // Antenna amplifier setting applied at once (chip thread, in order with the power up / down).
