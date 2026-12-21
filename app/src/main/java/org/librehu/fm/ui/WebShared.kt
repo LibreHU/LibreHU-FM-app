@@ -9,20 +9,10 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,20 +27,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.librehu.fm.FmService
@@ -68,6 +51,7 @@ import org.librehu.fm.web.WebCatalog
 import org.librehu.fm.web.WebLogos
 import org.librehu.fm.web.WebPlayer
 import org.librehu.fm.web.WebStation
+import java.util.Locale
 
 /*
  * What the three looks of the internet radio (modern, factory, LHU-Link) share: the windows (add a station, import a
@@ -153,7 +137,13 @@ private fun DialogKey(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    TextButton(shapes = ButtonDefaults.shapes(), onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = TOUCH)) { Text(label, style = MaterialTheme.typography.labelMedium) }
+    TextButton(
+        shapes = ButtonDefaults.shapesFor(SIZE_M),
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.heightIn(min = SIZE_M),
+        contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+    ) { Text(label, style = MaterialTheme.typography.labelMedium) }
 }
 
 /** The internet station is the source and the user wants it to play (it may be connecting). */
@@ -311,19 +301,10 @@ private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
 
 // --- Catalogue -----------------------------------------------------------------------------------------------------
 
-/** What the catalogue shows instead of its list: a grid of big tiles to choose the country, the region or the genre. */
+/** The filter of the catalogue whose drop-down list is open (country, region, genre), NONE when closed. */
 internal enum class CatalogPick { NONE, COUNTRY, REGION, GENRE }
 
-/** A tile of the choice grid: its value ([key] null = all), its name and its number of stations. */
-internal class PickTile(
-    val key: String?,
-    val label: String,
-    val count: Int = 0,
-    /** Opens the second page of the grid (the small regions, the other countries…). */
-    val more: Boolean = false,
-)
-
-/** The catalogue of a country, its filters and what they show; [CatalogGrid] draws the choice grid. */
+/** The catalogue of a country, its filters and what they show; [menu] lists the choices of a filter. */
 internal class CatalogUi(
     val settings: Settings,
     /** Country of the list shown (ISO 3166 code) and its English name (Radio Browser writes it so as a region). */
@@ -340,11 +321,9 @@ internal class CatalogUi(
     val genre: String?,
     val query: String,
     val pick: CatalogPick,
-    val more: Boolean,
     val setQuery: (String) -> Unit,
     val refresh: () -> Unit,
     val open: (CatalogPick) -> Unit,
-    val showMore: () -> Unit,
     val choose: (String?) -> Unit,
 ) {
     @Composable
@@ -373,63 +352,39 @@ internal class CatalogUi(
     fun regionOf(st: CatalogStation): String = if (WebCatalog.regionKey(st.state, countryName).isEmpty()) "" else st.state
 
     /**
-     * Tiles of the open choice. First page: "all", the biggest regions (5 stations or more: the 19 French regions with
-     * the most stations fit on one screen), the national ones, then "other regions"; second page: the small ones, A to Z.
-     * Same for the genres (the 21 most used first) and the countries (the head unit's first, then by size).
+     * Every choice of [p] for its drop-down list (control 25 of librehu-ui-checklist: many choices go into a
+     * drop-down list): the order of the old grid's two pages in one list, with the number of stations.
      */
     @Composable
-    fun tiles(): List<PickTile> =
-        when (pick) {
+    fun menu(p: CatalogPick): List<Pair<String?, String>> =
+        when (p) {
             CatalogPick.REGION -> {
                 val big = regions.filter { it.count >= BIG_REGION }
                 val small = regions.filter { it.count < BIG_REGION }.sortedBy { it.label.lowercase(Locale.ROOT) }
-                if (more) {
-                    small.map { PickTile(it.key, it.label, it.count) }
-                } else {
-                    listOf(PickTile(null, stringResource(R.string.web_region_all))) +
-                        big.map { PickTile(it.key, it.label, it.count) } +
-                        PickTile(WebCatalog.NO_REGION, stringResource(R.string.web_region_none)) +
-                        (if (small.isEmpty()) emptyList() else listOf(PickTile(null, stringResource(R.string.web_region_other, small.size), more = true)))
-                }
+                listOf<Pair<String?, String>>(null to stringResource(R.string.web_region_all)) +
+                    big.map { it.key to "${it.label} (${it.count})" } +
+                    (WebCatalog.NO_REGION to stringResource(R.string.web_region_none)) +
+                    small.map { it.key to "${it.label} (${it.count})" }
             }
 
             CatalogPick.GENRE ->
-                if (more) {
-                    genres.drop(FIRST_GENRES).sortedBy { it.first }.map { PickTile(it.first, it.first, it.second) }
-                } else {
-                    listOf(PickTile(null, stringResource(R.string.web_genre_all))) +
-                        genres.take(FIRST_GENRES).map { PickTile(it.first, it.first, it.second) } +
-                        (if (genres.size > FIRST_GENRES) listOf(PickTile(null, stringResource(R.string.web_genre_other, genres.size - FIRST_GENRES), more = true)) else emptyList())
-                }
+                listOf<Pair<String?, String>>(null to stringResource(R.string.web_genre_all)) + genres.map { it.first to "${it.first} (${it.second})" }
 
             CatalogPick.COUNTRY -> {
                 val home = settings.countryCode
-                val ordered = countries.sortedByDescending { if (it.first == home) Int.MAX_VALUE else it.second }
-                if (more) {
-                    ordered.drop(FIRST_COUNTRIES).sortedBy { countryDisplay(it.first) }.map { PickTile(it.first, countryDisplay(it.first), it.second) }
+                // The list of countries arrives when the menu opens: the one in use until then.
+                if (countries.isEmpty()) {
+                    listOf(country to countryLabel())
                 } else {
-                    ordered.take(FIRST_COUNTRIES).map { PickTile(it.first, countryDisplay(it.first), it.second) } +
-                        (if (ordered.size > FIRST_COUNTRIES) listOf(PickTile(null, stringResource(R.string.web_country_other, ordered.size - FIRST_COUNTRIES), more = true)) else emptyList())
+                    countries.sortedByDescending { if (it.first == home) Int.MAX_VALUE else it.second }.map { it.first to "${countryDisplay(it.first)} (${it.second})" }
                 }
             }
 
             CatalogPick.NONE -> emptyList()
         }
 
-    /** The tile of the value in use. */
-    fun isChosen(t: PickTile): Boolean =
-        !t.more &&
-            when (pick) {
-                CatalogPick.REGION -> t.key == region
-                CatalogPick.GENRE -> t.key == genre
-                CatalogPick.COUNTRY -> t.key == country
-                CatalogPick.NONE -> false
-            }
-
     companion object {
         private const val BIG_REGION = 5
-        private const val FIRST_GENRES = 21
-        private const val FIRST_COUNTRIES = 23
 
         fun countryDisplay(iso: String): String =
             runCatching { Locale.Builder().setRegion(iso).build().displayCountry }.getOrNull()?.ifBlank { null } ?: iso
@@ -456,7 +411,6 @@ internal fun rememberCatalogUi(): CatalogUi {
     var genre by rememberSaveable(country) { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var pick by rememberSaveable { mutableStateOf(CatalogPick.NONE) }
-    var more by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(country, refresh) {
         loading = true
@@ -489,14 +443,10 @@ internal fun rememberCatalogUi(): CatalogUi {
         entries = withContext(Dispatchers.Default) { WebCatalog.entries(list, settings.webQuality, region, genre, query, countryName) }
     }
     return CatalogUi(
-        settings, country, countryName, stations, loading, failed, regions, genres, countries, entries, region, genre, query, pick, more,
+        settings, country, countryName, stations, loading, failed, regions, genres, countries, entries, region, genre, query, pick,
         setQuery = { query = it },
         refresh = { refresh++ },
-        open = {
-            pick = it
-            more = false
-        },
-        showMore = { more = true },
+        open = { pick = it },
         choose = { key ->
             when (pick) {
                 CatalogPick.REGION -> region = key
@@ -505,86 +455,6 @@ internal fun rememberCatalogUi(): CatalogUi {
                 CatalogPick.NONE -> {}
             }
             pick = CatalogPick.NONE
-            more = false
         },
     )
-}
-
-/**
- * The choice grid, in place of the list: big tiles (name and number of stations), the value in use lit, a touch
- * chooses; a title line with Back (to the first page, then to the list). Drawn in the look of the screen.
- */
-@Composable
-internal fun CatalogGrid(
-    cat: CatalogUi,
-    modifier: Modifier = Modifier,
-    minTile: Dp = 180.dp,
-) {
-    val tiles = cat.tiles()
-    val title =
-        stringResource(
-            when (cat.pick) {
-                CatalogPick.COUNTRY -> R.string.web_country
-                CatalogPick.REGION -> R.string.web_region
-                else -> R.string.web_genre
-            },
-        )
-    Column(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-            GridTile(PickTile(null, "‹  " + stringResource(R.string.web_back)), chosen = false, Modifier.width(minTile)) {
-                if (cat.more) cat.open(cat.pick) else cat.open(CatalogPick.NONE)
-            }
-            Spacer(Modifier.width(16.dp))
-            Text(title, color = CarColors.Text, style = MaterialTheme.typography.bodyMedium)
-        }
-        if (tiles.isEmpty()) {
-            Text(stringResource(R.string.web_catalog_loading), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall)
-            return
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minTile),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(tiles.size) { i ->
-                val t = tiles[i]
-                GridTile(t, cat.isChosen(t), Modifier.fillMaxWidth()) { if (t.more) cat.showMore() else cat.choose(t.key) }
-            }
-        }
-    }
-}
-
-/** A big tile of the grid: a rounded tile, the chosen one in the accent colour. */
-@Composable
-private fun GridTile(
-    t: PickTile,
-    chosen: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val content: @Composable () -> Unit = {
-        Column(Modifier.padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val fg =
-                when {
-                    chosen -> CarColors.OnAccent
-                    else -> CarColors.Text
-                }
-            // Long names on two lines, smaller if needed; a line may end after a hyphen ("Provence-Alpes-" / "Côte d'Azur")
-            // but never inside a word.
-            Text(
-                t.label.replace("-", "-\u200B"),
-                color = fg,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.15.em),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
-            )
-            if (t.count > 0) Text(t.count.toString(), color = fg.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-    CarTile(onClick = onClick, selected = chosen, shape = MaterialTheme.shapes.large, modifier = modifier.height(76.dp)) {
-        Box(contentAlignment = Alignment.Center) { content() }
-    }
 }
