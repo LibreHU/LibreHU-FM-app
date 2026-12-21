@@ -284,4 +284,8 @@
     <string name="kit_on">開</string>
     <string name="kit_off">關</string>
     <string name="kit_page">第 %1$d 頁，共 %2$d 頁</string>
+    <string name="menu">選單</string>
+    <string name="search_hint">搜尋設定或選單</string>
+    <string name="search_clear">清除</string>
+    <string name="search_empty">找不到任何結果</string>
 </resources>

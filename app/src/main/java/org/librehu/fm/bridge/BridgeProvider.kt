@@ -113,7 +113,7 @@ class BridgeProvider : BridgeKitProvider() {
                 s(R.string.set_region),
                 st.region,
                 listOf<Pair<Region?, String>>(
-                    null to c.getString(R.string.set_region_auto, st.countryCode, regionName(Region.forCountry(st.countryCode))),
+                    null to c.getString(R.string.set_region_auto, st.countryCode, regionName(st.autoBand)),
                 ) + enumValues<Region>().map { it to regionName(it) },
                 s(R.string.set_region_hint),
             ) { v -> update { it.copy(region = v) } }

@@ -287,4 +287,8 @@
     <string name="kit_on">ВКЛ</string>
     <string name="kit_off">ВЫКЛ</string>
     <string name="kit_page">Страница %1$d из %2$d</string>
+    <string name="menu">Меню</string>
+    <string name="search_hint">Поиск настройки или меню</string>
+    <string name="search_clear">Очистить</string>
+    <string name="search_empty">Ничего не найдено</string>
 </resources>

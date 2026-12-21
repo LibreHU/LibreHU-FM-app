@@ -1,5 +1,16 @@
 package org.librehu.fm.ui
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ToggleButton
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -73,46 +84,29 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Radio settings: RDS, audio path, station logos (server, offline library). */
+/**
+ * A settings page of the menu ([Category]): its title (Back on a phone or a sub-page), then its settings. Until
+ * 21/12/2026 one long Settings screen held them all; one page per category now, as LibreHU-service.
+ */
 @Composable
-fun SettingsScreen(
-    onBack: () -> Unit,
+fun SettingsPage(
+    cat: Category,
+    onBack: (() -> Unit)?,
     onExportLog: () -> Unit = {},
 ) {
-    BackHandler(onBack = onBack)
     val context = LocalContext.current
     val s by RadioSettings.get(context).collectAsStateWithLifecycle()
     val radio by FmService.state.collectAsStateWithLifecycle()
     val update: ((Settings) -> Settings) -> Unit = { RadioSettings.update(context, it) }
     val antenna = remember { switchesAntenna(context) }
-    var info by remember { mutableStateOf(false) }
-    StyledPage(stringResource(R.string.settings)) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(cat.label), onBack)
         Column(
-            modifier =
-                if (carStyled) Modifier.fillMaxSize() else Modifier
-                    .fillMaxSize()
-                    .background(CarColors.Background)
-                    .safeDrawingPadding()
-                    .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (!carStyled) Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = CarColors.Text,
-                        modifier = Modifier.size(32.dp),
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings), color = CarColors.Text, fontSize = 28.sp, fontWeight = FontWeight.Medium)
-            }
-            Spacer(Modifier.height(12.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Section(stringResource(R.string.set_rds)) {
+            when (cat) {
+                Category.RDS -> {
                     Hint(stringResource(R.string.set_rds_hint))
                     SwitchRow(stringResource(R.string.set_rds_enable), s.rds) { on -> update { it.copy(rds = on) } }
                     if (s.rds) {
@@ -136,11 +130,11 @@ fun SettingsScreen(
                     }
                 }
 
-                Section(stringResource(R.string.set_region)) {
+                Category.REGION -> {
                     Hint(stringResource(R.string.set_region_hint))
                     Choices(
                         listOf<Pair<Region?, String>>(
-                            null to stringResource(R.string.set_region_auto, s.countryCode, regionName(Region.forCountry(s.countryCode))),
+                            null to stringResource(R.string.set_region_auto, s.countryCode, regionName(s.autoBand)),
                             Region.EUROPE to regionName(Region.EUROPE),
                             Region.AMERICAS to regionName(Region.AMERICAS),
                             Region.BRAZIL to regionName(Region.BRAZIL),
@@ -161,7 +155,7 @@ fun SettingsScreen(
                     )
                 }
 
-                Section(stringResource(R.string.set_audio)) {
+                Category.AUDIO -> {
                     Hint(stringResource(R.string.set_audio_hint))
                     Choices(
                         listOf(
@@ -183,7 +177,7 @@ fun SettingsScreen(
                     )
                 }
 
-                Section(stringResource(R.string.set_reception)) {
+                Category.RECEPTION -> {
                     SwitchRow(stringResource(R.string.set_force_mono), s.forceMono, stringResource(R.string.set_force_mono_hint)) { on ->
                         update { it.copy(forceMono = on) }
                     }
@@ -198,7 +192,7 @@ fun SettingsScreen(
                     }
                 }
 
-                Section(stringResource(R.string.set_web)) {
+                Category.WEB_SETTINGS -> {
                     Hint(stringResource(R.string.set_web_quality_hint))
                     Choices(
                         listOf(
@@ -212,22 +206,21 @@ fun SettingsScreen(
                     }
                 }
 
-                LogoSection(s, update)
+                Category.LOGOS -> LogoSection(s, update)
 
-                HistorySection()
+                Category.HISTORY -> HistorySection()
 
-                Section(stringResource(R.string.set_log)) {
+                Category.LOG -> {
                     Hint(stringResource(R.string.set_log_hint))
                     Actions { Pill(stringResource(R.string.set_log_export), onExportLog) }
                 }
 
-                Section(stringResource(R.string.info_title)) {
-                    Actions { Pill(stringResource(R.string.info_title)) { info = true } }
-                }
+                Category.ABOUT -> InfoColumn(Modifier.fillMaxWidth())
+
+                else -> Unit
             }
         }
     }
-    if (info) InfoDialog { info = false }
 }
 
 /** Songs heard (RT+ / eRT+), newest first: time, station, artist – title. */
@@ -397,39 +390,33 @@ private fun LogoSection(
 
 private val COUNTRIES = listOf("FR", "BE", "CH", "LU", "CA", "DE", "ES", "IT", "GB", "NL", "PT", "MA")
 
+/** A group of settings; the page's header already names it (one category per page). */
 @Composable
 private fun Section(
-    title: String,
+    @Suppress("UNUSED_PARAMETER") title: String,
     content: @Composable () -> Unit,
 ) {
-    if (carStyled) {
-        StyledCard(title) { content() }
-        return
-    }
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarColors.Surface)
-                .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(title, color = CarColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-        content()
-    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
+/** Explanation under a setting: the car's smallest size (20 sp), whole (never cut). */
 @Composable
 private fun Hint(text: String) {
-    Text(text, color = CarColors.TextDim, fontSize = 15.sp)
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** A sub-title inside a page (server, country, library). */
 @Composable
 private fun BodyText(text: String) {
-    Text(text, color = CarColors.Text, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = 12.dp),
+    )
 }
 
+/** A switch line, as the service's: the whole line toggles (a screen reader hears a switch and its state). */
 @Composable
 private fun SwitchRow(
     label: String,
@@ -437,62 +424,60 @@ private fun SwitchRow(
     hint: String? = null,
     onChange: (Boolean) -> Unit,
 ) {
-    if (carStyled) {
-        StyledSwitchRow(label, hint, checked, onChange = onChange)
-        return
-    }
+    val c = MaterialTheme.colorScheme
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .heightIn(min = KIT_TARGET).kitFocus().toggleable(value = checked, role = Role.Switch) { onChange(it) }
-                .padding(vertical = 8.dp),
+                .heightIn(min = 88.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(c.surfaceContainerHigh)
+                .kitFocus(RoundedCornerShape(24.dp))
+                .toggleable(value = checked, role = Role.Switch) { onChange(it) }
+                .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, color = CarColors.Text, fontSize = 18.sp)
-            if (hint != null) Text(hint, color = CarColors.TextDim, fontSize = 14.sp)
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
         Spacer(Modifier.width(16.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors =
-                SwitchDefaults.colors(
-                    checkedThumbColor = CarColors.OnAccent,
-                    checkedTrackColor = CarColors.Accent,
-                    uncheckedTrackColor = CarColors.SurfaceHigh,
-                ),
-        )
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/**
+ * One choice among a few, as every LibreHU app (skill librehu-ui-checklist): connected toggle buttons when they fit
+ * on one line, separate ones over several lines otherwise; 76 dp both ways, the chosen one ticked.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun <T> Choices(
     options: List<Pair<T, String>>,
     selected: T?,
     onSelect: (T) -> Unit,
 ) {
-    if (carStyled) {
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (value, label) -> StyledPill(label, selected = value == selected) { onSelect(value) } } }
-        return
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            Text(
-                label,
-                color = if (on) CarColors.OnAccent else CarColors.Text,
-                fontSize = 16.sp,
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) CarColors.Accent else CarColors.SurfaceHigh)
-                        .clickable { onSelect(value) }
-                        .padding(horizontal = 18.dp, vertical = 10.dp),
-            )
+    FitGroup(options.size, Modifier.fillMaxWidth().padding(vertical = 4.dp).selectableGroup()) { i, connected ->
+        val (value, label) = options[i]
+        val on = value == selected
+        val shapes = if (connected) connectedShapes(i, options.size) else connectedShapes(0, 1)
+        ToggleButton(
+            checked = on,
+            onCheckedChange = { onSelect(value) },
+            modifier =
+                Modifier
+                    .heightIn(min = KIT_TARGET)
+                    .widthIn(min = KIT_TARGET)
+                    .kitFocus(shapes.shape)
+                    .semantics { role = Role.RadioButton },
+            shapes = shapes,
+            colors = choiceColors(),
+        ) {
+            if (on) {
+                Icon(Icons.Filled.Check, null, Modifier.size(24.dp))
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -505,30 +490,19 @@ private fun Actions(content: @Composable () -> Unit) {
     }
 }
 
+/** An action of a page: a tonal button at the car touch size. */
 @Composable
 private fun Pill(
     label: String,
     onClick: () -> Unit,
 ) {
-    if (carStyled) {
-        StyledPill(label, onClick = onClick)
-        return
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = KIT_TARGET).kitFocus(CircleShape),
+        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
-    Text(
-        label,
-        color = CarColors.Text,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Medium,
-        modifier =
-            Modifier
-                .heightIn(min = KIT_TARGET)
-                .clip(RoundedCornerShape(50))
-                .background(CarColors.SurfaceHigh)
-                .kitFocus()
-                .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .wrapContentHeight(Alignment.CenterVertically),
-    )
 }
 
 @Composable
@@ -540,30 +514,21 @@ private fun TextRow(
     capitalization: KeyboardCapitalization,
     onApply: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    FlowRow(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = value,
             onValueChange = onValue,
-            label = { Text(label) },
-            placeholder = { Text(placeholder) },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge,
             keyboardOptions = KeyboardOptions(capitalization = capitalization, imeAction = ImeAction.Done),
             keyboardActions =
                 androidx.compose.foundation.text
                     .KeyboardActions(onDone = { onApply() }),
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = CarColors.Text,
-                    unfocusedTextColor = CarColors.Text,
-                    focusedBorderColor = CarColors.Accent,
-                    unfocusedBorderColor = CarColors.SurfaceHigh,
-                    focusedLabelColor = CarColors.Accent,
-                    unfocusedLabelColor = CarColors.TextDim,
-                    cursorColor = CarColors.Accent,
-                ),
-            modifier = Modifier.weight(1f).widthIn(max = 520.dp),
+            modifier = Modifier.widthIn(min = 280.dp, max = 520.dp).heightIn(min = KIT_TARGET),
         )
-        Spacer(Modifier.width(12.dp))
         Pill(stringResource(R.string.apply), onApply)
     }
 }

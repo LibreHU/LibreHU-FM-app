@@ -287,4 +287,8 @@
     <string name="kit_on">ZAP</string>
     <string name="kit_off">VYP</string>
     <string name="kit_page">Strana %1$d z %2$d</string>
+    <string name="menu">Nabídka</string>
+    <string name="search_hint">Hledat nastavení nebo nabídku</string>
+    <string name="search_clear">Vymazat</string>
+    <string name="search_empty">Nic nenalezeno</string>
 </resources>

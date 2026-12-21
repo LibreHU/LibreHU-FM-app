@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -292,6 +293,8 @@ class FmService : Service() {
                 val s = state.value
                 if (!s.poweredOn && !s.standby) {
                     if (s.rssi != null) _state.update { it.copy(rssi = null, stereo = false) }
+                    // Radio off: wait for it to come on rather than waking up every second.
+                    state.first { it.poweredOn || it.standby }
                     continue
                 }
                 if (s.scanning || s.busy || !signalPending.compareAndSet(false, true)) continue

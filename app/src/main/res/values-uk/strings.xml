@@ -287,4 +287,8 @@
     <string name="kit_on">УВІМК</string>
     <string name="kit_off">ВИМК</string>
     <string name="kit_page">Сторінка %1$d з %2$d</string>
+    <string name="menu">Меню</string>
+    <string name="search_hint">Пошук налаштування чи меню</string>
+    <string name="search_clear">Очистити</string>
+    <string name="search_empty">Нічого не знайдено</string>
 </resources>
