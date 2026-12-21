@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,12 +20,18 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Badge
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -35,15 +40,21 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,8 +83,12 @@ import kotlin.math.ceil
 /*
  * Material 3 Expressive pieces of the radio screens (beta = M3E, 21/12/2026): connected button groups instead of the
  * hand-made segmented pills, icon buttons whose shape morphs on press, the loading indicator instead of the spinner.
- * Sizes stay the car's: 76 dp targets, 96 dp for play / pause, text at 20 sp seen at least.
+ * Sizes are the M3E ones of m3.material.io (buttons and icon buttons M 56 dp, play / pause L 96 dp, slider L), never
+ * a size of our own; the theme grows every touch area to the car's 76 dp. Text at 20 sp seen at least.
  */
+
+/** Material 3 Expressive button size M (56 dp), from the material3 tokens. */
+internal val SIZE_M = ButtonDefaults.MediumContainerHeight
 
 /** The smallest text size so that 20 sp are seen whatever the font size (16 sp at 130 %). */
 @Composable
@@ -109,15 +124,17 @@ internal fun CarTabs(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .heightIn(min = TOUCH)
+                            .heightIn(min = SIZE_M)
                             .kitFocus(shapes.shape)
                             .semantics { role = Role.Tab },
                     shapes = shapes,
                     colors = choiceColors(),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                    // Height M; on a narrow panel (no icons) the side padding of the small M3E sizes, so that the
+                    // names are not cut ("Int…" on a phone at 130 %).
+                    contentPadding = ButtonDefaults.contentPaddingFor(if (icons) SIZE_M else ButtonDefaults.ExtraSmallContainerHeight),
                 ) {
                     if (t.icon != null && icons) {
-                        Icon(t.icon, null, Modifier.size(26.dp))
+                        Icon(t.icon, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
                         Spacer(Modifier.width(8.dp))
                     }
                     // A name of several words may take two lines; a single word stays whole on one line and gets
@@ -144,7 +161,7 @@ internal fun CarTabs(
     }
 }
 
-/** Play / pause: the screen's main key, filled, 96 dp, its shape morphing on press; the loading indicator while it waits. */
+/** Play / pause: the screen's main key, filled, M3E size L (96 dp, icon 32 dp), its shape morphing on press; the loading indicator while it waits. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun PlayButton(
@@ -157,24 +174,24 @@ internal fun PlayButton(
         shapes = IconButtonDefaults.shapes(),
         modifier =
             Modifier
-                .size(96.dp)
+                .size(IconButtonDefaults.largeContainerSize())
                 // First focus of the wheel and front keys: play / pause.
                 .initialFocus()
                 .kitFocus(CircleShape),
     ) {
         if (waiting) {
-            LoadingIndicator(Modifier.size(56.dp), color = MaterialTheme.colorScheme.onPrimary)
+            LoadingIndicator(color = MaterialTheme.colorScheme.onPrimary)
         } else {
             Icon(
                 if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(IconButtonDefaults.largeIconSize),
             )
         }
     }
 }
 
-/** A transport key (seek, step, previous, next): tonal, 76 dp, shape morph on press. */
+/** A transport key (seek, step, previous, next): tonal, M3E size M (56 dp, icon 24 dp), shape morph on press. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun KeyButton(
@@ -187,11 +204,11 @@ internal fun KeyButton(
         onClick = onClick,
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(TOUCH).kitFocus(CircleShape),
-    ) { Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(36.dp)) }
+        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
+    ) { Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(IconButtonDefaults.mediumIconSize)) }
 }
 
-/** An icon key of a panel (favourite, scan, add, import): standard icon button, 76 dp, shape morph on press. */
+/** An icon key of a panel (favourite, scan, add, import): standard icon button, M3E size M (56 dp, icon 24 dp), shape morph on press. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CarIconButton(
@@ -205,9 +222,9 @@ internal fun CarIconButton(
         onClick = onClick,
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(TOUCH).kitFocus(CircleShape),
+        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
     ) {
-        Icon(icon, description, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint, modifier = Modifier.size(34.dp))
+        Icon(icon, description, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint, modifier = Modifier.size(IconButtonDefaults.mediumIconSize))
     }
 }
 
@@ -215,7 +232,7 @@ internal fun CarIconButton(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CarLoading(modifier: Modifier = Modifier) {
-    LoadingIndicator(modifier.size(48.dp))
+    LoadingIndicator(modifier)
 }
 
 /**
@@ -342,4 +359,64 @@ internal fun CarSlider(
             )
         },
     )
+}
+
+/**
+ * A choice among many (more than 4, or more than fit on one line: skill librehu-ui-checklist, control 25): a Material
+ * 3 Expressive drop-down menu. The field shows the value in use, the menu lists the choices with the Expressive item
+ * shapes (MenuDefaults.itemShape) and ticks the chosen one; items at the car's touch height.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun <T> CarDropdown(
+    options: List<Pair<T, String>>,
+    selected: T?,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    value: String? = null,
+    expanded: Boolean? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    onSelect: (T) -> Unit,
+) {
+    var own by remember { mutableStateOf(false) }
+    val open = expanded ?: own
+    val setOpen: (Boolean) -> Unit = { if (onExpandedChange != null) onExpandedChange(it) else own = it }
+    val shown = value ?: options.firstOrNull { it.first == selected }?.second.orEmpty()
+    ExposedDropdownMenuBox(expanded = open, onExpandedChange = setOpen, modifier = modifier) {
+        TextField(
+            value = shown,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = label?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+            colors = ExposedDropdownMenuDefaults.textFieldColors(),
+            textStyle = MaterialTheme.typography.bodyLarge,
+            modifier =
+                Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+                    .kitFocus(MaterialTheme.shapes.extraSmall),
+        )
+        ExposedDropdownMenu(
+            expanded = open,
+            onDismissRequest = { setOpen(false) },
+            shape = MenuDefaults.standaloneGroupShape,
+            containerColor = MenuDefaults.groupStandardContainerColor,
+        ) {
+            options.forEachIndexed { i, (v, text) ->
+                SelectableDropdownMenuItem(
+                    selected = v == selected,
+                    onClick = {
+                        onSelect(v)
+                        setOpen(false)
+                    },
+                    text = { Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    shapes = MenuDefaults.itemShape(i, options.size),
+                    selectedLeadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
+                    modifier = Modifier.heightIn(min = TOUCH),
+                )
+            }
+        }
+    }
 }

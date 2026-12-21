@@ -5,23 +5,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,15 +27,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.librehu.fm.FmService
 import org.librehu.fm.R
 import org.librehu.fm.RadioState
 import org.librehu.fm.web.CatalogStation
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.PaddingValues
 
 /**
  * Radio Browser catalogue of the country of the settings: region, genre (tag) and name filters, one line per station
@@ -54,17 +44,19 @@ internal fun WebCatalogView(
 ) {
     val context = LocalContext.current
     val cat = rememberCatalogUi()
-    if (cat.pick != CatalogPick.NONE) return CatalogGrid(cat, modifier.fillMaxSize(), 150.dp)
     val saved = s.webStations.map { it.url }.toSet()
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(stringResource(R.string.web_country), cat.countryLabel(), cat.country != cat.settings.countryCode, Modifier.weight(1f)) {
-                cat.open(CatalogPick.COUNTRY)
-            }
-            FilterChip(stringResource(R.string.web_region), if (cat.region == null) stringResource(R.string.web_region_any) else cat.regionLabel(), cat.region != null, Modifier.weight(1f)) {
-                cat.open(CatalogPick.REGION)
-            }
-            FilterChip(stringResource(R.string.web_genre), cat.genre ?: stringResource(R.string.web_genre_any), cat.genre != null, Modifier.weight(1f)) { cat.open(CatalogPick.GENRE) }
+            CatalogFilter(cat, CatalogPick.COUNTRY, stringResource(R.string.web_country), cat.country, cat.countryLabel(), Modifier.weight(1f))
+            CatalogFilter(
+                cat,
+                CatalogPick.REGION,
+                stringResource(R.string.web_region),
+                cat.region,
+                if (cat.region == null) stringResource(R.string.web_region_any) else cat.regionLabel(),
+                Modifier.weight(1f),
+            )
+            CatalogFilter(cat, CatalogPick.GENRE, stringResource(R.string.web_genre), cat.genre, cat.genre ?: stringResource(R.string.web_genre_any), Modifier.weight(1f))
             if (cat.loading) {
                 Box(Modifier.size(TOUCH), contentAlignment = Alignment.Center) {
                     CarLoading()
@@ -93,41 +85,26 @@ internal fun WebCatalogView(
     }
 }
 
-/** A filter key: what it filters (country, region, genre) over its value, lit when it narrows the list. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+/** A filter of the catalogue (country, region, genre): a Material 3 Expressive drop-down list of its choices. */
 @Composable
-private fun FilterChip(
+private fun CatalogFilter(
+    cat: CatalogUi,
+    pick: CatalogPick,
     caption: String,
+    selected: String?,
     value: String,
-    active: Boolean,
     modifier: Modifier,
-    onClick: () -> Unit,
 ) {
-    val fg = if (active) CarColors.OnAccent else CarColors.Text
-    FilledTonalButton(
-        onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
-        colors =
-            ButtonDefaults.filledTonalButtonColors(
-                containerColor = if (active) CarColors.Accent else CarColors.SurfaceHigh,
-                contentColor = fg,
-            ),
-        modifier = modifier.height(TOUCH).kitFocus(CircleShape),
-        contentPadding = PaddingValues(start = 14.dp, end = 4.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(caption, color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                value,
-                color = fg,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 22.sp),
-            )
-        }
-        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = fg)
-    }
+    CarDropdown(
+        cat.menu(pick),
+        selected,
+        modifier,
+        label = caption,
+        value = value,
+        expanded = cat.pick == pick,
+        onExpandedChange = { cat.open(if (it) pick else CatalogPick.NONE) },
+        onSelect = { cat.choose(it) },
+    )
 }
 
 @Composable
