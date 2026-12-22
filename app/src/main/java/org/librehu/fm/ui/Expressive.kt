@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -49,9 +51,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,7 +70,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -206,7 +212,7 @@ internal fun KeyButton(
         onClick = onClick,
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
+        modifier = Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
     ) { Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(IconButtonDefaults.mediumIconSize)) }
 }
 
@@ -224,7 +230,7 @@ internal fun CarIconButton(
         onClick = onClick,
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
+        modifier = Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
     ) {
         Icon(icon, description, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint, modifier = Modifier.size(IconButtonDefaults.mediumIconSize))
     }
@@ -363,6 +369,9 @@ internal fun CarSlider(
     )
 }
 
+/** A menu with more choices than this is a lazy list. */
+private const val LAZY_MENU = 12
+
 /**
  * A choice among many (more than 4, or more than fit on one line): a Material
  * 3 Expressive drop-down menu. The field shows the value in use, the menu lists the choices with the Expressive item
@@ -384,7 +393,8 @@ internal fun <T> CarDropdown(
     val open = expanded ?: own
     val setOpen: (Boolean) -> Unit = { if (onExpandedChange != null) onExpandedChange(it) else own = it }
     val shown = value ?: options.firstOrNull { it.first == selected }?.second.orEmpty()
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = setOpen, modifier = modifier) {
+    var width by remember { mutableIntStateOf(0) }
+    ExposedDropdownMenuBox(expanded = open, onExpandedChange = setOpen, modifier = modifier.onSizeChanged { width = it.width }) {
         TextField(
             value = shown,
             onValueChange = {},
@@ -407,7 +417,8 @@ internal fun <T> CarDropdown(
             shape = MenuDefaults.standaloneGroupShape,
             containerColor = MenuDefaults.groupStandardContainerColor,
         ) {
-            options.forEachIndexed { i, (v, text) ->
+            val item: @Composable (Int) -> Unit = { i ->
+                val (v, text) = options[i]
                 SelectableDropdownMenuItem(
                     selected = v == selected,
                     onClick = {
@@ -419,6 +430,17 @@ internal fun <T> CarDropdown(
                     selectedLeadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
                     modifier = Modifier.heightIn(min = TOUCH),
                 )
+            }
+            if (options.size <= LAZY_MENU) {
+                options.indices.forEach { item(it) }
+            } else {
+                // Genres, regions, countries (200): only the lines on the screen are made, the chosen one in sight. The
+                // menu measures its content's width, which a lazy list cannot give: its size is set.
+                val list = rememberLazyListState((options.indexOfFirst { it.first == selected } - 1).coerceAtLeast(0))
+                val height = LocalWindowInfo.current.containerDpSize.height * 0.6f
+                LazyColumn(Modifier.size(with(LocalDensity.current) { width.toDp() }, height), list) {
+                    items(options.size) { item(it) }
+                }
             }
         }
     }

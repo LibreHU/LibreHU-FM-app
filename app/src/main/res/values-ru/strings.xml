@@ -206,18 +206,13 @@
     </plurals>
     <string name="web_catalog">Каталог</string>
     <string name="web_region">Регион</string>
-    <string name="web_region_all">Все регионы</string>
+    <string name="web_region_all">Все</string>
     <string name="web_region_none">Общенациональные / без региона</string>
     <string name="web_genre">Жанр</string>
-    <string name="web_genre_all">Все жанры</string>
-    <string name="web_region_any">Все</string>
-    <string name="web_genre_any">Все</string>
-    <string name="web_search">Найти станцию</string>
+    <string name="web_genre_all">Все</string>
     <string name="web_catalog_refresh">Загрузить список заново</string>
     <string name="web_catalog_loading">Загрузка списка станций (Radio Browser)…</string>
     <string name="web_catalog_failed">Список недоступен: нет интернета или сервер Radio Browser недоступен (Настройки → Логотипы → сервер).</string>
-    <string name="web_catalog_count">Станций: %1$d · %2$s · Radio Browser (общественный список)</string>
-    <string name="web_streams">Потоков: %d</string>
     <string name="web_save">Сохранить</string>
     <string name="web_back_to_fm">Назад к FM %s</string>
     <string name="web_offer">Есть и в интернете: слушать поток</string>
@@ -267,4 +262,11 @@
     <string name="mic_allow">Разрешить микрофон</string>
     <string name="ui_more">Подробнее</string>
     <string name="ui_less">Свернуть</string>
+    <string name="web_mine">Мои станции</string>
+    <string name="web_recent">Недавно прослушанные</string>
+    <string name="web_filters">Фильтры</string>
+    <string name="web_filters_clear">Показать все станции</string>
+    <string name="web_search_all">Название, жанр или регион</string>
+    <string name="web_none_found">Станции не найдены</string>
+    <string name="web_list_date">Список Radio Browser от %s</string>
 </resources>

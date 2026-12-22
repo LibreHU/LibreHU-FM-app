@@ -19,11 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CellTower
@@ -43,11 +42,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,11 +59,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
 import org.librehu.fm.R
+import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioState
 import org.librehu.fm.Source
+import org.librehu.fm.web.Catalogs
 import org.librehu.fm.web.WebStation
 
 /**
@@ -239,8 +241,9 @@ private fun WebLogo(
 }
 
 /**
- * Internet stations saved (a touch plays one, a long press offers to remove it; "+" adds one by its address, the file
- * button imports an M3U / PLS file), or the catalogue.
+ * « My stations »: the saved ones (a touch plays one, a long press offers to remove it), then the ones heard lately without
+ * being saved, then the two other ways to add some (an address, an M3U / PLS file); or the catalogue, first as long as
+ * there is nothing else to show.
  */
 @Composable
 private fun WebPanel(
@@ -249,48 +252,68 @@ private fun WebPanel(
     modifier: Modifier,
 ) {
     val context = LocalContext.current
-    var catalogTab by rememberSaveable { mutableStateOf(false) }
+    val recent = remember(s.webRecent, s.webStations) { s.webRecent.filter { r -> s.webStations.none { it.url == r.url || it.id == r.id } } }
+    val catalogTab = CatalogBrowse.catalogTab ?: (s.webStations.isEmpty() && recent.isEmpty())
     CarPanel(modifier, padding = 16.dp) {
-        PanelHeader(
-            { m ->
-                    CarTabs(
-                        listOf(CarTab(stringResource(R.string.web_stations)), CarTab(stringResource(R.string.web_catalog))),
-                        if (catalogTab) 1 else 0,
-                        m,
-                    ) { catalogTab = it == 1 }
-            },
-        ) {
-            if (!catalogTab && s.webStations.isNotEmpty()) {
-                Row {
-                    CarIconButton(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
-                    CarIconButton(Icons.Default.FileOpen, stringResource(R.string.web_import)) { ui.import() }
-                }
-            }
+        CarTabs(
+            listOf(CarTab(stringResource(R.string.web_mine)), CarTab(stringResource(R.string.web_catalog))),
+            if (catalogTab) 1 else 0,
+        ) { CatalogBrowse.catalogTab = it == 1 }
+        if (catalogTab) {
+            Spacer(Modifier.height(12.dp))
+            WebCatalogView(s)
+            return@CarPanel
         }
         Spacer(Modifier.height(PANEL_GAP))
-        if (catalogTab) {
-            WebCatalogView(s)
-        } else if (s.webStations.isEmpty()) {
-            // Nothing saved yet: the two ways to add a station, as buttons with their names.
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.web_none), color = CarColors.TextDim, style = MaterialTheme.typography.bodyLarge)
-                OfferChip(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
-                OfferChip(Icons.Default.FileOpen, stringResource(R.string.web_import)) { ui.import() }
+        val settings by RadioSettings.get(context).collectAsStateWithLifecycle()
+        val download = settings.logos && !settings.logosOffline && s.online
+        // The kept list of the catalogue is read now (never downloaded from here): its tab then opens at once.
+        LaunchedEffect(settings.webCountryCode) {
+            withContext(Dispatchers.IO) { Catalogs.kept(context.applicationContext, settings.webCountryCode) }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(200.dp * LocalDensity.current.fontScale),
+            contentPadding = PaddingValues(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (s.webStations.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(stringResource(R.string.web_none), color = CarColors.TextDim, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(8.dp))
+                }
             }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(170.dp),
-                contentPadding = PaddingValues(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(s.webStations, key = { it.id }) { st ->
+            items(s.webStations, key = { it.id }) { st ->
+                WebTile(
+                    st,
+                    selected = s.source == Source.WEB && s.web?.id == st.id,
+                    download = download,
+                    onClick = { FmService.playWeb(context, st.id) },
+                    onLongClick = { ui.removing = st },
+                )
+            }
+            if (recent.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        stringResource(R.string.web_recent),
+                        color = CarColors.TextDim,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+                    )
+                }
+                items(recent, key = { "recent:${it.id}" }) { st ->
                     WebTile(
                         st,
                         selected = s.source == Source.WEB && s.web?.id == st.id,
-                        onClick = { FmService.playWeb(context, st.id) },
-                        onLongClick = { ui.removing = st },
+                        download = download,
+                        onClick = { FmService.playWebStation(context, st, queue = recent) },
+                        onLongClick = null,
                     )
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OfferChip(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
+                    OfferChip(Icons.Default.FileOpen, stringResource(R.string.web_import)) { ui.import() }
                 }
             }
         }
@@ -301,15 +324,14 @@ private fun WebPanel(
 private fun WebTile(
     st: WebStation,
     selected: Boolean,
+    download: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
 ) {
     CarTile(onClick = onClick, onLongClick = onLongClick, selected = selected, modifier = Modifier.fillMaxWidth().height(96.dp)) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.Center) {
-            val fg = if (selected) CarColors.OnAccent else CarColors.Text
-            Text(st.name, color = fg, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val info = stationAudio(st.codec, st.bitrate).let { if (it.isNotBlank() && st.bitrate > 0) "$it kbit/s" else it }
-            if (info.isNotBlank()) Text(info, color = fg, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            StationThumb(st, download)
+            Text(st.name, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
     }
 }

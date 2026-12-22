@@ -204,18 +204,13 @@
     </plurals>
     <string name="web_catalog">Katalog</string>
     <string name="web_region">Bölge</string>
-    <string name="web_region_all">Tüm bölgeler</string>
+    <string name="web_region_all">Tümü</string>
     <string name="web_region_none">Ulusal / bölgesiz</string>
     <string name="web_genre">Tür</string>
-    <string name="web_genre_all">Tüm türler</string>
-    <string name="web_region_any">Tümü</string>
-    <string name="web_genre_any">Tümü</string>
-    <string name="web_search">İstasyon ara</string>
+    <string name="web_genre_all">Tümü</string>
     <string name="web_catalog_refresh">Listeyi yeniden indir</string>
     <string name="web_catalog_loading">İstasyon listesi indiriliyor (Radio Browser)…</string>
     <string name="web_catalog_failed">Liste alınamadı: internet yok ya da Radio Browser sunucusuna ulaşılamıyor (Ayarlar → Logolar → sunucu).</string>
-    <string name="web_catalog_count">%1$d istasyon · %2$s · Radio Browser (topluluk listesi)</string>
-    <string name="web_streams">%d yayın</string>
     <string name="web_save">Kaydet</string>
     <string name="web_back_to_fm">FM %s\'e dön</string>
     <string name="web_offer">İnternette de var: yayınını dinle</string>
@@ -265,4 +260,11 @@
     <string name="mic_allow">Mikrofona izin ver</string>
     <string name="ui_more">Daha fazla ayrıntı</string>
     <string name="ui_less">Daha az ayrıntı</string>
+    <string name="web_mine">İstasyonlarım</string>
+    <string name="web_recent">Son dinlenenler</string>
+    <string name="web_filters">Filtreler</string>
+    <string name="web_filters_clear">Tüm istasyonları göster</string>
+    <string name="web_search_all">Ad, tür veya bölge</string>
+    <string name="web_none_found">İstasyon bulunamadı</string>
+    <string name="web_list_date">Radio Browser listesi, %s</string>
 </resources>

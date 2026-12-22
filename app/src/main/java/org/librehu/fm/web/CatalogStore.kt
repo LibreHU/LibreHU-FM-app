@@ -20,32 +20,36 @@ class CatalogStore(
     private val http = RadioBrowser.Http(context)
     private val dir = File(context.filesDir, "catalog").apply { mkdirs() }
 
-    /** Kept catalogue of [country] and its age in ms, if any (offline, or before the download). */
-    fun cached(country: String): Pair<List<CatalogStation>, Long>? {
-        val f = file(country)
-        if (!f.exists()) return null
-        val list = parseCompact(f.readText())
-        return if (list.isEmpty()) null else list to (System.currentTimeMillis() - f.lastModified())
+    /** The list of [country] kept on the head unit, whatever its age (null: never downloaded). */
+    fun read(country: String): CatalogIndex? {
+        val (list, savedAt) = CatalogFile.read(file(country)) ?: readOld(country) ?: return null
+        return CatalogIndex(list, savedAt, englishName(country))
     }
 
-    fun isFresh(country: String): Boolean {
-        val f = file(country)
-        return f.exists() && System.currentTimeMillis() - f.lastModified() < MAX_AGE_MS
+    /** The JSON copy of the versions before the compact one: read once, written again in the new form. */
+    private fun readOld(country: String): Pair<List<CatalogStation>, Long>? {
+        val old = oldFile(country)
+        if (!old.exists()) return null
+        val list = parseCompact(old.readText())
+        val savedAt = old.lastModified()
+        if (list.isEmpty() || CatalogFile.write(file(country), list, savedAt)) old.delete()
+        return if (list.isEmpty()) null else list to savedAt
     }
 
     /** Downloads the catalogue of [country] from [server]; null when the network or the server fails. */
     fun download(
         server: String,
         country: String,
-    ): List<CatalogStation>? {
+    ): CatalogIndex? {
         val cc = country.uppercase(Locale.ROOT)
         val url = "$server/json/stations/bycountrycodeexact/$cc?hidebroken=true&order=clickcount&reverse=true&limit=$MAX_STATIONS"
         val body = http.get(url, MAX_BYTES)?.toString(Charsets.UTF_8) ?: return null
         val list = parseApi(body)
         if (list.isEmpty()) return null
-        file(country).writeText(toCompact(list))
+        val now = System.currentTimeMillis()
+        if (CatalogFile.write(file(country), list, now)) oldFile(country).delete()
         Log.i(TAG, "catalogue $cc: ${list.size} stations")
-        return list
+        return CatalogIndex(list, now, englishName(country))
     }
 
     /** Stations whose name contains [query] in [country] (for the FM stations' internet stream), most voted first. */
@@ -94,13 +98,19 @@ class CatalogStore(
         }
     }
 
-    private fun file(country: String) = File(dir, "${country.uppercase(Locale.ROOT)}.json")
+    private fun file(country: String) = File(dir, "${country.uppercase(Locale.ROOT)}.bin")
+
+    private fun oldFile(country: String) = File(dir, "${country.uppercase(Locale.ROOT)}.json")
 
     companion object {
         private const val TAG = "LibreHU-Web"
         const val MAX_AGE_MS = 7L * 24 * 3600 * 1000
         private const val MAX_STATIONS = 15_000
         private const val MAX_BYTES = 32 * 1024 * 1024
+
+        /** Name of a country in English: Radio Browser writes it so as a region. */
+        fun englishName(country: String): String =
+            runCatching { Locale.Builder().setRegion(country).build().getDisplayCountry(Locale.ENGLISH) }.getOrDefault("")
 
         /** Stations of an API answer; those without an http(s) stream are left out. */
         fun parseApi(body: String): List<CatalogStation> =
@@ -117,7 +127,7 @@ class CatalogStore(
                         favicon = o.optString("favicon").takeIf { it.startsWith("http") }.orEmpty(),
                         country = o.optString("countrycode"),
                         state = o.optString("state").trim(),
-                        tags = o.optString("tags").split(',').map { it.trim().lowercase(Locale.ROOT) }.filter { WebCatalog.isGenreTag(it) },
+                        tags = WebCatalog.genreTags(o.optString("tags")),
                         language = o.optString("language"),
                         codec = o.optString("codec"),
                         bitrate = o.optInt("bitrate"),
@@ -131,29 +141,6 @@ class CatalogStore(
                 emptyList()
             }
 
-        private fun toCompact(list: List<CatalogStation>): String =
-            JSONArray()
-                .apply {
-                    list.forEach { s ->
-                        put(
-                            JSONObject()
-                                .put("i", s.uuid)
-                                .put("n", s.name)
-                                .put("u", s.url)
-                                .put("f", s.favicon)
-                                .put("c", s.country)
-                                .put("s", s.state)
-                                .put("t", s.tags.joinToString(","))
-                                .put("l", s.language)
-                                .put("k", s.codec)
-                                .put("b", s.bitrate)
-                                .put("h", s.hls)
-                                .put("v", s.votes)
-                                .put("p", s.clicks),
-                        )
-                    }
-                }.toString()
-
         private fun parseCompact(text: String): List<CatalogStation> =
             try {
                 val a = JSONArray(text)
@@ -166,7 +153,7 @@ class CatalogStore(
                         favicon = o.optString("f"),
                         country = o.optString("c"),
                         state = o.optString("s"),
-                        tags = o.optString("t").split(',').filter { WebCatalog.isGenreTag(it) },
+                        tags = WebCatalog.genreTags(o.optString("t")),
                         language = o.optString("l"),
                         codec = o.optString("k"),
                         bitrate = o.optInt("b"),

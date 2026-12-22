@@ -203,18 +203,13 @@
     </plurals>
     <string name="web_catalog">카탈로그</string>
     <string name="web_region">지역</string>
-    <string name="web_region_all">모든 지역</string>
+    <string name="web_region_all">전체</string>
     <string name="web_region_none">전국 / 지역 없음</string>
     <string name="web_genre">장르</string>
-    <string name="web_genre_all">모든 장르</string>
-    <string name="web_region_any">전체</string>
-    <string name="web_genre_any">전체</string>
-    <string name="web_search">방송국 검색</string>
+    <string name="web_genre_all">전체</string>
     <string name="web_catalog_refresh">목록 다시 다운로드</string>
     <string name="web_catalog_loading">방송국 목록 다운로드 중(Radio Browser)…</string>
     <string name="web_catalog_failed">목록을 가져올 수 없음: 인터넷이 없거나 Radio Browser 서버에 연결할 수 없습니다(설정 → 로고 → 서버).</string>
-    <string name="web_catalog_count">방송국 %1$d개 · %2$s · Radio Browser(커뮤니티 목록)</string>
-    <string name="web_streams">스트림 %d개</string>
     <string name="web_save">저장</string>
     <string name="web_back_to_fm">FM %s(으)로 돌아가기</string>
     <string name="web_offer">인터넷에도 있음: 스트림 듣기</string>
@@ -264,4 +259,11 @@
     <string name="mic_allow">마이크 허용</string>
     <string name="ui_more">자세히 보기</string>
     <string name="ui_less">간단히 보기</string>
+    <string name="web_mine">내 방송국</string>
+    <string name="web_recent">최근 들은 방송</string>
+    <string name="web_filters">필터</string>
+    <string name="web_filters_clear">모든 방송국 보기</string>
+    <string name="web_search_all">이름, 장르 또는 지역</string>
+    <string name="web_none_found">방송국을 찾을 수 없음</string>
+    <string name="web_list_date">Radio Browser 목록 (%s)</string>
 </resources>

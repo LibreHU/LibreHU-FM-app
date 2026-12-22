@@ -203,18 +203,13 @@
     </plurals>
     <string name="web_catalog">Katalog</string>
     <string name="web_region">Wilayah</string>
-    <string name="web_region_all">Semua wilayah</string>
+    <string name="web_region_all">Semua</string>
     <string name="web_region_none">Nasional / tanpa wilayah</string>
     <string name="web_genre">Genre</string>
-    <string name="web_genre_all">Semua genre</string>
-    <string name="web_region_any">Semua</string>
-    <string name="web_genre_any">Semua</string>
-    <string name="web_search">Cari stasiun</string>
+    <string name="web_genre_all">Semua</string>
     <string name="web_catalog_refresh">Unduh ulang daftar</string>
     <string name="web_catalog_loading">Mengunduh daftar stasiun (Radio Browser)…</string>
     <string name="web_catalog_failed">Daftar tidak tersedia: tidak ada Internet atau server Radio Browser tidak dapat dijangkau (Setelan → Logo → server).</string>
-    <string name="web_catalog_count">%1$d stasiun · %2$s · Radio Browser (daftar komunitas)</string>
-    <string name="web_streams">%d streaming</string>
     <string name="web_save">Simpan</string>
     <string name="web_back_to_fm">Kembali ke FM %s</string>
     <string name="web_offer">Ada juga di internet: dengarkan streamingnya</string>
@@ -264,4 +259,11 @@
     <string name="mic_allow">Izinkan mikrofon</string>
     <string name="ui_more">Detail lainnya</string>
     <string name="ui_less">Lebih sedikit detail</string>
+    <string name="web_mine">Stasiun saya</string>
+    <string name="web_recent">Baru diputar</string>
+    <string name="web_filters">Filter</string>
+    <string name="web_filters_clear">Tampilkan semua stasiun</string>
+    <string name="web_search_all">Nama, genre, atau wilayah</string>
+    <string name="web_none_found">Stasiun tidak ditemukan</string>
+    <string name="web_list_date">Daftar Radio Browser tanggal %s</string>
 </resources>

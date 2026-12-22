@@ -204,18 +204,13 @@
     </plurals>
     <string name="web_catalog">कैटलॉग</string>
     <string name="web_region">क्षेत्र</string>
-    <string name="web_region_all">सभी क्षेत्र</string>
+    <string name="web_region_all">सभी</string>
     <string name="web_region_none">राष्ट्रीय / बिना क्षेत्र</string>
     <string name="web_genre">शैली</string>
-    <string name="web_genre_all">सभी शैलियाँ</string>
-    <string name="web_region_any">सभी</string>
-    <string name="web_genre_any">सभी</string>
-    <string name="web_search">स्टेशन खोजें</string>
+    <string name="web_genre_all">सभी</string>
     <string name="web_catalog_refresh">सूची फिर से डाउनलोड करें</string>
     <string name="web_catalog_loading">स्टेशन सूची डाउनलोड हो रही है (Radio Browser)…</string>
     <string name="web_catalog_failed">सूची उपलब्ध नहीं: इंटरनेट नहीं है या Radio Browser सर्वर तक पहुँच नहीं (सेटिंग्स → लोगो → सर्वर)।</string>
-    <string name="web_catalog_count">%1$d स्टेशन · %2$s · Radio Browser (सामुदायिक सूची)</string>
-    <string name="web_streams">%d स्ट्रीम</string>
     <string name="web_save">सहेजें</string>
     <string name="web_back_to_fm">FM %s पर वापस</string>
     <string name="web_offer">इंटरनेट पर भी: स्ट्रीम सुनें</string>
@@ -265,4 +260,11 @@
     <string name="mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="ui_more">अधिक जानकारी</string>
     <string name="ui_less">कम जानकारी</string>
+    <string name="web_mine">मेरे स्टेशन</string>
+    <string name="web_recent">हाल में सुने गए</string>
+    <string name="web_filters">फ़िल्टर</string>
+    <string name="web_filters_clear">सभी स्टेशन दिखाएँ</string>
+    <string name="web_search_all">नाम, शैली या क्षेत्र</string>
+    <string name="web_none_found">कोई स्टेशन नहीं मिला</string>
+    <string name="web_list_date">Radio Browser सूची, दिनांक %s</string>
 </resources>
