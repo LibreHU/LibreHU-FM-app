@@ -280,4 +280,8 @@
     <string name="hd_none">Sin señal HD Radio en %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Mientras suena una emisora FM, la llave RTL-SDR busca sus programas digitales y la pantalla FM los ofrece.</string>
+    <string name="set_one_radio">Una sola radio a la vez</string>
+    <string name="set_one_radio_hint">Antena compartida: la FM y la llave USB (DAB+, HD Radio) nunca están encendidas a la vez.</string>
+    <string name="set_hd_hint_one">La llave duerme durante la FM: pulsa reproducir en la pestaña HD para buscar los programas digitales.</string>
+    <string name="hd_asleep">La llave está dormida. Pulsa reproducir para buscar HD Radio en %s MHz.</string>
 </resources>

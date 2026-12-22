@@ -280,4 +280,8 @@
     <string name="hd_none">Sem sinal HD Radio em %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Enquanto uma estação FM toca, o receptor RTL-SDR procura os programas digitais dela e a tela FM os oferece.</string>
+    <string name="set_one_radio">Um rádio de cada vez</string>
+    <string name="set_one_radio_hint">Antena compartilhada: a FM e o receptor USB (DAB+, HD Radio) nunca ficam ligados juntos.</string>
+    <string name="set_hd_hint_one">O receptor dorme durante a FM: toque em tocar na aba HD para procurar os programas digitais.</string>
+    <string name="hd_asleep">O receptor está dormindo. Toque em tocar para procurar HD Radio em %s MHz.</string>
 </resources>

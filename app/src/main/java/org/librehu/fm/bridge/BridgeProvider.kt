@@ -13,7 +13,9 @@ import org.librehu.fm.Source
 import org.librehu.fm.StationLogos
 import org.librehu.fm.WebQuality
 import org.librehu.fm.dab.DabStatus
+import org.librehu.fm.hd.HdStick
 import org.librehu.fm.headunit.switchesAntenna
+import org.librehu.fm.ui.hdHint
 
 /**
  * The radio for LibreHU's phone app (through LibreHU-service's bridge, [BridgeKitProvider]): the radio itself (on /
@@ -44,7 +46,7 @@ class BridgeProvider : BridgeKitProvider() {
                 s(R.string.web_source),
                 r.source.name,
                 listOf(Source.FM.name to s(R.string.source_fm), Source.WEB.name to s(R.string.web_radio)) +
-                    (if (r.hdOffer != null || r.source == Source.HD) listOf(Source.HD.name to s(R.string.source_hd)) else emptyList()) +
+                    (if (r.hdOffer != null || r.source == Source.HD || r.hdStick == HdStick.ASLEEP) listOf(Source.HD.name to s(R.string.source_hd)) else emptyList()) +
                     (if (r.dabStations.isNotEmpty() || r.dabStatus != DabStatus.NO_DONGLE) listOf(Source.DAB.name to s(R.string.dab_radio)) else emptyList()),
             ) { v ->
                 when (v) {
@@ -129,8 +131,9 @@ class BridgeProvider : BridgeKitProvider() {
                     update { it.copy(antennaPower = v) }
                 }
             }
+            switch("one_radio", s(R.string.set_one_radio), st.oneRadio, s(R.string.set_one_radio_hint)) { v -> update { it.copy(oneRadio = v) } }
             if (st.band.rbds) {
-                switch("hd_radio", s(R.string.set_hd), st.hdRadio, s(R.string.set_hd_hint)) { v -> update { it.copy(hdRadio = v) } }
+                switch("hd_radio", s(R.string.set_hd), st.hdRadio, s(hdHint(st))) { v -> update { it.copy(hdRadio = v) } }
             }
             section(s(R.string.set_audio))
             pick("audio_mode", s(R.string.set_audio), st.audioMode, s(R.string.set_audio_hint), label = {

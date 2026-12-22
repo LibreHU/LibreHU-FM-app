@@ -282,4 +282,8 @@
     <string name="hd_none">No HD Radio signal on %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">While an FM station plays, the RTL-SDR stick looks for its digital programs and the FM screen offers them.</string>
+    <string name="set_one_radio">One radio at a time</string>
+    <string name="set_one_radio_hint">Shared aerial: FM and the USB stick (DAB+, HD Radio) are never on together.</string>
+    <string name="set_hd_hint_one">The stick sleeps while FM plays: press play in the HD tab to look for the digital programs.</string>
+    <string name="hd_asleep">The stick is asleep. Press play to look for HD Radio on %s MHz.</string>
 </resources>

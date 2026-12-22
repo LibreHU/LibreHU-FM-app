@@ -282,4 +282,8 @@
     <string name="hd_none">Немає сигналу HD Radio на %s МГц</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Поки грає станція FM, приймач RTL-SDR шукає її цифрові програми, і екран FM пропонує їх.</string>
+    <string name="set_one_radio">Лише одне радіо водночас</string>
+    <string name="set_one_radio_hint">Спільна антена: FM і USB-приймач (DAB+, HD Radio) ніколи не ввімкнені разом.</string>
+    <string name="set_hd_hint_one">Під час FM приймач спить: натисніть відтворення на вкладці HD, щоб знайти цифрові програми.</string>
+    <string name="hd_asleep">Приймач спить. Натисніть відтворення, щоб шукати HD Radio на %s МГц.</string>
 </resources>

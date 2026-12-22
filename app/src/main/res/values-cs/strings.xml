@@ -282,4 +282,8 @@
     <string name="hd_none">Na %s MHz není signál HD Radio</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Když hraje stanice FM, klíč RTL-SDR hledá její digitální programy a obrazovka FM je nabídne.</string>
+    <string name="set_one_radio">Vždy jen jedno rádio</string>
+    <string name="set_one_radio_hint">Společná anténa: FM a USB klíč (DAB+, HD Radio) nejsou nikdy zapnuté zároveň.</string>
+    <string name="set_hd_hint_one">Klíč při poslechu FM spí: digitální programy vyhledá přehrávání na kartě HD.</string>
+    <string name="hd_asleep">Klíč spí. Stiskněte přehrávání a vyhledá se HD Radio na %s MHz.</string>
 </resources>

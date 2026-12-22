@@ -280,4 +280,8 @@
     <string name="hd_none">Geen HD Radio-signaal op %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Terwijl een FM-zender speelt, zoekt de RTL-SDR-stick de digitale programma\'s en het FM-scherm biedt ze aan.</string>
+    <string name="set_one_radio">Eén radio tegelijk</string>
+    <string name="set_one_radio_hint">Gedeelde antenne: FM en de USB-stick (DAB+, HD Radio) staan nooit samen aan.</string>
+    <string name="set_hd_hint_one">De stick slaapt tijdens FM: druk op afspelen in het HD-tabblad om de digitale programma\'s te zoeken.</string>
+    <string name="hd_asleep">De stick slaapt. Druk op afspelen om HD Radio te zoeken op %s MHz.</string>
 </resources>

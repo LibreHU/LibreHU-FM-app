@@ -38,9 +38,10 @@ class DabEngineTest {
         s.map { StoredService(ServiceKey(0xE3, it.sid), it.label, it.subchannel, it.kbps, 63) })
 
     @Volatile private var scanAsked = false
+    @Volatile private var resume = false
 
     private fun engine(drivers: Drivers) = DabEngine(store, focus, newAudio = { FakeAudio().also { audios += it } }, events = log,
-        resumeOnStart = { false }, followStation = { true }, trafficAnnouncements = { trafficOn }, timings = FAST, drivers = drivers,
+        resumeOnStart = { resume }, followStation = { true }, trafficAnnouncements = { trafficOn }, timings = FAST, drivers = drivers,
         scanOnStart = { scanAsked })
         .also { engines += it }
 
@@ -72,6 +73,22 @@ class DabEngineTest {
         assertEquals(Reception.GOOD, e.state.value.reception)
         assertEquals(4, e.state.value.signalBars)
         assertEquals(0, audios.last().silenceMs)                // no lost AUs on a clean broadcast
+    }
+
+    /** LibreHU: a station chosen while the dongle is being opened plays once, not a second time as the one to resume. */
+    @Test fun aStationAskedForDuringTheOpeningPlaysOnce() {
+        store.applyScan(listOf(stored(0x8008, "11C", k11C, radio538)), setOf("11C"))
+        store.played(key538)
+        resume = true
+        val tuner = ScriptedTuner(mutableMapOf(k11C to Broadcast.fic(0x8008, "Mux 11C", listOf(radio538))))
+        val opening = java.util.concurrent.CountDownLatch(1)
+        val e = engine(FakeDrivers { opening.await(); tuner })
+        e.attach(FakeDongle("usb-1"))
+        Thread.sleep(200)
+        e.play(key538)
+        opening.countDown()
+        await("audio") { e.state.value.playing && (audios.lastOrNull()?.aus ?: 0) >= 6 }
+        assertEquals(1, tuner.calls.count { it.startsWith("start") }, tuner.calls.toString())
     }
 
     /** LibreHU: an RTL-SDR stick handed to HD Radio while a station plays, then back for a scan. */

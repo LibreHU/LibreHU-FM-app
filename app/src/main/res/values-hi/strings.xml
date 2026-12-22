@@ -280,4 +280,8 @@
     <string name="hd_none">%s MHz पर HD Radio सिग्नल नहीं है</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">FM स्टेशन बजते समय RTL-SDR स्टिक उसके डिजिटल कार्यक्रम खोजती है और FM स्क्रीन उन्हें सुझाती है।</string>
+    <string name="set_one_radio">एक समय में एक ही रेडियो</string>
+    <string name="set_one_radio_hint">साझा एंटेना: FM और USB स्टिक (DAB+, HD Radio) कभी एक साथ चालू नहीं रहते।</string>
+    <string name="set_hd_hint_one">FM बजते समय स्टिक सोती है: डिजिटल कार्यक्रम खोजने के लिए HD टैब में चलाएँ दबाएँ।</string>
+    <string name="hd_asleep">स्टिक सो रही है। %s MHz पर HD Radio खोजने के लिए चलाएँ दबाएँ।</string>
 </resources>

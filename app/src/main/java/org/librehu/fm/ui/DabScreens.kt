@@ -59,6 +59,7 @@ import org.librehu.fm.dab.DabStation
 import org.librehu.fm.dab.DabStatus
 import org.librehu.fm.dab.dabInfo
 import org.librehu.fm.dab.dabLine
+import org.librehu.fm.hd.HdStick
 
 // --- Shared --------------------------------------------------------------------------------------------------------
 
@@ -67,7 +68,7 @@ internal val RadioState.dabActive: Boolean get() = source == Source.DAB && dabWa
 
 /** DAB shown among the sources: a dongle is (or was) there (not a stick used for HD Radio), or stations were found. */
 internal val RadioState.dabAvailable: Boolean
-    get() = (dabStatus != DabStatus.NO_DONGLE && !hd.stick) || dabStations.isNotEmpty() || source == Source.DAB
+    get() = (dabStatus != DabStatus.NO_DONGLE && !hd.stick && hdStick == HdStick.NONE) || dabStations.isNotEmpty() || source == Source.DAB
 
 /** Favourites first (their order), then the other stations: the order of the tiles and of ⏮ ⏭. */
 internal val RadioState.dabOrdered: List<DabStation>
