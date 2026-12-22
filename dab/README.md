@@ -40,3 +40,11 @@ seconde, 4 Mo/s). `librtldab.so` en tire le FIC et le sous-canal écouté, que l
 - Tuners : R820T / R828D, E4000, FC0012, FC0013. Pas le FC2580.
 - **Jamais essayé avec une vraie clé.** Essais avec des signaux fabriqués (bruit, écho, voiture qui roule, horloge
   décalée) : [`host/`](driver-rtlsdr/host/README.md).
+
+### HD Radio
+
+La même clé reçoit aussi le **HD Radio** (NRSC-5, bande FM, Amérique du Nord), jamais en même temps que le DAB+ :
+`hd_receiver.cpp` prend 1,488375 million d'échantillons par seconde et les donne à
+[nrsc5](driver-rtlsdr/src/main/cpp/third_party/README.md) ; `HdTuner` (Kotlin) rend les programmes annoncés, les titres et
+le son. Gain automatique du tuner et du RTL2832U, alimentation d'antenne jamais touchée. Essayé avec l'enregistrement
+d'une vraie station, **jamais avec une vraie clé dans l'appli**.

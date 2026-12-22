@@ -2,16 +2,13 @@
 #include "receiver.h"
 #include <algorithm>
 #include <cmath>
-#include <pthread.h>
-#include <sys/resource.h>
 #include "log.h"
 #include "rtl-sdr.h"
+#include "stick.h"
 
 namespace rtldab {
 
 namespace {
-constexpr uint32_t TRANSFER = 32768;               // 8 ms of samples each
-constexpr uint32_t TRANSFERS = 32;                 // 256 ms on order: what a busy system may take to come back
 constexpr int64_t SETTLE = SAMPLE_RATE / 25;       // 40 ms: samples from before a change of frequency or gain
 constexpr float LEVEL = 30;                        // wanted RMS of I and of Q, out of 127: peaks four times that
 constexpr int LEVEL_SAMPLES = 2 * Ring::BLOCK;
@@ -22,16 +19,6 @@ constexpr auto STALL = std::chrono::seconds(3);
 constexpr size_t FIC_MAX = 64 * FIC_GROUPS * FIC_GROUP_BYTES;    // about six seconds
 constexpr size_t MSC_MAX = 256 * 1024;
 
-/** Android's audio priorities (nice values) for the calling thread; where that isn't allowed, nothing happens. */
-void threadSetup(const char* name, int nice) {
-    pthread_setname_np(pthread_self(), name);
-#ifdef __ANDROID__
-    setpriority(PRIO_PROCESS, 0, nice);
-#else
-    (void)nice;
-#endif
-}
-
 int take(std::deque<uint8_t>& queue, uint8_t* out, int capacity, int unit) {
     const int n = std::min<int>((int)queue.size(), capacity) / unit * unit;
     std::copy_n(queue.begin(), n, out);
@@ -41,25 +28,13 @@ int take(std::deque<uint8_t>& queue, uint8_t* out, int capacity, int unit) {
 }  // namespace
 
 std::unique_ptr<Receiver> Receiver::open(int fd, bool* unsupported) {
-    *unsupported = false;
-    rtlsdr_dev_t* device = nullptr;
-    const int r = rtlsdr_open_fd(&device, fd);
-    if (r < 0 || device == nullptr) { rtldab_log("RTL-SDR: opening failed (%d)", r); return nullptr; }
-    static const char* const NAMES[] = {"unknown", "E4000", "FC0012", "FC0013", "FC2580", "R820T", "R828D"};
-    const int tuner = rtlsdr_get_tuner_type(device);
-    if (tuner <= RTLSDR_TUNER_UNKNOWN || tuner == RTLSDR_TUNER_FC2580 || tuner > RTLSDR_TUNER_R828D) {
-        rtldab_log("RTL-SDR: no supported tuner behind the RTL2832U (%d)", tuner);
-        rtlsdr_close(device);
-        *unsupported = true;
-        return nullptr;
-    }
-    int bad = rtlsdr_set_sample_rate(device, SAMPLE_RATE);
-    if (bad == 0) bad = rtlsdr_set_agc_mode(device, 0);
+    std::string description;
+    rtlsdr_dev_t* const device = openStick(fd, SAMPLE_RATE, &description, unsupported);
+    if (device == nullptr) return nullptr;
+    const int bad = rtlsdr_set_agc_mode(device, 0);
     if (bad < 0) { rtldab_log("RTL-SDR: setup failed (%d)", bad); rtlsdr_close(device); return nullptr; }
     std::unique_ptr<Receiver> receiver(new Receiver(device));
-    char maker[256] = "", product[256] = "";
-    rtlsdr_get_usb_strings(device, maker, product, nullptr);
-    receiver->description_ = std::string("RTL-SDR ") + NAMES[tuner] + " (" + maker + " " + product + ")";
+    receiver->description_ = std::move(description);
     const int count = rtlsdr_get_tuner_gains(device, nullptr);
     if (count > 1) {
         receiver->gains_.resize(count);

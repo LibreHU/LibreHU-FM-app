@@ -17,5 +17,7 @@ dependencies {
 }
 
 tasks.test {
+    // aRecordedStation only (host/README.md): the library with the made-up dongle
+    System.getenv("RTLDAB_LIB_DIR")?.let { systemProperty("java.library.path", it) }
     testLogging { events("passed", "skipped", "failed"); showStandardStreams = true }
 }
