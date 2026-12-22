@@ -280,4 +280,8 @@
     <string name="hd_none">Nessun segnale HD Radio su %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Mentre suona una stazione FM, la chiavetta RTL-SDR cerca i suoi programmi digitali e la schermata FM li propone.</string>
+    <string name="set_one_radio">Una sola radio alla volta</string>
+    <string name="set_one_radio_hint">Antenna condivisa: la FM e la chiavetta USB (DAB+, HD Radio) non sono mai accese insieme.</string>
+    <string name="set_hd_hint_one">La chiavetta dorme durante la FM: premi riproduci nella scheda HD per cercare i programmi digitali.</string>
+    <string name="hd_asleep">La chiavetta dorme. Premi riproduci per cercare HD Radio su %s MHz.</string>
 </resources>

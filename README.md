@@ -184,12 +184,32 @@ programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'aut
 - La clé sert au HD Radio **ou** au DAB+, jamais aux deux à la fois ; deux clés servent aux deux.
 - Affiché avec la bande **Amériques** seulement ; réglage « HD Radio (RTL-SDR) », page Réception.
 - Antenne : celle de la voiture par un répartiteur, ou une autre. La clé n'alimente jamais la sienne en HD Radio.
+  Antenne partagée et parasites : voir [Une seule radio à la fois](#une-seule-radio-à-la-fois-antenne-partagée).
 - **État** : décodage essayé avec l'enregistrement d'une vraie station (deux programmes, sons et titres), écrans rendus
-  sur la JVM. **Jamais essayé avec une vraie clé dans l'appli, ni sur un autoradio** : la charge du processeur n'est pas
-  mesurée. Le journal (Réglages → Exporter) contient les lignes `LibreHU-HD` : temps d'accroche, qualité du signal
+  sur la JVM. **Marche avec une vraie clé sur l'autoradio d'un testeur** (AC8227L, décembre 2026 : HD1 joué) ; pas
+  encore essayé sur l'UJC201, charge du processeur pas mesurée. Le journal (Réglages → Exporter) contient les lignes `LibreHU-HD` : temps d'accroche, qualité du signal
   (MER, erreurs), pertes d'échantillons, niveau du son.
 
 « HD Radio » est une marque de Xperi et de sa filiale iBiquity Digital ; LibreHU n'a aucun lien avec elles.
+
+### Une seule radio à la fois (antenne partagée)
+
+Réglages → Réception, coupé par défaut. Pour une clé (HD Radio ou DAB+) branchée sur la **même antenne** que la FM :
+un testeur entend des parasites quand les deux reçoivent en même temps.
+
+| Ce qui joue | Puce FM | Clé, option coupée | Clé, option activée |
+|---|---|---|---|
+| FM | allumée | allumée | **fermée, tuner éteint** |
+| HD Radio ou DAB+ | éteinte | allumée | allumée |
+| Internet | éteinte | allumée | **fermée, tuner éteint** |
+
+- La puce FM est éteinte pendant le HD Radio et le DAB+, option activée ou non : l'option ne change que la clé.
+- **Ce qu'elle coûte** : la FM ne propose plus le HD Radio d'elle-même. L'onglet HD garde sa touche lecture : la FM se
+  coupe, la clé cherche la station (10 s au plus), et la FM revient s'il n'y a pas de signal.
+- **Recherche des stations DAB+** pendant la FM : la FM se tait, puis reprend à la fin.
+- **Limites** : les deux peuvent se chevaucher moins d'une seconde au changement. L'appli ne débranche pas le câble : un
+  répartiteur qui perd du signal le perd toujours. Tuner éteint : vérifié dans le pilote RTL-SDR ; les autres clés sont
+  fermées aussi, sans certitude sur leur tuner. Pas encore essayée sur un autoradio.
 
 ## Radio DAB+ (clé USB)
 
@@ -210,7 +230,8 @@ radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README
 - **Brancher** : Android demande l'accès à la clé (cocher « utiliser par défaut » : plus de question aux démarrages
   suivants). La première fois, recherche automatique de la bande III (canaux 5A à 13F) ; ⟳ la relance. L'antenne DAB
   se branche sur la prise SMA ou MCX de la clé. Antenne active sur une clé RTL-SDR Blog V3 / V4 : « Alimentation de
-  l'antenne DAB+ », page Réception (coupée par défaut).
+  l'antenne DAB+ », page Réception (coupée par défaut). Même antenne que la FM :
+  [Une seule radio à la fois](#une-seule-radio-à-la-fois-antenne-partagée).
 - **Écouter** : favoris (étoile) puis toutes les stations, ⏮ ⏭ et touches du volant d'une station à l'autre (favoris
   d'abord), texte de la station (DLS ; les « Artiste – Titre » vont dans l'historique des titres), image du diaporama,
   barres de signal, multiplex et débit ; **suivi de la station** sur un autre multiplex quand le signal se perd,

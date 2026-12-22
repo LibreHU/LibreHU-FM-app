@@ -93,6 +93,7 @@ import org.librehu.fm.RadioState
 import org.librehu.fm.Settings
 import org.librehu.fm.Source
 import org.librehu.fm.WebQuality
+import org.librehu.fm.hd.HdStick
 
 /*
  * The app's frame, the same as LibreHU-service's (its ui/Shell.kt and ui/SettingsSearch.kt) and LibreHU Dashcam's, as
@@ -291,7 +292,7 @@ private fun summary(
         Category.HD ->
             when {
                 radio.hdActive -> radio.hdTitle
-                radio.hd.stick -> ""
+                radio.hd.stick || radio.hdStick != HdStick.NONE -> ""
                 else -> stringResource(R.string.hd_no_stick)
             }
         Category.DAB -> radio.dab?.name ?: if (radio.dabAvailable) "" else stringResource(R.string.dab_no_dongle)
@@ -461,7 +462,10 @@ internal object SearchIndex {
             Category.REGION to listOf(R.string.set_region_europe, R.string.set_region_americas, R.string.set_region_brazil, R.string.set_region_japan),
             Category.AUDIO to listOf(R.string.set_audio_auto, R.string.set_audio_patch, R.string.set_audio_render),
             Category.RECEPTION to
-                listOf(R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power, R.string.set_hd, R.string.set_dab_power),
+                listOf(
+                    R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power, R.string.set_one_radio, R.string.set_hd,
+                    R.string.set_dab_power,
+                ),
             Category.WEB_SETTINGS to listOf(R.string.set_web_best, R.string.set_web_eco, R.string.set_web_suggest),
             Category.LOGOS to
                 listOf(

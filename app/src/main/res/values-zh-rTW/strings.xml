@@ -279,4 +279,8 @@
     <string name="hd_none">%s MHz 沒有 HD Radio 訊號</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">播放 FM 電台時，RTL-SDR 接收棒會尋找該台的數位節目，並在 FM 畫面上提供切換。</string>
+    <string name="set_one_radio">同一時間只開一個收音機</string>
+    <string name="set_one_radio_hint">共用天線：FM 與 USB 接收棒（DAB+、HD Radio）絕不同時開啟。</string>
+    <string name="set_hd_hint_one">播放 FM 時接收棒休眠：在 HD 分頁按播放即可尋找數位節目。</string>
+    <string name="hd_asleep">接收棒正在休眠。按播放可在 %s MHz 尋找 HD Radio。</string>
 </resources>

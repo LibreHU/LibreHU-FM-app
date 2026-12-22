@@ -38,6 +38,8 @@ data class Settings(
     val dabAntennaPower: Boolean = false,
     /** HD Radio programs of the FM station looked for with an RTL-SDR stick (the Americas' band plan only). */
     val hdRadio: Boolean = true,
+    /** FM and the USB receiver never on together (they disturb each other on one aerial): the receiver sleeps during FM. */
+    val oneRadio: Boolean = false,
     /** Traffic announcements (TA) of the station: louder while the radio plays, played over another source. */
     val trafficAnnouncements: Boolean = false,
     /** Head unit clock set from the RDS clock time when it is more than a minute off. */
@@ -116,6 +118,7 @@ object RadioSettings {
             .putBoolean("antenna_power", s.antennaPower)
             .putBoolean("dab_antenna_power", s.dabAntennaPower)
             .putBoolean("hd_radio", s.hdRadio)
+            .putBoolean("one_radio", s.oneRadio)
             .putBoolean("traffic_announcements", s.trafficAnnouncements)
             .putBoolean("rds_clock", s.rdsClock)
             .putString("audio_mode", s.audioMode.name)
@@ -152,6 +155,7 @@ object RadioSettings {
             antennaPower = p.getBoolean("antenna_power", d.antennaPower),
             dabAntennaPower = p.getBoolean("dab_antenna_power", d.dabAntennaPower),
             hdRadio = p.getBoolean("hd_radio", d.hdRadio),
+            oneRadio = p.getBoolean("one_radio", d.oneRadio),
             trafficAnnouncements = p.getBoolean("traffic_announcements", d.trafficAnnouncements),
             rdsClock = p.getBoolean("rds_clock", d.rdsClock),
             audioMode = runCatching { AudioMode.valueOf(p.getString("audio_mode", null) ?: "") }.getOrDefault(d.audioMode),
