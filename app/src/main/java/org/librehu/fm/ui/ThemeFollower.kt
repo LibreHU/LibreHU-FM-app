@@ -6,14 +6,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.database.ContentObserver
+import android.database.Cursor
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
 
 /**
- * Follows the light / dark theme and accent of LibreHU Launcher (content provider `org.librehu.launcher.theme`
- * plus its `THEME_CHANGED` broadcast); without the launcher, follows Android's dark theme.
+ * Follows the light / dark theme, the accent and the key click of LibreHU Launcher (content provider
+ * `org.librehu.launcher.theme` plus its `THEME_CHANGED` broadcast), nothing else of its look: one look in every
+ * LibreHU app since 21/12/2026. Without the launcher, follows Android's dark theme.
  */
 class ThemeFollower(
     private val context: Context,
@@ -26,7 +28,7 @@ class ThemeFollower(
                 c: Context,
                 intent: Intent,
             ) {
-                RetroLook.read(intent)
+                KeyClick.follow(intent.getStringExtra("click"), intent.getStringExtra("style"))
                 apply(intent.getBooleanExtra("dark", true), intent.getIntExtra("accent", 0))
             }
         }
@@ -60,8 +62,6 @@ class ThemeFollower(
         dark: Boolean,
         accent: Int,
     ) {
-        // One look (21/12/2026): only light / dark and the accent come from the launcher; RetroLook keeps its click
-        // sound and the widget's style.
         CarThemeState.dark = dark
         CarThemeState.accent = accent
     }
@@ -73,8 +73,8 @@ class ThemeFollower(
                 try {
                     context.contentResolver.query(URI, null, null, null, null)?.use { c ->
                         if (c.moveToFirst()) {
-                            RetroLook.read(c)
-                            (c.getInt(0) != 0) to c.getInt(1)
+                            KeyClick.follow(c.text("click"), c.text("style"))
+                            (c.getInt(c.getColumnIndexOrThrow("dark")) != 0) to c.getInt(c.getColumnIndexOrThrow("accent"))
                         } else {
                             null
                         }
@@ -86,6 +86,9 @@ class ThemeFollower(
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             return (night != Configuration.UI_MODE_NIGHT_NO) to 0
         }
+
+        /** Column [name], null when the launcher (an older one) does not publish it. */
+        private fun Cursor.text(name: String): String? = getColumnIndex(name).takeIf { it >= 0 }?.let { getString(it) }
 
         const val ACTION_THEME_CHANGED = "org.librehu.action.THEME_CHANGED"
         val URI: Uri = Uri.parse("content://org.librehu.launcher.theme/theme")

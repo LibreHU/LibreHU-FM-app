@@ -120,7 +120,7 @@ private fun DabHelp(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(dabLine(context, s), color = color, style = MaterialTheme.typography.bodySmall)
         if (s.dabStatus == DabStatus.NO_DONGLE || s.dabStatus == DabStatus.UNSUPPORTED) {
-            Text(stringResource(R.string.dab_no_dongle_hint), color = dim, style = MaterialTheme.typography.bodySmall)
+            LongText(stringResource(R.string.dab_no_dongle_hint))
         }
         val scan = s.dabScan
         if (scan != null && scan.total > 0) {
@@ -137,7 +137,7 @@ private fun DabHelp(
 
 // --- Modern ----------------------------------------------------------------------------------------------------------
 
-/** The modern look's DAB+ radio: now-playing card on the left, favourites or all the stations on the right. */
+/** The DAB+ radio: now-playing card on the left, favourites or all the stations on the right. */
 @Composable
 internal fun DabRadioScreen(
     s: RadioState,
@@ -207,7 +207,7 @@ private fun DabNowPlaying(
 
 /**
  * The picture sent with the sound (slideshow) when there is one, else the tower: the same box as the FM and internet
- * logos in the modern look ([rounded]: 112 dp, 24 dp corners, 28 dp around the icon), framed in LHU-Link.
+ * logos.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable

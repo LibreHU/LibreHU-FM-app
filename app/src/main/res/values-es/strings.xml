@@ -87,7 +87,7 @@
     <string name="set_server_list">Listar los servidores</string>
     <string name="set_server_loading">Cargando…</string>
     <string name="set_server_list_failed">Lista de servidores no disponible (¿sin red?).</string>
-    <string name="set_server_custom">Otro servidor (URL de la API de Radio Browser)</string>
+    <string name="set_server_custom">Otro servidor</string>
     <string name="set_server_current">Dirección usada: %1$s</string>
     <string name="set_country">País de las emisoras</string>
     <string name="set_country_auto">Aparato (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Emergencia</item>
     </string-array>
     <string name="logo_title">Logotipo de %1$s MHz</string>
-    <string name="logo_hint">Encontrado por el nombre RDS en Radio Browser o en la biblioteca descargada. Puedes elegir una imagen para esta frecuencia.</string>
+    <string name="logo_hint">Encontrado por el nombre RDS en Radio Browser o en la biblioteca descargada.</string>
     <string name="logo_pick">Elegir una imagen…</string>
     <string name="logo_auto">Logotipo automático</string>
     <string name="set_log">Registro</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Exportar el registro</string>
     <string name="set_log_done">Registro guardado</string>
     <string name="set_log_failed">Registro no guardado</string>
-    <string name="car_setup">Ajustes</string>
-    <string name="fm_manual">Manual</string>
-    <string name="fm_station_list">Lista de emisoras</string>
-    <string name="fm_update_list">Actualizar la lista de emisoras</string>
-    <string name="fm_stop_search">Detener la búsqueda</string>
-    <string name="fm_searching">Buscando emisoras… %1$s MHz</string>
-    <string name="fm_frequencies">Frecuencias</string>
-    <string name="fm_presets">Presintonías</string>
-    <string name="fm_store_preset">Memorizar la emisora</string>
-    <string name="fm_remove_preset">Quitar de las presintonías</string>
-    <string name="fm_no_presets">Aún no hay presintonías: Opciones → Memorizar la emisora.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
     <string name="web_radio">Radio por Internet</string>
     <string name="web_connecting">Conectando…</string>
     <string name="web_reconnecting">Conexión perdida, reconectando…</string>
     <string name="web_none">Ninguna emisora de Internet</string>
-    <string name="web_empty_hint">Añade una emisora con + (dirección del flujo, enlace M3U o PLS) o importa un archivo M3U / PLS.</string>
     <string name="web_stations">Emisoras de Internet</string>
     <string name="web_add">Añadir una emisora</string>
     <string name="web_import">Importar un archivo M3U / PLS</string>
-    <string name="web_no_stations">Aún no hay emisoras de Internet: + añade una por su dirección, el botón de archivo importa una lista M3U o PLS.</string>
     <string name="web_remove">Quitar</string>
     <string name="web_remove_confirm">¿Quitar esta emisora de la lista?</string>
     <string name="web_add_hint">Dirección del flujo, o dirección de una lista M3U / PLS (el enlace «escuchar» de la emisora).</string>
@@ -239,19 +226,9 @@
     <string name="set_web_quality_hint">Cuando una emisora tiene varios flujos: el mejor sonido (FLAC, luego AAC / MP3 con la mayor tasa de bits) o el menor consumo (menor tasa de bits, al menos 48 kbit/s). 128 kbit/s gastan unos 58 MB por hora; 320 kbit/s, unos 144 MB.</string>
     <string name="set_web_suggest">Ofrecer el flujo de Internet de la emisora FM</string>
     <string name="set_web_suggest_hint">Cuando la emisora que suena en FM también está en Internet y hay conexión, la pantalla FM ofrece pasar a su flujo (un toque). El nombre RDS y el país se envían a Radio Browser para encontrarla.</string>
-    <string name="web_add_short">Añadir</string>
-    <string name="web_import_short">Importar</string>
-    <string name="web_logo">Logotipo</string>
     <string name="web_logo_title">Logotipo de %s</string>
-    <string name="web_playing">Sonando</string>
-    <string name="web_catalog_update">Actualizar</string>
-    <string name="web_catalog_loading_short">Descargando…</string>
     <string name="web_source">Fuente</string>
     <string name="web_country">País</string>
-    <string name="web_back">Atrás</string>
-    <string name="web_region_other">Otras regiones (%d)</string>
-    <string name="web_genre_other">Otros géneros (%d)</string>
-    <string name="web_country_other">Otros países (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Conecta un receptor USB DAB+</string>
@@ -265,10 +242,6 @@
     <string name="dab_weak">Señal débil</string>
     <string name="dab_unplayable">Esta emisora no se puede reproducir</string>
     <string name="dab_no_stations">Aún no hay emisoras DAB+: explora la banda (⟳)</string>
-    <string name="dab_scan_short">Explorar</string>
-    <string name="dab_favourite_short">Favorita</string>
-    <string name="dab_favourite_add">Añadir a favoritas</string>
-    <string name="dab_favourite_remove">Quitar de favoritas</string>
     <string name="info_title">Información</string>
     <string name="info_version">Versión %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -282,15 +255,14 @@
     <string name="info_others_hint">Toca uno para leer su licencia.</string>
     <string name="info_close">Cerrar</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Atrás</string>
-    <string name="kit_options">Opciones</string>
     <string name="kit_on">SÍ</string>
     <string name="kit_off">NO</string>
-    <string name="kit_page">Página %1$d de %2$d</string>
     <string name="menu">Menú</string>
-    <string name="search_hint">Buscar un ajuste o un menú</string>
+    <string name="search_hint">Buscar ajustes</string>
     <string name="search_clear">Borrar</string>
     <string name="search_empty">No se ha encontrado nada</string>
     <string name="mic_reason">El sonido de la radio pasa por la app: Android pide acceso al micrófono. No se graba nada.</string>
     <string name="mic_allow">Permitir el micrófono</string>
+    <string name="ui_more">Más detalles</string>
+    <string name="ui_less">Menos detalles</string>
 </resources>

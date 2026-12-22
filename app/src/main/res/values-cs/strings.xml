@@ -87,7 +87,7 @@
     <string name="set_server_list">Vypsat servery</string>
     <string name="set_server_loading">Načítání…</string>
     <string name="set_server_list_failed">Seznam serverů není dostupný (bez sítě?).</string>
-    <string name="set_server_custom">Jiný server (URL API Radio Browser)</string>
+    <string name="set_server_custom">Jiný server</string>
     <string name="set_server_current">Použitá adresa: %1$s</string>
     <string name="set_country">Země stanic</string>
     <string name="set_country_auto">Zařízení (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Nouzové vysílání</item>
     </string-array>
     <string name="logo_title">Logo pro %1$s MHz</string>
-    <string name="logo_hint">Nalezeno podle názvu RDS v Radio Browser nebo ve stažené knihovně. Pro tuto frekvenci můžete místo toho zvolit obrázek.</string>
+    <string name="logo_hint">Nalezeno podle názvu RDS v Radio Browser nebo ve stažené knihovně.</string>
     <string name="logo_pick">Vybrat obrázek…</string>
     <string name="logo_auto">Automatické logo</string>
     <string name="set_log">Protokol</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Exportovat protokol</string>
     <string name="set_log_done">Protokol uložen</string>
     <string name="set_log_failed">Protokol neuložen</string>
-    <string name="car_setup">Nastavení</string>
-    <string name="fm_manual">Ručně</string>
-    <string name="fm_station_list">Seznam stanic</string>
-    <string name="fm_update_list">Aktualizovat seznam stanic</string>
-    <string name="fm_stop_search">Zastavit hledání</string>
-    <string name="fm_searching">Hledání stanic… %1$s MHz</string>
-    <string name="fm_frequencies">Frekvence</string>
-    <string name="fm_presets">Předvolby</string>
-    <string name="fm_store_preset">Uložit stanici</string>
-    <string name="fm_remove_preset">Odebrat z předvoleb</string>
-    <string name="fm_no_presets">Zatím žádné předvolby: Možnosti → Uložit stanici.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
     <string name="web_radio">Internetové rádio</string>
     <string name="web_connecting">Připojování…</string>
     <string name="web_reconnecting">Spojení ztraceno, znovu se připojuji…</string>
     <string name="web_none">Žádná internetová stanice</string>
-    <string name="web_empty_hint">Přidejte stanici tlačítkem + (adresa streamu, odkaz M3U nebo PLS) nebo importujte soubor M3U / PLS.</string>
     <string name="web_stations">Internetové stanice</string>
     <string name="web_add">Přidat stanici</string>
     <string name="web_import">Importovat soubor M3U / PLS</string>
-    <string name="web_no_stations">Zatím žádná internetová stanice: + ji přidá podle adresy, tlačítko souboru importuje playlist M3U nebo PLS.</string>
     <string name="web_remove">Odebrat</string>
     <string name="web_remove_confirm">Odebrat tuto stanici ze seznamu?</string>
     <string name="web_add_hint">Adresa streamu, nebo adresa playlistu M3U / PLS (odkaz „poslouchat“ stanice).</string>
@@ -241,19 +228,9 @@
     <string name="set_web_quality_hint">Když má stanice víc streamů: nejlepší zvuk (FLAC, pak AAC / MP3 s nejvyšším datovým tokem) nebo nejméně dat (nejnižší tok, aspoň 48 kbit/s). 128 kbit/s spotřebuje asi 58 MB za hodinu, 320 kbit/s asi 144 MB.</string>
     <string name="set_web_suggest">Nabídnout internetový stream FM stanice</string>
     <string name="set_web_suggest_hint">Když je stanice z FM i na internetu a internet funguje, obrazovka FM nabídne přepnout na její stream (jedním klepnutím). Název z RDS a země se pošlou do Radio Browser, aby se stanice našla.</string>
-    <string name="web_add_short">Přidat</string>
-    <string name="web_import_short">Importovat</string>
-    <string name="web_logo">Logo</string>
     <string name="web_logo_title">Logo stanice %s</string>
-    <string name="web_playing">Hraje</string>
-    <string name="web_catalog_update">Aktualizovat</string>
-    <string name="web_catalog_loading_short">Stahování…</string>
     <string name="web_source">Zdroj</string>
     <string name="web_country">Země</string>
-    <string name="web_back">Zpět</string>
-    <string name="web_region_other">Další oblasti (%d)</string>
-    <string name="web_genre_other">Další žánry (%d)</string>
-    <string name="web_country_other">Další země (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Rádio DAB+</string>
     <string name="dab_no_dongle">Připojte USB přijímač DAB+</string>
@@ -267,10 +244,6 @@
     <string name="dab_weak">Slabý signál</string>
     <string name="dab_unplayable">Tuto stanici nelze přehrát</string>
     <string name="dab_no_stations">Zatím žádná stanice DAB+: prohledejte pásmo (⟳)</string>
-    <string name="dab_scan_short">Prohledat</string>
-    <string name="dab_favourite_short">Oblíbená</string>
-    <string name="dab_favourite_add">Přidat k oblíbeným</string>
-    <string name="dab_favourite_remove">Odebrat z oblíbených</string>
     <string name="info_title">Informace</string>
     <string name="info_version">Verze %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -284,15 +257,14 @@
     <string name="info_others_hint">Klepnutím zobrazíte licenci.</string>
     <string name="info_close">Zavřít</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Zpět</string>
-    <string name="kit_options">Možnosti</string>
     <string name="kit_on">ZAP</string>
     <string name="kit_off">VYP</string>
-    <string name="kit_page">Strana %1$d z %2$d</string>
     <string name="menu">Nabídka</string>
-    <string name="search_hint">Hledat nastavení nebo nabídku</string>
+    <string name="search_hint">Hledat v nastavení</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_empty">Nic nenalezeno</string>
     <string name="mic_reason">Zvuk rádia jde přes aplikaci: Android žádá o přístup k mikrofonu. Nic se nenahrává.</string>
     <string name="mic_allow">Povolit mikrofon</string>
+    <string name="ui_more">Více podrobností</string>
+    <string name="ui_less">Méně podrobností</string>
 </resources>

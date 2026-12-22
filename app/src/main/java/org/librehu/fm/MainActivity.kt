@@ -18,7 +18,7 @@ import org.librehu.fm.ui.ThemeFollower
 class MainActivity : ComponentActivity() {
     /** A click on each tap, the sound chosen in LibreHU Launcher (see KeyClick). */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        org.librehu.fm.ui.KeyClick.onTouch(this, ev, org.librehu.fm.ui.RetroLook.clickSound)
+        org.librehu.fm.ui.KeyClick.onTouch(this, ev, org.librehu.fm.ui.KeyClick.chosen)
         return super.dispatchTouchEvent(ev)
     }
 
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         theme.value.start()
         enableEdgeToEdge()
         // RECORD_AUDIO (the FM capture source, "through the app" sound) is asked by the radio screen when that path
-        // plays, with the reason: never at launch (skill headunit-car-ux, 21/12/2026).
+        // plays, with the reason: never at launch.
         setContent {
             RadioTheme {
                 // The service's frame (21/12/2026): the radio full screen, « Menu » to the search and the settings.

@@ -87,7 +87,7 @@
     <string name="set_server_list">서버 목록</string>
     <string name="set_server_loading">불러오는 중…</string>
     <string name="set_server_list_failed">서버 목록을 가져올 수 없음(네트워크 없음?).</string>
-    <string name="set_server_custom">다른 서버(Radio Browser API URL)</string>
+    <string name="set_server_custom">다른 서버</string>
     <string name="set_server_current">사용 중인 주소: %1$s</string>
     <string name="set_country">방송국 국가</string>
     <string name="set_country_auto">기기(%1$s)</string>
@@ -173,7 +173,7 @@
         <item>긴급 방송</item>
     </string-array>
     <string name="logo_title">%1$s MHz 로고</string>
-    <string name="logo_hint">Radio Browser나 다운로드한 라이브러리에서 RDS 이름으로 찾았습니다. 대신 이 주파수에 쓸 그림을 고를 수 있습니다.</string>
+    <string name="logo_hint">Radio Browser나 다운로드한 라이브러리에서 RDS 이름으로 찾았습니다.</string>
     <string name="logo_pick">그림 선택…</string>
     <string name="logo_auto">자동 로고</string>
     <string name="set_log">로그</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">로그 내보내기</string>
     <string name="set_log_done">로그 저장됨</string>
     <string name="set_log_failed">로그를 저장하지 못함</string>
-    <string name="car_setup">설정</string>
-    <string name="fm_manual">수동</string>
-    <string name="fm_station_list">방송국 목록</string>
-    <string name="fm_update_list">방송국 목록 업데이트</string>
-    <string name="fm_stop_search">검색 중지</string>
-    <string name="fm_searching">라디오 방송국 검색 중… %1$s MHz</string>
-    <string name="fm_frequencies">주파수</string>
-    <string name="fm_presets">프리셋</string>
-    <string name="fm_store_preset">방송국 저장</string>
-    <string name="fm_remove_preset">프리셋에서 삭제</string>
-    <string name="fm_no_presets">아직 프리셋이 없습니다: 옵션 → 방송국 저장.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">인터넷</string>
     <string name="web_radio">인터넷 라디오</string>
     <string name="web_connecting">연결 중…</string>
     <string name="web_reconnecting">연결이 끊겨 다시 연결 중…</string>
     <string name="web_none">인터넷 방송국 없음</string>
-    <string name="web_empty_hint">+로 방송국을 추가하거나(스트림 주소, M3U 또는 PLS 링크) M3U / PLS 파일을 가져오세요.</string>
     <string name="web_stations">인터넷 방송국</string>
     <string name="web_add">방송국 추가</string>
     <string name="web_import">M3U / PLS 파일 가져오기</string>
-    <string name="web_no_stations">아직 인터넷 방송국이 없습니다: +는 주소로 방송국을 추가하고, 파일 버튼은 M3U나 PLS 재생목록을 가져옵니다.</string>
     <string name="web_remove">삭제</string>
     <string name="web_remove_confirm">이 방송국을 목록에서 삭제할까요?</string>
     <string name="web_add_hint">스트림 주소, 또는 M3U / PLS 재생목록 주소(방송국의 \"듣기\" 링크).</string>
@@ -238,19 +225,9 @@
     <string name="set_web_quality_hint">방송국 스트림이 여러 개일 때: 최고 음질(FLAC, 다음은 가장 높은 비트레이트의 AAC / MP3) 또는 데이터 절약(가장 낮은 비트레이트, 최소 48 kbit/s). 128 kbit/s는 시간당 약 58 MB, 320 kbit/s는 약 144 MB를 씁니다.</string>
     <string name="set_web_suggest">FM 방송국의 인터넷 스트림 제안</string>
     <string name="set_web_suggest_hint">FM으로 듣는 방송국이 인터넷에도 있고 인터넷이 될 때, FM 화면에서 그 스트림으로 전환을 제안합니다(한 번 누르기). 찾기 위해 RDS 이름과 국가가 Radio Browser로 전송됩니다.</string>
-    <string name="web_add_short">추가</string>
-    <string name="web_import_short">가져오기</string>
-    <string name="web_logo">로고</string>
     <string name="web_logo_title">%s 로고</string>
-    <string name="web_playing">재생 중</string>
-    <string name="web_catalog_update">업데이트</string>
-    <string name="web_catalog_loading_short">다운로드 중…</string>
     <string name="web_source">출처</string>
     <string name="web_country">국가</string>
-    <string name="web_back">뒤로</string>
-    <string name="web_region_other">기타 지역(%d)</string>
-    <string name="web_genre_other">기타 장르(%d)</string>
-    <string name="web_country_other">기타 국가(%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ 라디오</string>
     <string name="dab_no_dongle">DAB+ USB 동글을 연결하세요</string>
@@ -264,10 +241,6 @@
     <string name="dab_weak">약한 신호</string>
     <string name="dab_unplayable">이 방송국은 재생할 수 없습니다</string>
     <string name="dab_no_stations">아직 DAB+ 방송국이 없습니다: 대역을 스캔하세요(⟳)</string>
-    <string name="dab_scan_short">스캔</string>
-    <string name="dab_favourite_short">즐겨찾기</string>
-    <string name="dab_favourite_add">즐겨찾기에 추가</string>
-    <string name="dab_favourite_remove">즐겨찾기에서 삭제</string>
     <string name="info_title">정보</string>
     <string name="info_version">버전 %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -281,15 +254,14 @@
     <string name="info_others_hint">항목을 누르면 라이선스를 볼 수 있습니다.</string>
     <string name="info_close">닫기</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">뒤로</string>
-    <string name="kit_options">옵션</string>
     <string name="kit_on">켜기</string>
     <string name="kit_off">끄기</string>
-    <string name="kit_page">%2$d페이지 중 %1$d페이지</string>
     <string name="menu">메뉴</string>
-    <string name="search_hint">설정 또는 메뉴 검색</string>
+    <string name="search_hint">설정 검색</string>
     <string name="search_clear">지우기</string>
     <string name="search_empty">찾은 항목 없음</string>
     <string name="mic_reason">라디오 소리가 앱을 거쳐 나옵니다. Android가 마이크 권한을 요청합니다. 아무것도 녹음되지 않습니다.</string>
     <string name="mic_allow">마이크 허용</string>
+    <string name="ui_more">자세히 보기</string>
+    <string name="ui_less">간단히 보기</string>
 </resources>

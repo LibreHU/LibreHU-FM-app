@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
 import org.librehu.fm.R
@@ -90,7 +91,6 @@ import org.librehu.fm.RadioState
 import org.librehu.fm.Source
 import org.librehu.fm.Station
 import org.librehu.fm.StationLogos
-import kotlin.math.roundToInt
 
 /**
  * The radio, full screen: now-playing card with transport controls, presets / stations beside it (one column on a
@@ -242,19 +242,29 @@ private fun NowPlaying(
 
         TunerBar(s.frequency) { send(FmService.ACTION_TUNE, it) }
 
-        // Five keys at the car size: on one line on a head unit, over two on a phone (they were cut at the right edge).
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
+        val down = @Composable {
             KeyButton(Icons.Default.SkipPrevious, R.string.seek_down) { send(FmService.ACTION_SEEK_DOWN, null) }
             KeyButton(Icons.Default.ChevronLeft, R.string.step_down) { send(FmService.ACTION_STEP_DOWN, null) }
-            // FM screen: play means FM, even when an internet station played last.
+        }
+        // FM screen: play means FM, even when an internet station played last.
+        val play = @Composable {
             PlayButton(playing = s.poweredOn, waiting = s.busy) { send(if (s.poweredOn) FmService.ACTION_PAUSE else FmService.ACTION_PLAY_FM, null) }
+        }
+        val up = @Composable {
             KeyButton(Icons.Default.ChevronRight, R.string.step_up) { send(FmService.ACTION_STEP_UP, null) }
             KeyButton(Icons.Default.SkipNext, R.string.seek_up) { send(FmService.ACTION_SEEK_UP, null) }
+        }
+        // Five keys on one line; on a phone play / pause has its own line (the last key was left alone under the others).
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val narrow = maxWidth < TOUCH * 4 + 96.dp
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (narrow) play()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    down()
+                    if (!narrow) play()
+                    up()
+                }
+            }
         }
     }
 }

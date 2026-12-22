@@ -167,10 +167,12 @@ internal fun CarTabs(
 internal fun PlayButton(
     playing: Boolean,
     waiting: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     FilledIconButton(
         onClick = onClick,
+        enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
         modifier =
             Modifier
@@ -362,7 +364,7 @@ internal fun CarSlider(
 }
 
 /**
- * A choice among many (more than 4, or more than fit on one line: skill librehu-ui-checklist, control 25): a Material
+ * A choice among many (more than 4, or more than fit on one line): a Material
  * 3 Expressive drop-down menu. The field shows the value in use, the menu lists the choices with the Expressive item
  * shapes (MenuDefaults.itemShape) and ticks the chosen one; items at the car's touch height.
  */
@@ -387,7 +389,8 @@ internal fun <T> CarDropdown(
             value = shown,
             onValueChange = {},
             readOnly = true,
-            singleLine = true,
+            // Several lines rather than a value cut without a sign (phone, large font).
+            maxLines = 3,
             label = label?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
             colors = ExposedDropdownMenuDefaults.textFieldColors(),

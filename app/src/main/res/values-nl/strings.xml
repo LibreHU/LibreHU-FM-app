@@ -87,7 +87,7 @@
     <string name="set_server_list">Servers tonen</string>
     <string name="set_server_loading">Laden…</string>
     <string name="set_server_list_failed">Serverlijst niet beschikbaar (geen netwerk?).</string>
-    <string name="set_server_custom">Andere server (URL van de Radio Browser-API)</string>
+    <string name="set_server_custom">Andere server</string>
     <string name="set_server_current">Gebruikt adres: %1$s</string>
     <string name="set_country">Land van de zenders</string>
     <string name="set_country_auto">Apparaat (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Noodgeval</item>
     </string-array>
     <string name="logo_title">Logo voor %1$s MHz</string>
-    <string name="logo_hint">Gevonden via de RDS-naam in Radio Browser of de gedownloade bibliotheek. Je kunt ook een afbeelding kiezen voor deze frequentie.</string>
+    <string name="logo_hint">Gevonden via de RDS-naam in Radio Browser of de gedownloade bibliotheek.</string>
     <string name="logo_pick">Afbeelding kiezen…</string>
     <string name="logo_auto">Automatisch logo</string>
     <string name="set_log">Logboek</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Logboek exporteren</string>
     <string name="set_log_done">Logboek opgeslagen</string>
     <string name="set_log_failed">Logboek niet opgeslagen</string>
-    <string name="car_setup">Instellingen</string>
-    <string name="fm_manual">Handmatig</string>
-    <string name="fm_station_list">Zenderlijst</string>
-    <string name="fm_update_list">Zenderlijst bijwerken</string>
-    <string name="fm_stop_search">Zoeken stoppen</string>
-    <string name="fm_searching">Zenders zoeken… %1$s MHz</string>
-    <string name="fm_frequencies">Frequenties</string>
-    <string name="fm_presets">Voorkeuzes</string>
-    <string name="fm_store_preset">Zender opslaan</string>
-    <string name="fm_remove_preset">Uit de voorkeuzes verwijderen</string>
-    <string name="fm_no_presets">Nog geen voorkeuzes: Opties → Zender opslaan.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
     <string name="web_radio">Internetradio</string>
     <string name="web_connecting">Verbinden…</string>
     <string name="web_reconnecting">Verbinding verbroken, opnieuw verbinden…</string>
     <string name="web_none">Geen internetzender</string>
-    <string name="web_empty_hint">Voeg een zender toe met + (streamadres, M3U- of PLS-link) of importeer een M3U- / PLS-bestand.</string>
     <string name="web_stations">Internetzenders</string>
     <string name="web_add">Zender toevoegen</string>
     <string name="web_import">M3U- / PLS-bestand importeren</string>
-    <string name="web_no_stations">Nog geen internetzender: + voegt er een toe via het adres, de bestandsknop importeert een M3U- of PLS-afspeellijst.</string>
     <string name="web_remove">Verwijderen</string>
     <string name="web_remove_confirm">Deze zender uit de lijst verwijderen?</string>
     <string name="web_add_hint">Streamadres, of het adres van een M3U- / PLS-afspeellijst (de \'luister\'-link van de zender).</string>
@@ -239,19 +226,9 @@
     <string name="set_web_quality_hint">Als een zender meerdere streams heeft: het beste geluid (FLAC, dan AAC / MP3 met de hoogste bitrate) of de minste data (laagste bitrate, minstens 48 kbit/s). 128 kbit/s verbruikt ongeveer 58 MB per uur, 320 kbit/s ongeveer 144 MB.</string>
     <string name="set_web_suggest">Internetstream van de FM-zender aanbieden</string>
     <string name="set_web_suggest_hint">Als de zender op FM ook op internet staat en internet werkt, biedt het FM-scherm aan om naar de stream te wisselen (één tik). De RDS-naam en het land worden naar Radio Browser gestuurd om de zender te vinden.</string>
-    <string name="web_add_short">Toevoegen</string>
-    <string name="web_import_short">Importeren</string>
-    <string name="web_logo">Logo</string>
     <string name="web_logo_title">Logo van %s</string>
-    <string name="web_playing">Speelt</string>
-    <string name="web_catalog_update">Bijwerken</string>
-    <string name="web_catalog_loading_short">Downloaden…</string>
     <string name="web_source">Bron</string>
     <string name="web_country">Land</string>
-    <string name="web_back">Terug</string>
-    <string name="web_region_other">Andere regio\'s (%d)</string>
-    <string name="web_genre_other">Andere genres (%d)</string>
-    <string name="web_country_other">Andere landen (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+-radio</string>
     <string name="dab_no_dongle">Sluit een DAB+-USB-dongle aan</string>
@@ -265,10 +242,6 @@
     <string name="dab_weak">Zwak signaal</string>
     <string name="dab_unplayable">Deze zender kan niet worden afgespeeld</string>
     <string name="dab_no_stations">Nog geen DAB+-zender: scan de band (⟳)</string>
-    <string name="dab_scan_short">Scannen</string>
-    <string name="dab_favourite_short">Favoriet</string>
-    <string name="dab_favourite_add">Aan favorieten toevoegen</string>
-    <string name="dab_favourite_remove">Uit favorieten verwijderen</string>
     <string name="info_title">Info</string>
     <string name="info_version">Versie %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -282,15 +255,14 @@
     <string name="info_others_hint">Tik er een aan om de licentie te lezen.</string>
     <string name="info_close">Sluiten</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Terug</string>
-    <string name="kit_options">Opties</string>
     <string name="kit_on">AAN</string>
     <string name="kit_off">UIT</string>
-    <string name="kit_page">Pagina %1$d van %2$d</string>
     <string name="menu">Menu</string>
-    <string name="search_hint">Instelling of menu zoeken</string>
+    <string name="search_hint">Instelling zoeken</string>
     <string name="search_clear">Wissen</string>
     <string name="search_empty">Niets gevonden</string>
     <string name="mic_reason">Het radiogeluid loopt via de app: Android vraagt toegang tot de microfoon. Er wordt niets opgenomen.</string>
     <string name="mic_allow">Microfoon toestaan</string>
+    <string name="ui_more">Meer details</string>
+    <string name="ui_less">Minder details</string>
 </resources>
