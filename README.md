@@ -347,6 +347,9 @@ ci-dessous ; ils gardent leur licence.
 - [rtl-sdr](https://github.com/rtlsdrblog/rtl-sdr-blog) de **Steve Markgraf, Dimitri Stolnikov**, Osmocom et
   **RTL-SDR Blog** (GPL-2.0-or-later) et [libusb](https://github.com/libusb/libusb) (LGPL-2.1-or-later) : accès aux clés
   RTL-SDR, `dab/driver-rtlsdr/src/main/cpp/third_party/` ([README](dab/driver-rtlsdr/src/main/cpp/third_party/README.md)).
+- [nrsc5](https://github.com/theori-io/nrsc5) d'**Andrew Wesie, Clayton Smith** et Theori (GPL-3.0-or-later) et
+  [FAAD2](https://github.com/knik0/faad2) (GPL-2.0-or-later ; « Code from FAAD2 is copyright (c) Nero AG,
+  www.nero.com ») : décodage HD Radio, même dossier.
 - **JNI FM d'AOSP** (The Android Open Source Project, Apache 2.0), version
   [LineageOS FMRadio](https://github.com/LineageOS/android_packages_apps_FMRadio/tree/lineage-16.0/jni/fmr) :
   `app/src/main/cpp/fmr/` ([README](app/src/main/cpp/fmr/README.md)), avis dans `third_party/AOSP-NOTICE.txt`.

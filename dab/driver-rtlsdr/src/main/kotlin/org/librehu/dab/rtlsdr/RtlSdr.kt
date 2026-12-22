@@ -170,7 +170,7 @@ class RtlSdr internal constructor(
         )
 
         /** Loads librtldab.so once; the reason when that fails (an APK without this processor's build). */
-        private val loadError: Throwable? by lazy { runCatching { System.loadLibrary("rtldab") }.exceptionOrNull() }
+        internal val loadError: Throwable? by lazy { runCatching { System.loadLibrary("rtldab") }.exceptionOrNull() }
 
         fun open(t: Transport, log: (String) -> Unit = {}): RtlSdr {
             loadError?.let { throw Unsupported("RTL-SDR: librtldab.so doesn't load: ${it.message}") }

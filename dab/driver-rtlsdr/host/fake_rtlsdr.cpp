@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A made-up dongle for the tests on a PC: the librtlsdr calls the receiver uses, fed from recordings.
-// RTLDAB_FAKE_DIR holds <kHz>.iq files (unsigned 8-bit I/Q, 2.048 MS/s, played in a loop); other frequencies give
-// noise. RTLDAB_FAKE_SPEED: times real time (default 1). RTLDAB_FAKE_LOSE: the dongle vanishes after so many seconds.
+// RTLDAB_FAKE_DIR holds <kHz>.iq files (unsigned 8-bit I/Q at the rate the receiver asks for: 2.048 MS/s for DAB,
+// 1.488375 MS/s for HD Radio; played in a loop); other frequencies give noise. RTLDAB_FAKE_SPEED: times real time (default 1). RTLDAB_FAKE_LOSE: the dongle vanishes after so many seconds.
 // The gain works: recordings are taken as made with 29.7 dB.
 #include <atomic>
 #include <chrono>
@@ -21,7 +21,8 @@ struct rtlsdr_dev {
     std::mutex lock;
     std::vector<uint8_t> file;
     size_t at = 0;
-    int gain = 0;
+    int gain = 297;
+    double rate = 2048000;
     std::atomic<bool> running{false}, cancel{false};
     double sent = 0;
 };
@@ -32,7 +33,7 @@ extern "C" {
 int rtlsdr_open_fd(rtlsdr_dev_t** dev, int fd) { if (fd < 0) return -22; *dev = new rtlsdr_dev; return 0; }
 int rtlsdr_close(rtlsdr_dev_t* dev) { delete dev; return 0; }
 enum rtlsdr_tuner rtlsdr_get_tuner_type(rtlsdr_dev_t*) { return RTLSDR_TUNER_R820T; }
-int rtlsdr_set_sample_rate(rtlsdr_dev_t*, uint32_t rate) { return rate == 2048000 ? 0 : -1; }
+int rtlsdr_set_sample_rate(rtlsdr_dev_t* dev, uint32_t rate) { dev->rate = rate; return rate == 2048000 || rate == 1488375 ? 0 : -1; }
 int rtlsdr_set_agc_mode(rtlsdr_dev_t*, int) { return 0; }
 int rtlsdr_get_usb_strings(rtlsdr_dev_t*, char* m, char* p, char*) { snprintf(m, 256, "Fake"); snprintf(p, 256, "RTL2838"); return 0; }
 int rtlsdr_get_tuner_gains(rtlsdr_dev_t*, int* gains) {
@@ -85,13 +86,21 @@ int rtlsdr_read_async(rtlsdr_dev_t* dev, rtlsdr_read_async_cb_t cb, void* ctx, u
             }
         }
         cb(out.data(), length, ctx);
-        dev->sent += length / 2 / 2048000.0;
+        dev->sent += length / 2 / dev->rate;
         if (lose > 0 && dev->sent > lose) { r = -1; break; }
-        due += std::chrono::microseconds((int64_t)(length / 2 / 2.048 / speed));
+        due += std::chrono::microseconds((int64_t)(length / 2 / dev->rate * 1e6 / speed));
         std::this_thread::sleep_until(due);
     }
     dev->running = false;
     return r;
 }
+// what nrsc5 calls for a dongle of its own, which it never has here
+int rtlsdr_open(rtlsdr_dev_t**, uint32_t) { return -1; }
+int rtlsdr_read_sync(rtlsdr_dev_t*, void*, int, int*) { return -1; }
+int rtlsdr_set_offset_tuning(rtlsdr_dev_t*, int) { return -1; }
+int rtlsdr_set_direct_sampling(rtlsdr_dev_t*, int) { return -1; }
+int rtlsdr_set_freq_correction(rtlsdr_dev_t*, int) { return -1; }
+uint32_t rtlsdr_get_center_freq(rtlsdr_dev_t*) { return 0; }
+int rtlsdr_get_tuner_gain(rtlsdr_dev_t*) { return 0; }
 int rtlsdr_cancel_async(rtlsdr_dev_t* dev) { if (!dev->running) return -2; dev->cancel = true; return 0; }
 }

@@ -63,6 +63,8 @@ internal val INFO_NOTICES =
     listOf(
         InfoNotice("DABplay+", "jvspier", "MIT", R.raw.licence_mit_dabplay),
         InfoNotice("rtl-sdr (rtl-sdr-blog)", "Steve Markgraf, Osmocom, RTL-SDR Blog", "GPL-2.0-or-later", R.raw.licence_gpl2),
+        InfoNotice("nrsc5", "Andrew Wesie, Clayton Smith, Theori", "GPL-3.0-or-later", R.raw.licence_gpl3),
+        InfoNotice("FAAD2", "Code from FAAD2 is copyright (c) Nero AG, www.nero.com", "GPL-2.0-or-later", R.raw.licence_gpl2),
         InfoNotice("libusb", "Johannes Erdfelt, Daniel Drake, libusb", "LGPL-2.1-or-later", R.raw.licence_lgpl21),
         InfoNotice("FM JNI (LineageOS FMRadio)", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
         InfoNotice("redsea", "Oona Räisänen", "MIT", R.raw.licence_mit_redsea),
