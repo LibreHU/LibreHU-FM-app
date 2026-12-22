@@ -116,6 +116,8 @@ internal fun CarTabs(
     val scale = LocalDensity.current.fontScale
     BoxWithConstraints(modifier) {
         val icons = maxWidth / tabs.size >= 170.dp * scale
+        // Three sources or more on a phone: no room for the names ("In…"), the icons alone, read by TalkBack.
+        val iconsOnly = tabs.size > 2 && tabs.all { it.icon != null } && maxWidth / tabs.size < 110.dp * scale
         Row(
             Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -139,26 +141,28 @@ internal fun CarTabs(
                     // names are not cut ("Int…" on a phone at 130 %).
                     contentPadding = ButtonDefaults.contentPaddingFor(if (icons) SIZE_M else ButtonDefaults.ExtraSmallContainerHeight),
                 ) {
-                    if (t.icon != null && icons) {
-                        Icon(t.icon, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
-                        Spacer(Modifier.width(8.dp))
+                    if (t.icon != null && (icons || iconsOnly)) {
+                        Icon(t.icon, if (iconsOnly) t.label else null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
+                        if (icons) Spacer(Modifier.width(8.dp))
                     }
                     // A name of several words may take two lines; a single word stays whole on one line and gets
                     // smaller first (two lines broke "Internet" into "Inter" / "net", 21/12/2026).
                     val lines = if (t.label.trim().contains(' ')) 2 else 1
-                    Text(
-                        t.label,
-                        style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center,
-                        maxLines = lines,
-                        softWrap = lines > 1,
-                        overflow = TextOverflow.Ellipsis,
-                        autoSize = TextAutoSize.StepBased(minFontSize = floor.sp, maxFontSize = 24.sp),
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
+                    if (!iconsOnly) {
+                        Text(
+                            t.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                            maxLines = lines,
+                            softWrap = lines > 1,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = TextAutoSize.StepBased(minFontSize = floor.sp, maxFontSize = 24.sp),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                     if (t.dot) {
                         // The source that plays.
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(if (iconsOnly) 4.dp else 8.dp))
                         Badge(Modifier.size(10.dp), containerColor = LocalContentColor.current)
                     }
                 }

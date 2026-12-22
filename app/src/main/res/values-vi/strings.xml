@@ -266,4 +266,17 @@
     <string name="web_search_all">Tên, thể loại hoặc vùng</string>
     <string name="web_none_found">Không tìm thấy đài nào</string>
     <string name="web_list_date">Danh sách Radio Browser ngày %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Chuyển sang HD Radio</string>
+    <string name="hd_programs">Chương trình kỹ thuật số</string>
+    <string name="hd_no_stick">Cắm USB RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio cần USB RTL-SDR (RTL2832U) có ăng-ten FM. Khi một đài FM đang phát, USB tìm các chương trình kỹ thuật số của đài và hiển thị tại đây.</string>
+    <string name="hd_unsupported">USB RTL-SDR này không được hỗ trợ</string>
+    <string name="hd_not_responding">USB RTL-SDR không phản hồi: đang kết nối lại…</string>
+    <string name="hd_access">Cho phép truy cập USB RTL-SDR</string>
+    <string name="hd_idle">Phát một đài FM để tìm các chương trình kỹ thuật số của đài</string>
+    <string name="hd_searching">Đang tìm tín hiệu kỹ thuật số trên %s MHz…</string>
+    <string name="hd_none">Không có tín hiệu HD Radio trên %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Khi một đài FM đang phát, USB RTL-SDR tìm các chương trình kỹ thuật số của đài và màn hình FM sẽ gợi ý.</string>
 </resources>

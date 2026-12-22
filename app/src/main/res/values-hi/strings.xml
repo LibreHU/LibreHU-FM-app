@@ -267,4 +267,17 @@
     <string name="web_search_all">नाम, शैली या क्षेत्र</string>
     <string name="web_none_found">कोई स्टेशन नहीं मिला</string>
     <string name="web_list_date">Radio Browser सूची, दिनांक %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">HD Radio पर जाएँ</string>
+    <string name="hd_programs">डिजिटल कार्यक्रम</string>
+    <string name="hd_no_stick">RTL-SDR स्टिक लगाएँ</string>
+    <string name="hd_no_stick_hint">HD Radio के लिए FM एंटीना वाली RTL-SDR स्टिक (RTL2832U) चाहिए। FM स्टेशन बजते समय स्टिक उसके डिजिटल कार्यक्रम खोजती है और वे यहाँ दिखते हैं।</string>
+    <string name="hd_unsupported">यह RTL-SDR स्टिक समर्थित नहीं है</string>
+    <string name="hd_not_responding">RTL-SDR स्टिक जवाब नहीं दे रही: फिर से जोड़ा जा रहा है…</string>
+    <string name="hd_access">RTL-SDR स्टिक के उपयोग की अनुमति दें</string>
+    <string name="hd_idle">डिजिटल कार्यक्रम खोजने के लिए कोई FM स्टेशन चलाएँ</string>
+    <string name="hd_searching">%s MHz पर डिजिटल सिग्नल खोजा जा रहा है…</string>
+    <string name="hd_none">%s MHz पर HD Radio सिग्नल नहीं है</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">FM स्टेशन बजते समय RTL-SDR स्टिक उसके डिजिटल कार्यक्रम खोजती है और FM स्क्रीन उन्हें सुझाती है।</string>
 </resources>

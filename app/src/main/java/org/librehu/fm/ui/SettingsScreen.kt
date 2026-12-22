@@ -83,6 +83,8 @@ internal fun settingShown(
 ): Boolean =
     when (label) {
         R.string.set_antenna_power -> switchesAntenna(context)
+        // On air in the Americas only.
+        R.string.set_hd -> RadioSettings.get(context).value.band.rbds
         // While an RTL-SDR stick is plugged in; also when left on, so that it can be switched off without one.
         R.string.set_dab_power -> DabRadio.get(context).rtlSdr || RadioSettings.get(context).value.dabAntennaPower
         else -> true
@@ -103,7 +105,7 @@ fun SettingsPage(
     val radio by FmService.state.collectAsStateWithLifecycle()
     val update: ((Settings) -> Settings) -> Unit = { RadioSettings.update(context, it) }
     val antenna = remember { settingShown(context, R.string.set_antenna_power) }
-    val dabPower = remember(radio.dabStatus, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
+    val dabPower = remember(radio.dabStatus, radio.hd.stick, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(cat.label), onBack)
         Column(
@@ -200,6 +202,11 @@ fun SettingsPage(
                     if (antenna) {
                         SwitchRow(stringResource(R.string.set_antenna_power), s.antennaPower, stringResource(R.string.set_antenna_power_hint)) { on ->
                             update { it.copy(antennaPower = on) }
+                        }
+                    }
+                    if (s.band.rbds) {
+                        SwitchRow(stringResource(R.string.set_hd), s.hdRadio, stringResource(R.string.set_hd_hint)) { on ->
+                            update { it.copy(hdRadio = on) }
                         }
                     }
                     if (dabPower) {

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
@@ -89,6 +90,7 @@ import org.librehu.fm.FmService
 import org.librehu.fm.R
 import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioState
+import org.librehu.fm.Settings
 import org.librehu.fm.Source
 import org.librehu.fm.WebQuality
 
@@ -108,6 +110,7 @@ enum class Category(
     val source: Source? = null,
 ) {
     FM(R.string.source_fm, Icons.Filled.Radio, Source.FM),
+    HD(R.string.source_hd, Icons.Filled.GraphicEq, Source.HD),
     DAB(R.string.source_dab, Icons.Filled.CellTower, Source.DAB),
     WEB(R.string.source_web, Icons.Filled.Public, Source.WEB),
     RDS(R.string.set_rds, Icons.Filled.Subtitles),
@@ -123,11 +126,13 @@ enum class Category(
 
     companion object {
         /**
-         * The categories shown: all of them. DAB+ too before any dongle was plugged in (its page says which dongles
-         * work and to plug one in): hidden until then, the USB DAB+ support could not be found.
+         * The categories shown. DAB+ too before any dongle was plugged in (its page says which dongles work and to plug
+         * one in): hidden until then, the USB DAB+ support could not be found. HD Radio only where it is on air.
          */
-        @Suppress("UNUSED_PARAMETER")
-        fun shown(s: RadioState): List<Category> = entries
+        fun shown(
+            s: RadioState,
+            settings: Settings,
+        ): List<Category> = entries.filter { it != HD || s.source == Source.HD || (settings.hdRadio && settings.band.rbds) }
 
         fun of(source: Source): Category = entries.first { it.source == source }
     }
@@ -151,6 +156,11 @@ fun AppShell(
     var query by remember { mutableStateOf("") }
     /** Phone: the menu is the screen (true) or a page is (false). */
     var menuShown by remember { mutableStateOf(true) }
+    // The source changed (an offer touched, HD Radio lost and the FM back): the full screen follows it.
+    LaunchedEffect(radio.source) {
+        last = radio.source
+        if (full != null) full = radio.source
+    }
     val open: (Category) -> Unit = { cat ->
         query = ""
         val src = cat.source
@@ -234,6 +244,7 @@ private fun MenuPane(
     showList: Boolean = true,
 ) {
     val c = MaterialTheme.colorScheme
+    val settings by RadioSettings.get(LocalContext.current).collectAsStateWithLifecycle()
     Column(modifier) {
         Text(
             stringResource(R.string.app_name),
@@ -250,7 +261,7 @@ private fun MenuPane(
         Spacer(Modifier.height(12.dp))
         if (showList) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (cat in Category.shown(radio)) {
+                for (cat in Category.shown(radio, settings)) {
                     CategoryRow(cat, cat == current && query.isBlank(), summary(cat, radio)) { open(cat) }
                 }
             }
@@ -277,6 +288,12 @@ private fun summary(
                 else -> stringResource(R.string.off)
             }
         Category.WEB -> radio.web?.name.orEmpty()
+        Category.HD ->
+            when {
+                radio.hdActive -> radio.hdTitle
+                radio.hd.stick -> ""
+                else -> stringResource(R.string.hd_no_stick)
+            }
         Category.DAB -> radio.dab?.name ?: if (radio.dabAvailable) "" else stringResource(R.string.dab_no_dongle)
         Category.RDS -> onOff(s.rds)
         Category.REGION -> regionName(s.band)
@@ -443,7 +460,8 @@ internal object SearchIndex {
                 ),
             Category.REGION to listOf(R.string.set_region_europe, R.string.set_region_americas, R.string.set_region_brazil, R.string.set_region_japan),
             Category.AUDIO to listOf(R.string.set_audio_auto, R.string.set_audio_patch, R.string.set_audio_render),
-            Category.RECEPTION to listOf(R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power, R.string.set_dab_power),
+            Category.RECEPTION to
+                listOf(R.string.set_force_mono, R.string.set_local_search, R.string.set_antenna_power, R.string.set_hd, R.string.set_dab_power),
             Category.WEB_SETTINGS to listOf(R.string.set_web_best, R.string.set_web_eco, R.string.set_web_suggest),
             Category.LOGOS to
                 listOf(
@@ -502,7 +520,8 @@ private fun SearchResults(
 ) {
     val context = LocalContext.current
     val radio by FmService.state.collectAsStateWithLifecycle()
-    val all = remember(radio.dabAvailable, radio.dabStatus) { SearchIndex.build(context, Category.shown(radio)) }
+    val settings by RadioSettings.get(context).collectAsStateWithLifecycle()
+    val all = remember(radio.dabAvailable, radio.dabStatus, settings) { SearchIndex.build(context, Category.shown(radio, settings)) }
     val hits = remember(query, all) { SearchIndex.find(all, query) }
     if (hits.isEmpty()) {
         Text(

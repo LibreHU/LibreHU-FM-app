@@ -266,4 +266,17 @@
     <string name="web_search_all">ชื่อ แนวเพลง หรือภูมิภาค</string>
     <string name="web_none_found">ไม่พบสถานี</string>
     <string name="web_list_date">รายชื่อจาก Radio Browser วันที่ %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">เปลี่ยนเป็น HD Radio</string>
+    <string name="hd_programs">รายการดิจิทัล</string>
+    <string name="hd_no_stick">เสียบอุปกรณ์ RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio ต้องใช้อุปกรณ์ RTL-SDR (RTL2832U) พร้อมเสาอากาศ FM ขณะที่สถานี FM เล่นอยู่ อุปกรณ์จะค้นหารายการดิจิทัลของสถานีและแสดงที่นี่</string>
+    <string name="hd_unsupported">ไม่รองรับอุปกรณ์ RTL-SDR นี้</string>
+    <string name="hd_not_responding">อุปกรณ์ RTL-SDR ไม่ตอบสนอง กำลังเชื่อมต่อใหม่…</string>
+    <string name="hd_access">อนุญาตให้เข้าถึงอุปกรณ์ RTL-SDR</string>
+    <string name="hd_idle">เล่นสถานี FM เพื่อค้นหารายการดิจิทัลของสถานี</string>
+    <string name="hd_searching">กำลังค้นหาสัญญาณดิจิทัลที่ %s MHz…</string>
+    <string name="hd_none">ไม่มีสัญญาณ HD Radio ที่ %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">ขณะที่สถานี FM เล่นอยู่ อุปกรณ์ RTL-SDR จะค้นหารายการดิจิทัลและหน้าจอ FM จะเสนอให้</string>
 </resources>

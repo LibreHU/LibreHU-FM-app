@@ -269,4 +269,17 @@
     <string name="web_search_all">Název, žánr nebo region</string>
     <string name="web_none_found">Žádná stanice nenalezena</string>
     <string name="web_list_date">Seznam Radio Browser ze dne %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Přepnout na HD Radio</string>
+    <string name="hd_programs">Digitální programy</string>
+    <string name="hd_no_stick">Připojte klíč RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio potřebuje klíč RTL-SDR (RTL2832U) s anténou FM. Když hraje stanice FM, klíč hledá její digitální programy a ty se zobrazí zde.</string>
+    <string name="hd_unsupported">Tento klíč RTL-SDR není podporován</string>
+    <string name="hd_not_responding">Klíč RTL-SDR neodpovídá: připojování…</string>
+    <string name="hd_access">Povolit přístup ke klíči RTL-SDR</string>
+    <string name="hd_idle">Pusťte stanici FM a vyhledají se její digitální programy</string>
+    <string name="hd_searching">Hledání digitálního signálu na %s MHz…</string>
+    <string name="hd_none">Na %s MHz není signál HD Radio</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Když hraje stanice FM, klíč RTL-SDR hledá její digitální programy a obrazovka FM je nabídne.</string>
 </resources>

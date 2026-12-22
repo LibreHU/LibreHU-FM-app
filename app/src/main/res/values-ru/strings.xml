@@ -269,4 +269,17 @@
     <string name="web_search_all">Название, жанр или регион</string>
     <string name="web_none_found">Станции не найдены</string>
     <string name="web_list_date">Список Radio Browser от %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Переключить на HD Radio</string>
+    <string name="hd_programs">Цифровые программы</string>
+    <string name="hd_no_stick">Подключите приёмник RTL-SDR</string>
+    <string name="hd_no_stick_hint">Для HD Radio нужен приёмник RTL-SDR (RTL2832U) с антенной FM. Пока играет станция FM, приёмник ищет её цифровые программы, и они появляются здесь.</string>
+    <string name="hd_unsupported">Этот приёмник RTL-SDR не поддерживается</string>
+    <string name="hd_not_responding">Приёмник RTL-SDR не отвечает: переподключение…</string>
+    <string name="hd_access">Разрешить доступ к приёмнику RTL-SDR</string>
+    <string name="hd_idle">Включите станцию FM, чтобы найти её цифровые программы</string>
+    <string name="hd_searching">Поиск цифрового сигнала на %s МГц…</string>
+    <string name="hd_none">Нет сигнала HD Radio на %s МГц</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Пока играет станция FM, приёмник RTL-SDR ищет её цифровые программы, и экран FM предлагает их.</string>
 </resources>

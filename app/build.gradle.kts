@@ -66,6 +66,11 @@ android {
         aidl = true
     }
 
+    testOptions {
+        // HdRadioTest.aRecordedStation only (dab/driver-rtlsdr/host/README.md): the library with the made-up stick.
+        unitTests.all { t -> System.getenv("RTLDAB_LIB_DIR")?.let { t.systemProperty("java.library.path", it) } }
+    }
+
     lint {
         // Lint runs on its own; it must not block the release APK.
         checkReleaseBuilds = false

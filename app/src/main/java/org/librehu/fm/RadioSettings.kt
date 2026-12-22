@@ -36,6 +36,8 @@ data class Settings(
     val antennaPower: Boolean = true,
     /** Power for an active DAB+ aerial through its cable (RTL-SDR sticks that can). Off: some passive ones short it. */
     val dabAntennaPower: Boolean = false,
+    /** HD Radio programs of the FM station looked for with an RTL-SDR stick (the Americas' band plan only). */
+    val hdRadio: Boolean = true,
     /** Traffic announcements (TA) of the station: louder while the radio plays, played over another source. */
     val trafficAnnouncements: Boolean = false,
     /** Head unit clock set from the RDS clock time when it is more than a minute off. */
@@ -113,6 +115,7 @@ object RadioSettings {
             .putBoolean("local_search", s.localSearch)
             .putBoolean("antenna_power", s.antennaPower)
             .putBoolean("dab_antenna_power", s.dabAntennaPower)
+            .putBoolean("hd_radio", s.hdRadio)
             .putBoolean("traffic_announcements", s.trafficAnnouncements)
             .putBoolean("rds_clock", s.rdsClock)
             .putString("audio_mode", s.audioMode.name)
@@ -148,6 +151,7 @@ object RadioSettings {
             localSearch = p.getBoolean("local_search", d.localSearch),
             antennaPower = p.getBoolean("antenna_power", d.antennaPower),
             dabAntennaPower = p.getBoolean("dab_antenna_power", d.dabAntennaPower),
+            hdRadio = p.getBoolean("hd_radio", d.hdRadio),
             trafficAnnouncements = p.getBoolean("traffic_announcements", d.trafficAnnouncements),
             rdsClock = p.getBoolean("rds_clock", d.rdsClock),
             audioMode = runCatching { AudioMode.valueOf(p.getString("audio_mode", null) ?: "") }.getOrDefault(d.audioMode),

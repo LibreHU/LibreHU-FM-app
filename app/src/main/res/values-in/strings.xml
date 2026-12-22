@@ -266,4 +266,17 @@
     <string name="web_search_all">Nama, genre, atau wilayah</string>
     <string name="web_none_found">Stasiun tidak ditemukan</string>
     <string name="web_list_date">Daftar Radio Browser tanggal %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Beralih ke HD Radio</string>
+    <string name="hd_programs">Program digital</string>
+    <string name="hd_no_stick">Pasang stik RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio memerlukan stik RTL-SDR (RTL2832U) dengan antena FM. Saat stasiun FM diputar, stik mencari program digitalnya dan menampilkannya di sini.</string>
+    <string name="hd_unsupported">Stik RTL-SDR ini tidak didukung</string>
+    <string name="hd_not_responding">Stik RTL-SDR tidak merespons: menyambung ulang…</string>
+    <string name="hd_access">Izinkan akses ke stik RTL-SDR</string>
+    <string name="hd_idle">Putar stasiun FM untuk mencari program digitalnya</string>
+    <string name="hd_searching">Mencari sinyal digital di %s MHz…</string>
+    <string name="hd_none">Tidak ada sinyal HD Radio di %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Saat stasiun FM diputar, stik RTL-SDR mencari program digitalnya dan layar FM menawarkannya.</string>
 </resources>
