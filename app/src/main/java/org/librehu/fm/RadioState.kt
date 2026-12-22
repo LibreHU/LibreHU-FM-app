@@ -59,6 +59,8 @@ data class RadioState(
     val source: Source = Source.FM,
     /** Internet stations saved, and the one played (or last played). */
     val webStations: List<WebStation> = emptyList(),
+    /** Internet stations heard without being saved, the last one first. */
+    val webRecent: List<WebStation> = emptyList(),
     val web: WebStation? = null,
     /** Internet stream: wanted by the user, playing, buffering, reconnecting (after a network loss). */
     val webWanted: Boolean = false,
@@ -275,6 +277,11 @@ class RadioStore(
     var webStations: List<WebStation>
         get() = WebStation.listFromJson(prefs.getString("web_stations", "[]"))
         set(value) = prefs.edit().putString("web_stations", WebStation.listToJson(value)).apply()
+
+    /** Internet stations heard without being saved, the last one first. */
+    var webRecent: List<WebStation>
+        get() = WebStation.listFromJson(prefs.getString("web_recent", "[]"))
+        set(value) = prefs.edit().putString("web_recent", WebStation.listToJson(value)).apply()
 
     /** Source played last, and the internet station played last (its id). */
     var source: Source

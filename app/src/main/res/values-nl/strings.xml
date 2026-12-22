@@ -204,18 +204,13 @@
     </plurals>
     <string name="web_catalog">Catalogus</string>
     <string name="web_region">Regio</string>
-    <string name="web_region_all">Alle regio\'s</string>
+    <string name="web_region_all">Alle</string>
     <string name="web_region_none">Landelijk / geen regio</string>
     <string name="web_genre">Genre</string>
-    <string name="web_genre_all">Alle genres</string>
-    <string name="web_region_any">Alle</string>
-    <string name="web_genre_any">Alle</string>
-    <string name="web_search">Zender zoeken</string>
+    <string name="web_genre_all">Alle</string>
     <string name="web_catalog_refresh">Lijst opnieuw downloaden</string>
     <string name="web_catalog_loading">Zenderlijst downloaden (Radio Browser)…</string>
     <string name="web_catalog_failed">Lijst niet beschikbaar: geen internet, of Radio Browser-server niet bereikbaar (Instellingen → Logo\'s → server).</string>
-    <string name="web_catalog_count">%1$d zenders · %2$s · Radio Browser (gemeenschapslijst)</string>
-    <string name="web_streams">%d streams</string>
     <string name="web_save">Opslaan</string>
     <string name="web_back_to_fm">Terug naar FM %s</string>
     <string name="web_offer">Ook op internet: luister naar de stream</string>
@@ -265,4 +260,11 @@
     <string name="mic_allow">Microfoon toestaan</string>
     <string name="ui_more">Meer details</string>
     <string name="ui_less">Minder details</string>
+    <string name="web_mine">Mijn zenders</string>
+    <string name="web_recent">Onlangs beluisterd</string>
+    <string name="web_filters">Filters</string>
+    <string name="web_filters_clear">Alle zenders tonen</string>
+    <string name="web_search_all">Naam, genre of regio</string>
+    <string name="web_none_found">Geen zender gevonden</string>
+    <string name="web_list_date">Lijst van Radio Browser van %s</string>
 </resources>

@@ -36,7 +36,13 @@ object WebLogos {
     fun hasManual(
         context: Context,
         id: String,
-    ) = manual(context, id).exists()
+    ) = manualFile(context, id) != null
+
+    /** The picture chosen by hand for the station [id], if any. */
+    fun manualFile(
+        context: Context,
+        id: String,
+    ): File? = manual(context, id).takeIf { it.exists() }
 
     /** Logo of [st]: the one chosen by hand, the kept one, or downloaded when [download] (null: none). */
     fun load(

@@ -206,18 +206,13 @@
     </plurals>
     <string name="web_catalog">Katalog</string>
     <string name="web_region">Oblast</string>
-    <string name="web_region_all">Všechny oblasti</string>
+    <string name="web_region_all">Všechny</string>
     <string name="web_region_none">Celostátní / bez oblasti</string>
     <string name="web_genre">Žánr</string>
-    <string name="web_genre_all">Všechny žánry</string>
-    <string name="web_region_any">Vše</string>
-    <string name="web_genre_any">Vše</string>
-    <string name="web_search">Hledat stanici</string>
+    <string name="web_genre_all">Všechny</string>
     <string name="web_catalog_refresh">Znovu stáhnout seznam</string>
     <string name="web_catalog_loading">Stahování seznamu stanic (Radio Browser)…</string>
     <string name="web_catalog_failed">Seznam není dostupný: bez internetu, nebo server Radio Browser nedostupný (Nastavení → Loga → server).</string>
-    <string name="web_catalog_count">Stanic: %1$d · %2$s · Radio Browser (komunitní seznam)</string>
-    <string name="web_streams">Streamů: %d</string>
     <string name="web_save">Uložit</string>
     <string name="web_back_to_fm">Zpět na FM %s</string>
     <string name="web_offer">Také na internetu: poslouchat jejich stream</string>
@@ -267,4 +262,11 @@
     <string name="mic_allow">Povolit mikrofon</string>
     <string name="ui_more">Více podrobností</string>
     <string name="ui_less">Méně podrobností</string>
+    <string name="web_mine">Moje stanice</string>
+    <string name="web_recent">Naposledy poslouchané</string>
+    <string name="web_filters">Filtry</string>
+    <string name="web_filters_clear">Zobrazit všechny stanice</string>
+    <string name="web_search_all">Název, žánr nebo region</string>
+    <string name="web_none_found">Žádná stanice nenalezena</string>
+    <string name="web_list_date">Seznam Radio Browser ze dne %s</string>
 </resources>

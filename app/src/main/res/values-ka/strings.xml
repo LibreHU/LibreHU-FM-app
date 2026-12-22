@@ -204,18 +204,13 @@
     </plurals>
     <string name="web_catalog">კატალოგი</string>
     <string name="web_region">რეგიონი</string>
-    <string name="web_region_all">ყველა რეგიონი</string>
+    <string name="web_region_all">ყველა</string>
     <string name="web_region_none">ეროვნული / რეგიონის გარეშე</string>
     <string name="web_genre">ჟანრი</string>
-    <string name="web_genre_all">ყველა ჟანრი</string>
-    <string name="web_region_any">ყველა</string>
-    <string name="web_genre_any">ყველა</string>
-    <string name="web_search">სადგურის ძებნა</string>
+    <string name="web_genre_all">ყველა</string>
     <string name="web_catalog_refresh">სიის თავიდან ჩამოტვირთვა</string>
     <string name="web_catalog_loading">სადგურების სიის ჩამოტვირთვა (Radio Browser)…</string>
     <string name="web_catalog_failed">სია მიუწვდომელია: ინტერნეტი არ არის ან Radio Browser-ის სერვერი მიუწვდომელია (პარამეტრები → ლოგოები → სერვერი).</string>
-    <string name="web_catalog_count">%1$d სადგური · %2$s · Radio Browser (საზოგადოების სია)</string>
-    <string name="web_streams">%d ნაკადი</string>
     <string name="web_save">შენახვა</string>
     <string name="web_back_to_fm">FM %s-ზე დაბრუნება</string>
     <string name="web_offer">ინტერნეტშიც არის: ნაკადის მოსმენა</string>
@@ -265,4 +260,11 @@
     <string name="mic_allow">მიკროფონის დაშვება</string>
     <string name="ui_more">მეტი დეტალი</string>
     <string name="ui_less">ნაკლები დეტალი</string>
+    <string name="web_mine">ჩემი სადგურები</string>
+    <string name="web_recent">ბოლოს მოსმენილი</string>
+    <string name="web_filters">ფილტრები</string>
+    <string name="web_filters_clear">ყველა სადგურის ჩვენება</string>
+    <string name="web_search_all">სახელი, ჟანრი ან რეგიონი</string>
+    <string name="web_none_found">სადგური ვერ მოიძებნა</string>
+    <string name="web_list_date">Radio Browser-ის სია, %s</string>
 </resources>
