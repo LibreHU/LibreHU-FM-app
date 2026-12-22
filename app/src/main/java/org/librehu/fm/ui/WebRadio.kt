@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
@@ -89,11 +90,18 @@ internal fun SourceHeader(
             val playing = if (s.playing) s.source else null
             // DAB+ once a dongle was plugged in (or stations were found with one),
             // also while its page is shown from the menu without a dongle (it says what to plug in).
-            val sources = listOfNotNull(Source.FM, if (s.dabAvailable || shown == Source.DAB) Source.DAB else null, Source.WEB)
+            val sources =
+                listOfNotNull(
+                    Source.FM,
+                    if (s.hdAvailable || shown == Source.HD) Source.HD else null,
+                    if (s.dabAvailable || shown == Source.DAB) Source.DAB else null,
+                    Source.WEB,
+                )
             CarTabs(
                 sources.map { src ->
                     when (src) {
                         Source.FM -> CarTab(stringResource(R.string.source_fm), Icons.Default.Radio, dot = playing == src)
+                        Source.HD -> CarTab("HD", Icons.Default.GraphicEq, dot = playing == src)
                         Source.DAB -> CarTab(stringResource(R.string.source_dab), Icons.Default.CellTower, dot = playing == src)
                         Source.WEB -> CarTab(stringResource(R.string.source_web), Icons.Default.Public, dot = playing == src)
                     }

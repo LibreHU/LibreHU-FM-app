@@ -267,4 +267,17 @@
     <string name="web_search_all">Nome, genere o regione</string>
     <string name="web_none_found">Nessuna stazione trovata</string>
     <string name="web_list_date">Elenco Radio Browser del %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Passa a HD Radio</string>
+    <string name="hd_programs">Programmi digitali</string>
+    <string name="hd_no_stick">Collega una chiavetta RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio richiede una chiavetta RTL-SDR (RTL2832U) con un\'antenna FM. Mentre suona una stazione FM, la chiavetta cerca i suoi programmi digitali, che appaiono qui.</string>
+    <string name="hd_unsupported">Questa chiavetta RTL-SDR non è supportata</string>
+    <string name="hd_not_responding">La chiavetta RTL-SDR non risponde: riconnessione…</string>
+    <string name="hd_access">Consenti l\'accesso alla chiavetta RTL-SDR</string>
+    <string name="hd_idle">Ascolta una stazione FM per cercare i suoi programmi digitali</string>
+    <string name="hd_searching">Ricerca del segnale digitale su %s MHz…</string>
+    <string name="hd_none">Nessun segnale HD Radio su %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Mentre suona una stazione FM, la chiavetta RTL-SDR cerca i suoi programmi digitali e la schermata FM li propone.</string>
 </resources>

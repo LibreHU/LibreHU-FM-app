@@ -267,4 +267,17 @@
     <string name="web_search_all">სახელი, ჟანრი ან რეგიონი</string>
     <string name="web_none_found">სადგური ვერ მოიძებნა</string>
     <string name="web_list_date">Radio Browser-ის სია, %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">HD Radio-ზე გადართვა</string>
+    <string name="hd_programs">ციფრული პროგრამები</string>
+    <string name="hd_no_stick">შეაერთეთ RTL-SDR მიმღები</string>
+    <string name="hd_no_stick_hint">HD Radio-ს სჭირდება RTL-SDR მიმღები (RTL2832U) FM ანტენით. FM სადგურის მოსმენისას მიმღები ეძებს მის ციფრულ პროგრამებს და ისინი აქ გამოჩნდება.</string>
+    <string name="hd_unsupported">ეს RTL-SDR მიმღები არ არის მხარდაჭერილი</string>
+    <string name="hd_not_responding">RTL-SDR მიმღები არ პასუხობს: ხელახლა დაკავშირება…</string>
+    <string name="hd_access">RTL-SDR მიმღებზე წვდომის დაშვება</string>
+    <string name="hd_idle">ციფრული პროგრამების მოსაძებნად ჩართეთ FM სადგური</string>
+    <string name="hd_searching">ციფრული სიგნალის ძიება: %s MHz…</string>
+    <string name="hd_none">%s MHz-ზე HD Radio სიგნალი არ არის</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">FM სადგურის მოსმენისას RTL-SDR მიმღები ეძებს მის ციფრულ პროგრამებს და FM ეკრანი გთავაზობთ მათ.</string>
 </resources>

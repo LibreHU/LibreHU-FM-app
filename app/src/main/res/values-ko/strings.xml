@@ -266,4 +266,17 @@
     <string name="web_search_all">이름, 장르 또는 지역</string>
     <string name="web_none_found">방송국을 찾을 수 없음</string>
     <string name="web_list_date">Radio Browser 목록 (%s)</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">HD Radio로 전환</string>
+    <string name="hd_programs">디지털 프로그램</string>
+    <string name="hd_no_stick">RTL-SDR 동글을 연결하세요</string>
+    <string name="hd_no_stick_hint">HD Radio에는 FM 안테나를 연결한 RTL-SDR 동글(RTL2832U)이 필요합니다. FM 방송이 나오는 동안 동글이 디지털 프로그램을 찾아 여기에 표시합니다.</string>
+    <string name="hd_unsupported">지원되지 않는 RTL-SDR 동글입니다</string>
+    <string name="hd_not_responding">RTL-SDR 동글이 응답하지 않습니다. 다시 연결 중…</string>
+    <string name="hd_access">RTL-SDR 동글 접근 허용</string>
+    <string name="hd_idle">FM 방송을 재생하면 디지털 프로그램을 찾습니다</string>
+    <string name="hd_searching">%s MHz에서 디지털 신호를 찾는 중…</string>
+    <string name="hd_none">%s MHz에 HD Radio 신호가 없습니다</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">FM 방송이 나오는 동안 RTL-SDR 동글이 디지털 프로그램을 찾고 FM 화면에서 제안합니다.</string>
 </resources>

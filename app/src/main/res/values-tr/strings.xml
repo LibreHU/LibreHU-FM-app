@@ -267,4 +267,17 @@
     <string name="web_search_all">Ad, tür veya bölge</string>
     <string name="web_none_found">İstasyon bulunamadı</string>
     <string name="web_list_date">Radio Browser listesi, %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">HD Radio\'ya geç</string>
+    <string name="hd_programs">Dijital programlar</string>
+    <string name="hd_no_stick">RTL-SDR alıcısını takın</string>
+    <string name="hd_no_stick_hint">HD Radio için FM antenli bir RTL-SDR alıcısı (RTL2832U) gerekir. Bir FM istasyonu çalarken alıcı onun dijital programlarını arar ve bunlar burada görünür.</string>
+    <string name="hd_unsupported">Bu RTL-SDR alıcısı desteklenmiyor</string>
+    <string name="hd_not_responding">RTL-SDR alıcısı yanıt vermiyor: yeniden bağlanılıyor…</string>
+    <string name="hd_access">RTL-SDR alıcısına erişime izin ver</string>
+    <string name="hd_idle">Dijital programlarını aramak için bir FM istasyonu çalın</string>
+    <string name="hd_searching">%s MHz\'de dijital sinyal aranıyor…</string>
+    <string name="hd_none">%s MHz\'de HD Radio sinyali yok</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Bir FM istasyonu çalarken RTL-SDR alıcısı onun dijital programlarını arar ve FM ekranı bunları önerir.</string>
 </resources>

@@ -17,6 +17,12 @@ interface HeadUnitBridge {
     /** Antenna amplifier setting: the antenna is powered with the radio only when [allowed]. Applied at once. */
     fun setAntennaPower(allowed: Boolean) {}
 
+    /**
+     * The FM chip is off, but its aerial still serves ([used]: HD Radio through a USB stick on the same aerial): its
+     * supply stays. False: it follows the radio again.
+     */
+    fun keepAntenna(used: Boolean) {}
+
     fun release() {}
 
     /** Shown in the settings / about line. */

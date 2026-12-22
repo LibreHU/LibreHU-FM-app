@@ -267,4 +267,17 @@
     <string name="web_search_all">Nome, género ou região</string>
     <string name="web_none_found">Nenhuma rádio encontrada</string>
     <string name="web_list_date">Lista do Radio Browser de %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Mudar para HD Radio</string>
+    <string name="hd_programs">Programas digitais</string>
+    <string name="hd_no_stick">Ligue uma pen RTL-SDR</string>
+    <string name="hd_no_stick_hint">O HD Radio precisa de uma pen RTL-SDR (RTL2832U) com uma antena FM. Enquanto uma estação FM toca, a pen procura os programas digitais dela, que aparecem aqui.</string>
+    <string name="hd_unsupported">Esta pen RTL-SDR não é compatível</string>
+    <string name="hd_not_responding">A pen RTL-SDR não responde: a religar…</string>
+    <string name="hd_access">Permitir o acesso à pen RTL-SDR</string>
+    <string name="hd_idle">Ouça uma estação FM para procurar os programas digitais dela</string>
+    <string name="hd_searching">A procurar o sinal digital em %s MHz…</string>
+    <string name="hd_none">Sem sinal HD Radio em %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Enquanto uma estação FM toca, a pen RTL-SDR procura os programas digitais dela e o ecrã FM propõe-nos.</string>
 </resources>

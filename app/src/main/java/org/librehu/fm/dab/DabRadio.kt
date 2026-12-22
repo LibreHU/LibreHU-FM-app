@@ -32,6 +32,10 @@ import io.github.jvspier.dabplay.tuner.RawTuner
 import io.github.jvspier.dabplay.tuner.Transport
 import io.github.jvspier.dabplay.usb.AndroidUsbTransport
 import org.librehu.dab.rtlsdr.RtlSdr
+import org.librehu.fm.RadioSettings
+import org.librehu.fm.RadioStore
+import org.librehu.fm.hd.HdRadio
+import org.librehu.fm.hd.StickUse
 import java.io.File
 
 /** A DAB service as the screens show it; [key] = ECC.SId ("E3.83C7"), stable from one ensemble to another. */
@@ -60,6 +64,8 @@ data class DabScan(
  * DAB+ USB dongles through the DABplay+ engine (dab/, MIT): one engine and one station list for the whole process,
  * like the original app, so that a dongle dropping out while the car cranks resumes the station whatever the screens
  * do. The service turns the engine's state into the radio state ([org.librehu.fm.RadioState]).
+ *
+ * An RTL-SDR stick also receives HD Radio ([hd]), one or the other: [connect] gives it to the one [forHd] says.
  */
 class DabRadio private constructor(
     private val context: Context,
@@ -79,6 +85,17 @@ class DabRadio private constructor(
     /** Power for an active aerial through its cable, on the RTL-SDR sticks that can (their setting). */
     @Volatile
     var antennaPower = false
+
+    /**
+     * An RTL-SDR stick is for HD Radio now rather than DAB+ ([StickUse.forHd]); applied by [connect]. Known before the
+     * service runs: a stick plugged in opens this class first.
+     */
+    @Volatile
+    var forHd = RadioSettings.get(context).value.let { StickUse.forHd(it.hdRadio, it.band, RadioStore(context).source, false) }
+
+    /** The user asked for a scan of the DAB+ band while HD Radio had the stick: done as soon as the engine has it. */
+    @Volatile
+    var scanAsked = false
 
     private val log =
         object : EngineLog {
@@ -131,6 +148,16 @@ class DabRadio private constructor(
                     ): RawTuner? = DriverRegistry.rawTuner(kind, t, log).also { if (it is RtlSdr) it.antennaPower = { antennaPower } }
                 },
             usbThreadSetup = { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) },
+            scanOnStart = { scanAsked },
+        )
+
+    /** HD Radio of the FM stations, through the same RTL-SDR stick. */
+    val hd =
+        HdRadio(
+            MediaFocus(context.getSystemService(AudioManager::class.java)),
+            newAudio = { AudioPlayer { Log.i(TAG_HD, it) } },
+            log = { Log.i(TAG_HD, it) },
+            threadSetup = { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) },
         )
 
     init {
@@ -151,7 +178,11 @@ class DabRadio private constructor(
                     @Suppress("DEPRECATION")
                     val dev: UsbDevice? = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
                     when (intent.action) {
-                        UsbManager.ACTION_USB_DEVICE_DETACHED -> engine.detached(dev?.deviceName)
+                        UsbManager.ACTION_USB_DEVICE_DETACHED -> {
+                            engine.detached(dev?.deviceName)
+                            hd.detached(dev?.deviceName)
+                        }
+
                         ACTION_PERMISSION -> if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) connect(ask = false)
                         else -> connect()
                     }
@@ -173,14 +204,35 @@ class DabRadio private constructor(
     /** An RTL-SDR stick is plugged in: some of them can power the aerial. */
     val rtlSdr: Boolean get() = dongles().any { kindOf(it) == DongleKind.RTLSDR }
 
+    /** An RTL-SDR stick is plugged in, but Android has not given the access to it. */
+    val accessMissing: Boolean get() = dongles().any { StickUse.canHd(kindOf(it)) && !usb.hasPermission(it) }
+
     /**
-     * Connects the dongle plugged in. Android asks the driver once for the USB access ([ask]) unless the dongle opens
-     * LibreHU FM by itself (the "use by default" tick of its prompt).
+     * Connects the dongle plugged in to the engine, an RTL-SDR stick to HD Radio when [forHd]; two dongles can serve
+     * both. Android asks the driver once for the USB access ([ask]) unless the dongle opens LibreHU FM by itself (the
+     * "use by default" tick of its prompt).
      */
     fun connect(ask: Boolean = true) {
-        val dev = dongles().firstOrNull() ?: return
+        val all = dongles()
+        val forHdNow = if (forHd) all.firstOrNull { StickUse.canHd(kindOf(it)) } else null
+        val forDab = all.filter { it != forHdNow }.minByOrNull { if (StickUse.canHd(kindOf(it))) 1 else 0 }
+        // Let go first: a stick is opened by its new receiver once the last one has closed it.
+        val before =
+            listOfNotNull(
+                if (forHdNow == null) hd.release() else null,
+                if (forHdNow != null && forDab == null) engine.release() else null,
+            )
+        forHdNow?.let { dev -> access(dev, ask) { hd.attach(AndroidDongle(usb, dev, before)) } }
+        forDab?.let { dev -> access(dev, ask) { engine.attach(AndroidDongle(usb, dev, before)) } }
+    }
+
+    private fun access(
+        dev: UsbDevice,
+        ask: Boolean,
+        connect: () -> Unit,
+    ) {
         if (usb.hasPermission(dev)) {
-            engine.attach(AndroidDongle(usb, dev))
+            connect()
         } else if (ask) {
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             usb.requestPermission(dev, PendingIntent.getBroadcast(context, 0, Intent(ACTION_PERMISSION).setPackage(context.packageName), flags))
@@ -192,6 +244,7 @@ class DabRadio private constructor(
 
     companion object {
         private const val TAG = "LibreHU-DAB"
+        private const val TAG_HD = "LibreHU-HD"
         const val ACTION_PERMISSION = "org.librehu.fm.DAB_USB_PERMISSION"
 
         /** Sent by [DabUsbActivity] once Android has given the access to a dongle just plugged in. */
@@ -217,6 +270,8 @@ class DabRadio private constructor(
 private class AndroidDongle(
     private val usb: UsbManager,
     private val dev: UsbDevice,
+    /** Threads that may still have it open (the other receiver): waited for. */
+    private val before: List<Thread>,
 ) : Dongle {
     override val name: String = dev.deviceName
     override val kind: DongleKind? = DabRadio.kindOf(dev)
@@ -224,6 +279,7 @@ private class AndroidDongle(
         get() = "%04x:%04x '%s' / '%s'".format(dev.vendorId, dev.productId, dev.manufacturerName, dev.productName)
 
     override fun open(): OpenDongle {
+        before.forEach { it.join(CLOSE_MS) }
         if (dev.interfaceCount == 0) throw UnsupportedDongle("$details: no USB interface")
         val endpoints = dev.getInterface(0).let { i -> (0 until i.endpointCount).map { i.getEndpoint(it) } }
         kind?.let { k ->
@@ -250,11 +306,17 @@ private class AndroidDongle(
             throw e
         }
     }
+
+    private companion object {
+        /** Longest wait for the other receiver to close the stick. */
+        const val CLOSE_MS = 3_000L
+    }
 }
 
 /**
- * Media audio focus for the DAB sound (from DABplay+'s AudioFocus, MIT): kept while it plays, a call silences it, a
- * navigation prompt lowers it, another player takes it for good (the FM or the internet stream of this app too).
+ * Media audio focus for the DAB and HD Radio sound (from DABplay+'s AudioFocus, MIT): kept while it plays, a call
+ * silences it, a navigation prompt lowers it, another player takes it for good (the FM or the internet stream of this
+ * app too).
  */
 private class MediaFocus(
     private val am: AudioManager,

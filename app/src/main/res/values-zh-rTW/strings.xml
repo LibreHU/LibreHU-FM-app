@@ -266,4 +266,17 @@
     <string name="web_search_all">名稱、類型或地區</string>
     <string name="web_none_found">找不到電台</string>
     <string name="web_list_date">Radio Browser 清單（%s）</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">切換到 HD Radio</string>
+    <string name="hd_programs">數位節目</string>
+    <string name="hd_no_stick">請插入 RTL-SDR 接收棒</string>
+    <string name="hd_no_stick_hint">HD Radio 需要帶 FM 天線的 RTL-SDR 接收棒（RTL2832U）。播放 FM 電台時，接收棒會尋找該台的數位節目並顯示在這裡。</string>
+    <string name="hd_unsupported">不支援此 RTL-SDR 接收棒</string>
+    <string name="hd_not_responding">RTL-SDR 接收棒沒有回應：正在重新連線…</string>
+    <string name="hd_access">允許存取 RTL-SDR 接收棒</string>
+    <string name="hd_idle">播放一個 FM 電台以尋找其數位節目</string>
+    <string name="hd_searching">正在尋找 %s MHz 的數位訊號…</string>
+    <string name="hd_none">%s MHz 沒有 HD Radio 訊號</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">播放 FM 電台時，RTL-SDR 接收棒會尋找該台的數位節目，並在 FM 畫面上提供切換。</string>
 </resources>

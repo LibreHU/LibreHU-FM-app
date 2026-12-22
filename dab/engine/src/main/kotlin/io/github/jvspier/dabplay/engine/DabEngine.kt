@@ -84,6 +84,8 @@ class DabEngine(
     private val drivers: Drivers = DriverRegistry,
     /** Runs first on the USB thread (the app raises its priority: the MSC reader must never fall behind). */
     private val usbThreadSetup: () -> Unit = {},
+    /** LibreHU: the next connection begins with a scan, though there are stations. */
+    private val scanOnStart: () -> Boolean = { false },
 ) {
     // show the last-played station straight away (car start: the dongle takes a moment; or it isn't plugged in)
     private val _state = MutableStateFlow(EngineState(current = store.state.value.let { s -> s.lastPlayed?.let(s::station) }))
@@ -129,6 +131,20 @@ class DabEngine(
         device = null; thread?.interrupt()
         _state.update { it.copy(unsupportedDongle = false) }
     }
+
+    /**
+     * LibreHU: the dongle is given to another receiver (HD Radio uses the same RTL-SDR stick); nothing resumes later.
+     * The thread to wait for before opening it again, null when this engine never had one.
+     */
+    fun release(): Thread? {
+        device = null
+        thread?.interrupt()
+        playingAtDetach = null
+        pendingResume = null
+        _state.update { it.copy(unsupportedDongle = false) }
+        return thread
+    }
+
     fun scan() = commands.offer(Cmd.Scan)
     fun play(key: ServiceKey) = commands.offer(Cmd.Play(key))
     fun pause() = commands.offer(Cmd.Pause)
@@ -199,7 +215,7 @@ class DabEngine(
             status("Dongle ready (${r.description})")
             when {
                 resume != null -> commands.offerFirst(Cmd.Play(resume))
-                store.state.value.ensembles.isEmpty() -> commands.offer(Cmd.Scan)
+                store.state.value.ensembles.isEmpty() || scanOnStart() -> commands.offer(Cmd.Scan)
                 resumeOnStart() -> store.state.value.lastPlayed?.let { commands.offer(Cmd.Play(it)) }
             }
             while (!Thread.currentThread().isInterrupted) {

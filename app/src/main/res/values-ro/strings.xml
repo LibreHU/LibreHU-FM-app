@@ -268,4 +268,17 @@
     <string name="web_search_all">Nume, gen sau regiune</string>
     <string name="web_none_found">Niciun post găsit</string>
     <string name="web_list_date">Lista Radio Browser din %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Treci la HD Radio</string>
+    <string name="hd_programs">Programe digitale</string>
+    <string name="hd_no_stick">Conectați un stick RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio are nevoie de un stick RTL-SDR (RTL2832U) cu o antenă FM. În timp ce un post FM cântă, stickul caută programele lui digitale, care apar aici.</string>
+    <string name="hd_unsupported">Acest stick RTL-SDR nu este acceptat</string>
+    <string name="hd_not_responding">Stickul RTL-SDR nu răspunde: reconectare…</string>
+    <string name="hd_access">Permite accesul la stickul RTL-SDR</string>
+    <string name="hd_idle">Ascultați un post FM pentru a-i căuta programele digitale</string>
+    <string name="hd_searching">Se caută semnalul digital pe %s MHz…</string>
+    <string name="hd_none">Niciun semnal HD Radio pe %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">În timp ce un post FM cântă, stickul RTL-SDR îi caută programele digitale, iar ecranul FM le propune.</string>
 </resources>

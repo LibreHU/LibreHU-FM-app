@@ -17,7 +17,7 @@ object FmLog {
     /** Tags and words of the FM path: this app, the AOSP FM JNI, MediaTek's FM / WMT driver, audio routing. */
     private val RELEVANT =
         Regex(
-            "LibreHU-FM|FMLIB|FmService|FmRadio|FMRadio|AudioFm|FmAudio|fm_|_fm|/dev/fm|mt66|wmt|stp_|" +
+            "LibreHU-FM|LibreHU-DAB|LibreHU-HD|FMLIB|FmService|FmRadio|FMRadio|AudioFm|FmAudio|fm_|_fm|/dev/fm|mt66|wmt|stp_|" +
                 "AudioPolicy|AudioFlinger|audio_hw|AudioALSA|BroadcastRadio|RadioService",
             RegexOption.IGNORE_CASE,
         )

@@ -92,7 +92,7 @@ pour le lanceur
 
 ## Radio internet
 
-Onglets **FM / DAB+ / Internet** en haut de l'écran : la même
+Onglets **FM / HD / DAB+ / Internet** en haut de l'écran (HD et DAB+ avec leur clé USB) : la même
 appli joue la FM ou une station internet, une seule à la fois, derrière la même session média (carte du lanceur,
 touches du volant, widget, notification, LibreHU EasySource).
 
@@ -164,8 +164,32 @@ Browser ; logos des stations désactivés pour la capture.
 - **Appli téléphone (Bridge)** : page radio : marche / arrêt de la source jouée, choix **FM / Radio internet**, choix
   de la **station internet** enregistrée ; page des réglages : qualité et proposition du flux.
 - **Limites** : les annonces trafic (TA) ne se font qu'en FM (la puce FM est éteinte pendant une station internet) ;
-  la « HD Radio » américaine (numérique sur la bande FM) demande une puce de démodulation que l'UJC201 n'a pas : seule
-  la qualité des flux internet est concernée ici.
+  la « HD Radio » américaine (numérique sur la bande FM) demande une clé RTL-SDR, voir plus bas : l'UJC201 n'a pas de
+  puce pour elle.
+
+## HD Radio (clé RTL-SDR, bêta)
+
+En Amérique du Nord, beaucoup de stations FM émettent aussi en numérique sur la même fréquence (norme NRSC-5) : le
+programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'autoradio ne sait pas les recevoir ; une clé
+**RTL-SDR** le fait à côté d'elle, avec une antenne FM. Demande et notes de réception de **Reo Au In**.
+
+- **Pendant que la FM joue**, la clé écoute la même fréquence sans bruit. Un signal numérique avec au moins un programme
+  annoncé : la carte FM propose **« Passer en HD Radio »**. Sans signal au bout de 15 s, la clé se repose 45 s, puis
+  essaie encore.
+- **En HD Radio** : la puce FM s'éteint, puis le programme joue. L'onglet **HD** montre les programmes annoncés par la
+  station (rien d'inventé), leur titre, le nom de la station et le signal ; ⏮ ⏭ et les touches du volant vont d'un
+  programme à l'autre, puis aux stations FM. Toucher la barre de fréquence revient en FM sur la fréquence choisie.
+- **Signal perdu 2 s**, clé débranchée ou en panne : la FM de la même station reprend. Une perte plus courte est
+  attendue. Pendant un appel, rien ne change de source.
+- La clé sert au HD Radio **ou** au DAB+, jamais aux deux à la fois ; deux clés servent aux deux.
+- Affiché avec la bande **Amériques** seulement ; réglage « HD Radio (RTL-SDR) », page Réception.
+- Antenne : celle de la voiture par un répartiteur, ou une autre. La clé n'alimente jamais la sienne en HD Radio.
+- **État** : décodage essayé avec l'enregistrement d'une vraie station (deux programmes, sons et titres), écrans rendus
+  sur la JVM. **Jamais essayé avec une vraie clé dans l'appli, ni sur un autoradio** : la charge du processeur n'est pas
+  mesurée. Le journal (Réglages → Exporter) contient les lignes `LibreHU-HD` : temps d'accroche, qualité du signal
+  (MER, erreurs), pertes d'échantillons, niveau du son.
+
+« HD Radio » est une marque de Xperi et de sa filiale iBiquity Digital ; LibreHU n'a aucun lien avec elles.
 
 ## Radio DAB+ (clé USB)
 
