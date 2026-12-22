@@ -3,7 +3,6 @@ package org.librehu.fm.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +49,7 @@ internal fun CarAlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
-) = AlertDialog(
+) = TouchAlertDialog(
     onDismissRequest = onDismissRequest,
     confirmButton = confirmButton,
     modifier = modifier,
