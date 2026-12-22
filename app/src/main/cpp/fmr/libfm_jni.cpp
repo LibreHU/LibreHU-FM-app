@@ -51,7 +51,7 @@ jboolean powerUp(JNIEnv *env, jobject thiz, jfloat freq)
     int tmp_freq;
 
     LOGI("%s, [freq=%d]\n", __func__, (int)freq);
-    tmp_freq = (int)(freq * 10);        //Eg, 87.5 * 10 --> 875
+    tmp_freq = (int)(freq * 10 + 0.5f);        //Eg, 87.5 * 10 --> 875
     ret = FMR_pwr_up(g_idx, tmp_freq);
 
     LOGD("%s, [ret=%d]\n", __func__, ret);
@@ -73,7 +73,7 @@ jboolean tune(JNIEnv *env, jobject thiz, jfloat freq)
     int ret = 0;
     int tmp_freq;
 
-    tmp_freq = (int)(freq * 10);        //Eg, 87.5 * 10 --> 875
+    tmp_freq = (int)(freq * 10 + 0.5f);        //Eg, 87.5 * 10 --> 875
     ret = FMR_tune(g_idx, tmp_freq);
 
     LOGD("%s, [ret=%d]\n", __func__, ret);
@@ -87,7 +87,8 @@ jfloat seek(JNIEnv *env, jobject thiz, jfloat freq, jboolean isUp) //jboolean is
     int ret_freq;
     float val;
 
-    tmp_freq = (int)(freq * 100);       //Eg, 87.55 * 100 --> 8755
+    /* LibreHU: rounded. 76.2f * 100 is 7619.9995: cut to 7619, a seek up found the tuned station again (76-82 MHz). */
+    tmp_freq = (int)(freq * 100 + 0.5f);       //Eg, 87.55 * 100 --> 8755
     ret = FMR_set_mute(g_idx, 1);
     if (ret) {
         LOGE("%s, error, [ret=%d]\n", __func__, ret);

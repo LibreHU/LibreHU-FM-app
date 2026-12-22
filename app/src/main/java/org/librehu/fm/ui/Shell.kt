@@ -52,6 +52,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
@@ -71,10 +73,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.Normalizer
+import java.util.Locale
 import org.librehu.fm.AudioMode
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
@@ -83,8 +89,6 @@ import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioState
 import org.librehu.fm.Source
 import org.librehu.fm.WebQuality
-import java.text.Normalizer
-import java.util.Locale
 
 /*
  * The app's frame, the same as LibreHU-service's (its ui/Shell.kt and ui/SettingsSearch.kt) and LibreHU Dashcam's, as
@@ -184,8 +188,8 @@ fun AppShell(
             if (narrow) {
                 if (menuShown || query.isNotBlank()) {
                     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-                        MenuPane(radio, page, query, { query = it }, open, Modifier.weight(1f), showList = query.isBlank())
-                        if (query.isNotBlank()) Box(Modifier.weight(3f).fillMaxWidth()) { content() }
+                        MenuPane(radio, page, query, { query = it }, open, if (query.isBlank()) Modifier.weight(1f) else Modifier, showList = query.isBlank())
+                        if (query.isNotBlank()) Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) { content() }
                     }
                 } else {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -299,6 +303,7 @@ private fun badge(cat: Category): Pair<Color, Color> {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CategoryRow(
     cat: Category,
@@ -311,51 +316,51 @@ private fun CategoryRow(
     // The current category: scrolled into view, and the first focus for the wheel and front keys.
     val view = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) runCatching { view.bringIntoView() } }
-    CarTile(
-        onClick = onClick,
+    // M3E list item that can be selected (corners morph on press, 16 dp when chosen, m3.material.io Lists > Specs).
+    ListItem(
         selected = selected,
-        shape = CircleShape,
-        color = if (selected) c.secondaryContainer else Color.Transparent,
-        contentColor = if (selected) c.onSecondaryContainer else c.onSurface,
-        role = Role.Tab,
+        onClick = onClick,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(end = 8.dp)
                 .bringIntoViewRequester(view)
                 .then(if (selected) Modifier.initialFocus(cat) else Modifier)
-                .heightIn(min = 88.dp),
-    ) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                .heightIn(min = 88.dp)
+                .kitFocus(MaterialTheme.shapes.large)
+                .semantics { role = Role.Tab },
+        leadingContent = {
             Surface(Modifier.size(52.dp), shape = CircleShape, color = bg, contentColor = fg) {
                 Box(contentAlignment = Alignment.Center) { Icon(cat.icon, null, modifier = Modifier.size(28.dp)) }
             }
-            Spacer(Modifier.width(18.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(cat.label),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) c.onSecondaryContainer else c.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (summary.isNotEmpty()) {
-                    Text(
-                        summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        },
+        supportingContent =
+            if (summary.isNotEmpty()) {
+                { Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            } else {
+                null
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        shapes = ListItemDefaults.segmentedShapes(0, 1),
+        colors =
+            ListItemDefaults.segmentedColors(
+                containerColor = Color.Transparent,
+                contentColor = c.onSurface,
+                supportingContentColor = c.onSurfaceVariant,
+                selectedContainerColor = c.secondaryContainer,
+                selectedContentColor = c.onSecondaryContainer,
+                selectedSupportingContentColor = c.onSecondaryContainer,
+            ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        // Two lines: « Enregistrement et stockage » was cut on a 360 dp pane and on a phone.
+        Text(stringResource(cat.label), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /**
  * The search field, as the service's: the Material search bar's input field (Material 3 Expressive) in a pill on the
- * highest container, 76 dp high, text at the body size. Clearing the text also leaves the field (keyboard closed).
+ * highest container (56 dp, m3.material.io Search > Specs), text at the body size. Clearing the text also leaves the field (keyboard closed).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -548,7 +553,7 @@ fun PageHeader(
 
 /**
  * « Menu »: from the radio (full screen) to the menu with the search, the sources and the settings. Material 3
- * Expressive tonal button (shape morph on press); [compact]: the icon only (its name for a screen reader), where the
+ * Expressive tonal button, size M as the tabs beside it (shape morph on press); [compact]: the icon only (its name for a screen reader), where the
  * source switch needs the room.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -562,17 +567,17 @@ internal fun MenuButton(
         FilledTonalIconButton(
             onClick = onClick,
             shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.size(KIT_TARGET).kitFocus(CircleShape),
-        ) { Icon(Icons.Filled.Menu, label, modifier = Modifier.size(32.dp)) }
+            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
+        ) { Icon(Icons.Filled.Menu, label, modifier = Modifier.size(IconButtonDefaults.mediumIconSize)) }
     } else {
         FilledTonalButton(
             onClick = onClick,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.heightIn(min = KIT_TARGET).kitFocus(CircleShape),
-            contentPadding = PaddingValues(horizontal = 24.dp),
+            shapes = ButtonDefaults.shapesFor(SIZE_M),
+            modifier = Modifier.heightIn(min = SIZE_M).kitFocus(CircleShape),
+            contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
         ) {
-            Icon(Icons.Filled.Menu, null, modifier = Modifier.size(32.dp))
-            Spacer(Modifier.width(10.dp))
+            Icon(Icons.Filled.Menu, null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
+            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(SIZE_M)))
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }

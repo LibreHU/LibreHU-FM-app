@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -416,11 +417,9 @@ private fun Section(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
-/** Explanation under a setting: the car's smallest size (20 sp), whole (never cut). */
+/** Explanation under a setting: its start when it is long, the rest on demand. */
 @Composable
-private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
+private fun Hint(text: String) = LongText(text)
 
 /** A sub-title inside a page (server, country, library). */
 @Composable
@@ -433,7 +432,10 @@ private fun BodyText(text: String) {
     )
 }
 
-/** A switch line, as the service's: the whole line toggles (a screen reader hears a switch and its state). */
+/**
+ * A switch line, as the service's: the whole line toggles (a screen reader hears a switch and its state). The rest of a
+ * long explanation opens below the line, not in it (a button inside a line that toggles).
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SwitchRow(
@@ -444,6 +446,8 @@ private fun SwitchRow(
 ) {
     val c = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
+    val (head, more) = remember(hint) { splitLong(hint.orEmpty()) }
+    var open by rememberSaveable(hint) { mutableStateOf(false) }
     // The Material list item that toggles (its corners morph on press), the switch shows the state; a screen reader
     // hears a switch, not the list item's default checkbox.
     ListItem(
@@ -457,7 +461,7 @@ private fun SwitchRow(
                 .semantics { role = Role.Switch },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         verticalAlignment = Alignment.CenterVertically,
-        supportingContent = hint?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+        supportingContent = hint?.let { { Text(if (open) it else head, style = MaterialTheme.typography.bodySmall) } },
         // M3E list item on its own: 16 dp corners (m3.material.io Lists > Specs), morphing on press.
         shapes = ListItemDefaults.segmentedShapes(0, 1),
         colors =
@@ -473,12 +477,13 @@ private fun SwitchRow(
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
+    if (more) MoreButton(open) { open = !open }
 }
 
 /**
- * One choice among a few, as every LibreHU app (skill librehu-ui-checklist): a connected button group (M3E size M,
+ * One choice among a few, as every LibreHU app: a connected button group (M3E size M,
  * Material's own shapes) when there are 4 choices at most and they fit on one line; otherwise a drop-down list
- * (control 25). The chosen one ticked.
+ * The chosen one ticked.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

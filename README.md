@@ -85,19 +85,18 @@ pour le lanceur
 - `MediaSession` : touches au volant, notification, carte « média » du lanceur.
 - **Thème clair / sombre** : suit le lanceur [LibreHU Launcher](https://github.com/LibreHU/LibreHU-Launcher-App)
   (y compris le mode automatique selon les feux et la couleur d'accent), sinon le thème sombre d'Android.
-- Widget : station, radiotexte, précédente / lecture / suivante, aux couleurs du lanceur (couleur d'accent).
+- Widget : station, radiotexte, précédente / lecture / suivante, clair / sombre et couleur d'accent du lanceur.
 - Son des autres applis préservé : l'app n'envoie jamais `AudioFmPreStop=1` au HAL audio MediaTek (ce paramètre coupe
   le flux média de la sortie principale, donc tout le son d'Android et l'AUX) et le remet à 0 au démarrage et à
   l'arrêt de la radio.
 
 ## Radio internet
 
-Sélecteur **FM | Internet** en haut à gauche (style moderne : icône radio / globe, un point sur la source qui joue
-quand l'autre est affichée), touche **Internet** dans les styles Modularer Infotainment-Baukasten et LHU-Link : la même
+Onglets **FM / DAB+ / Internet** en haut de l'écran : la même
 appli joue la FM ou une station internet, une seule à la fois, derrière la même session média (carte du lanceur,
 touches du volant, widget, notification, LibreHU EasySource).
 
-Style moderne pensé pour la voiture : sélecteurs, touches d'icône, filtres du catalogue, lignes, propositions et
+Pensé pour la voiture : sélecteurs, touches d'icône, filtres du catalogue, lignes, propositions et
 touches des fenêtres font au moins **76 dp**, la taille tactile minimale de Google pour un écran de voiture
 ([Design for Driving, Sizing](https://developers.google.com/cars/design/android-auto/design-system/sizing)) ; noms des
 tuiles sur deux lignes, coupés après un trait d'union mais jamais au milieu d'un mot. Rendus vérifiés avec Paparazzi en
@@ -106,8 +105,6 @@ tuiles sur deux lignes, coupés après un trait d'union mais jamais au milieu d'
 | | |
 |---|---|
 | ![Radio internet](docs/screenshots/internet.png)<br>Radio internet | ![Catalogue](docs/screenshots/internet-catalog.png)<br>Catalogue |
-| ![Style Modularer Infotainment-Baukasten : internet](docs/screenshots/style-mib-internet.png)<br>Style Modularer Infotainment-Baukasten : internet | ![Style Modularer Infotainment-Baukasten : proposition du flux](docs/screenshots/style-mib-fm-offer.png)<br>Style Modularer Infotainment-Baukasten : proposition du flux |
-| ![Style LHU-Link : internet](docs/screenshots/style-lhu-link-internet.png)<br>Style LHU-Link : internet | ![Style LHU-Link : proposition du flux](docs/screenshots/style-lhu-link-fm-offer.png)<br>Style LHU-Link : proposition du flux |
 
 Captures rendues par Paparazzi (Compose sur la JVM, 1280×720, 160 dpi, en français) avec des données d'exemple et la
 liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas encore refaites par l'action Screenshots.
@@ -125,8 +122,7 @@ liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas e
   bouton fichier = **import d'un fichier M3U ou PLS** (clé USB, mémoire interne) : chaque station du fichier est
   ajoutée, avec le nom de `#EXTINF` ou `TitleN`. Un `.m3u8` qui est un flux HLS (`#EXT-X-`) est joué comme tel. Appui
   long sur une station : la retirer. Flux `http://` acceptés (beaucoup de radios n'ont pas de https). **Logo** : celui
-  du catalogue, ou une image de l'autoradio choisie pour la station (toucher le logo, ou la touche / l'option Logo
-  dans les styles de voiture), comme pour la FM ; retour au logo automatique au même endroit.
+  du catalogue, ou une image de l'autoradio choisie pour la station (toucher le logo), comme pour la FM ; retour au logo automatique au même endroit.
 - **Catalogue** (onglet *Catalogue*) : la liste de [Radio Browser](https://www.radio-browser.info) (base communautaire,
   déjà utilisée pour les logos) du pays des réglages, téléchargée en une fois (environ 4 Mo pour la France) et gardée
   une semaine (bouton Actualiser), utilisable hors ligne ensuite :
@@ -157,18 +153,6 @@ liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas e
   Info ou France Inter ?) = rien n'est proposé. Essai sur la liste française (02/11/2026) : 15 noms RDS courants sur 20
   trouvent leur flux (FIP, RTL, Skyrock, Europe 1, Mouv', Nostalgie en AAC 320…) ; les abréviations (« FRINTER »)
   et les noms ambigus (« NRJ ») ne proposent rien.
-- **Styles de LibreHU Launcher** :
-  - **Modularer Infotainment-Baukasten** : touche **Internet** sur l'écran FM (à la place de la touche de bande de
-    l'original) ; écran internet = la station entre ‹ › (station enregistrée précédente / suivante), son titre ou son
-    état, touches encadrées Enregistrer / Logo / Revenir en FM, puis les stations enregistrées en **tuiles de 6** (appui
-    long : retirer) ; touches du bas FM, Catalogue, lecture / pause, Ajouter, Importer, Réglages ; catalogue en liste
-    (touches Région, Genre, Actualiser, recherche ; étoile = enregistrer). Sur l'écran FM, la proposition du flux est
-    une touche encadrée sous la fréquence ;
-  - **LHU-Link** : touche **Internet** dans la barre du bas de l'écran FM ; écran « Radio internet » à onglets
-    **Lecture / Stations internet / Catalogue** dans les cadres de l'original (panneau de la station avec ⏮ ⏭ sur les
-    côtés, logo encadré, drapeaux du codec et du débit ; listes sur le trait rouge de sélection) ; barre FM / lecture,
-    Options : ajouter, importer, enregistrer, logo, revenir en FM, réglages. Sur l'écran FM, la proposition du flux est
-    une petite touche éclairée dans le panneau de la station (et une ligne des Options).
 - **Appli téléphone (Bridge)** : page radio : marche / arrêt de la source jouée, choix **FM / Radio internet**, choix
   de la **station internet** enregistrée ; page des réglages : qualité et proposition du flux.
 - **Limites** : les annonces trafic (TA) ne se font qu'en FM (la puce FM est éteinte pendant une station internet) ;
@@ -177,8 +161,8 @@ liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas e
 
 ## Radio DAB+ (clé USB)
 
-Onglet **DAB+** (entre FM et Internet) dès qu'une clé DAB+ USB a été branchée ; touche **DAB+** dans les styles
-Modularer Infotainment-Baukasten et LHU-Link. Moteur : [DABplay+](https://github.com/jvspier/dabplayplus) de jvspier
+Onglet **DAB+** entre FM et Internet, et rubrique **DAB+** du menu (même sans clé : elle dit quelles clés marchent).
+Moteur : [DABplay+](https://github.com/jvspier/dabplayplus) de jvspier
 (licence MIT, Kotlin pur), repris dans [`dab/`](dab/README.md) : la clé envoie le multiplex brut, l'autoradio décode
 (FIC, super-trames DAB+ en AAC par `MediaCodec`, MP2 pour le DAB). Pour les clés RTL-SDR, qui n'envoient que le signal
 radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README.md#clés-rtl-sdr-driver-rtlsdr)).
@@ -207,7 +191,6 @@ radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README
 | | |
 |---|---|
 | ![DAB+](docs/screenshots/dab.png)<br>DAB+ | ![DAB+ sans clé](docs/screenshots/dab-no-dongle.png)<br>DAB+ sans clé |
-| ![Style Modularer Infotainment-Baukasten : DAB+](docs/screenshots/style-mib-dab.png)<br>Style Modularer Infotainment-Baukasten : DAB+ | ![Style LHU-Link : DAB+](docs/screenshots/style-lhu-link-dab.png)<br>Style LHU-Link : DAB+ |
 
 ## Captures d'écran
 
@@ -215,8 +198,7 @@ radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README
 |---|---|
 | ![Écran principal](docs/screenshots/main.png)<br>Écran principal | ![Stations](docs/screenshots/stations.png)<br>Stations |
 | ![Réglages](docs/screenshots/settings.png)<br>Réglages | ![Réglages (2)](docs/screenshots/settings-2.png)<br>Réglages (2) |
-| ![Réglages (3)](docs/screenshots/settings-3.png)<br>Réglages (3) | ![Style Modularer Infotainment-Baukasten](docs/screenshots/style-mib.png)<br>Style Modularer Infotainment-Baukasten |
-| ![Style LHU-Link](docs/screenshots/style-lhu-link.png)<br>Style LHU-Link |   |
+| ![Réglages (3)](docs/screenshots/settings-3.png)<br>Réglages (3) |   |
 
 Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), sans autoradio branché : les valeurs du véhicule et de la MCU sont vides. Écran principal et Stations : rendus Paparazzi du 03/11/2026 (données d'exemple), en attendant l'action Screenshots. Refaites-les avec l'action **Screenshots** de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app/tree/main/screenshots). Galerie : [librehu.github.io/screenshots/fm.html](https://librehu.github.io/screenshots/fm.html).
 
@@ -314,15 +296,16 @@ que R8 a retiré) et ajouter une règle `-keep`.
 Internet) en plein écran avec un bouton **Menu** ; le menu a la recherche, les sources et une page par rubrique de
 réglages (RDS, bande et région, son du tuner, réception, radio internet, logos, titres entendus, journal, infos).
 Material 3 Expressive, police Google Sans Flex (SIL OFL 1.1, `third_party/GoogleSansFlex-OFL.txt`), textes de 20 sp au
-moins, cibles de 76 dp, une colonne sur téléphone. Du launcher, l'appli ne prend plus que clair / sombre et l'accent :
-les styles Modularer Infotainment-Baukasten et LHU-Link décrits ci-dessous ne concernent plus que la version stable.
+moins, cibles de 76 dp, une colonne sur téléphone.
 La rubrique **DAB+** est dans le menu même sans clé (elle dit quelles clés marchent). Région automatique : un pays
 américain tiré de la langue (anglais des États-Unis) ne donne plus la bande Amériques quand le fuseau horaire est
 ailleurs (Europe, Asie, Afrique).
 
-**Styles Modularer Infotainment-Baukasten et LHU-Link de LibreHU Launcher** (version stable) : c'est le launcher qui les choisit et les demande à l'appli (il publie `style` = `factory` ou `ambient`, comme pour le style rétro) ; l'appli suit tout de suite : palette noire du style même en mode jour, coins carrés partout, police Source Sans 3 pour Modularer Infotainment-Baukasten (SIL OFL 1.1, `third_party/SourceSans3-LICENSE.md`), lettres fines pour LHU-Link. Rien à régler dans l'appli.
-
-Les **fenêtres** (confirmations, choix, listes) suivent aussi le style : boîte noire à filet blanc (Modularer Infotainment-Baukasten) ou bleu nuit à filet d'accent (LHU-Link). L'écran **Réglages** est encadré comme les autres (touche Retour, titre, sections, interrupteurs et choix du style).
+**Couleurs** : l'appli suit LibreHU Launcher en direct : clair / sombre et **couleur d'accent**, y compris la couleur
+personnalisée. Toutes les teintes de l'écran (fonds, cartes, boutons, textes) sont tirées de cet accent (`ui/AccentScheme.kt`,
+couleurs OKLCh à la clarté des tons Material 3), donc le contraste des textes reste d'au moins 4,5:1 quelle que soit la
+couleur choisie. Sans launcher, ou s'il ne donne pas d'accent : couleurs du fond d'écran (Android 12 et plus), sinon le bleu
+de LibreHU. Les styles du launcher (usine, LHU-Link, rétro, police à segments) ne changent plus que le launcher.
 
 **Son des touches** : chaque toucher (sans glisser ni appui long) fait le petit son choisi dans LibreHU Launcher
 (Paramètres → Personnalisation → Son des touches : un son par style parmi 26, ou aucun) ; le launcher le publie
@@ -332,39 +315,7 @@ de **Kenney** ([kenney.nl](https://kenney.nl/assets/interface-sounds), CC0, vers
 Project** (sons tactiles, Apache 2.0) : détail et licences dans `third_party/KEYCLICK-SOUNDS.md`
 (`res/raw/click_*.wav`, `ui/KeyClick.kt`).
 
-L'écran radio prend aussi la **mise en page** de ces styles (`ui/RadioStyled.kt`, éléments communs dans `ui/CarKit.kt`) :
-
-- **Modularer Infotainment-Baukasten** : la fréquence entre deux touches encadrées ‹ › (recherche de station ; pas de
-  0,1 MHz en mode Manuel), le nom RDS et le radiotexte dessous, des pages de **6 présélections en tuiles numérotées**
-  (trait de la couleur d'accent, nom dessous, logo de la station écoutée, points de page ; une tuile vide mémorise la
-  station écoutée, un appui long sur la station écoutée la retire), la **liste des stations** (« Actualiser la liste
-  des stations » en tête, recherche en cours avec la fréquence) et une **échelle Manuel** (toucher ou glisser).
-  Touches du bas : Stations, Manuel, Lecture / Pause, Réglages.
-- **LHU-Link** : onglets **Fréquences / Stations / Présélections** ; Fréquences = panneau d'accord (◀ ▶ par 0,1 MHz,
-  échelle à lignes fines et aiguille rouge lumineuse, toucher ou glisser) au-dessus du panneau de la station (⏮ ⏭
-  recherche, numéro de présélection, type de programme et TP / TA) ; Stations = liste qui tourne, station écoutée au
-  milieu sur le trait rouge avec le haut-parleur ; Présélections = liste numérotée. Barre du bas : Retour, Lecture /
-  Pause, Options (actualiser la liste, mémoriser / retirer la station, réglages).
-
-Mise en page reprise des styles de LibreHU Launcher, avec les icônes Material de LibreHU : aucun logo, nom, icône,
-police ni image d'un constructeur.
-
-**Style rétro et police de LibreHU Launcher** : quand le launcher est en style rétro (les couleurs d'un afficheur
-d'autoradio tirées de sa couleur d'accent, couleur RGB comprise), cette appli prend sa palette (jour ou nuit) ; quand
-la **police d'afficheur à segments** y est choisie (dans tous les styles), cette appli la prend aussi, en majuscules
-sans accents (« LibreHU Seg14 », tirée de DSEG14 © keshikan, SIL Open Font License 1.1, voir
-`third_party/DSEG-LICENSE.txt`). Le launcher publie le style, la police et la palette par
-`content://org.librehu.launcher.theme/theme` (colonnes `style`, `font`, `background`, `surface`, `surface_high`,
-`on_accent`, `text`, `text_dim`) et par la diffusion `org.librehu.action.THEME_CHANGED` (mêmes noms en extras).
-
-**Widgets** : mêmes couleurs rétro et même police. Un widget Android 9 ne peut pas utiliser la police d'une appli
-(TextView ne charge pas de police dans le contexte restreint de l'écran d'accueil) : avec la police à segments, chaque
-texte est dessiné en image (`SegmentViews` : le TextView lui-même, avec la police à segments, mis en page à la
-taille du widget, donc coupé avec « … », aligné et sur ses lignes comme d'habitude) et affiché par une ImageView
-`<id>_seg` placée comme lui, ajoutée à côté de
-chaque texte des layouts `widget*.xml` par `tools/segment_widgets.py` (à relancer après avoir modifié un layout de
-widget). Les fonds rétro sont des couleurs unies (Android 9 ne teinte pas un fond de widget ; la case arrondie du
-launcher les découpe).
+**Widgets** : clair / sombre et couleur d'accent du launcher, comme l'écran.
 
 ## Licence
 
@@ -376,7 +327,7 @@ https://github.com/LibreHU » et marquer une version modifiée comme telle. Qui 
 fait utiliser à distance, doit en donner le code source complet sous la même licence.
 Les correctifs RDS de Reo Au In sont publiés sous la même licence, avec son accord (06/11/2026).
 
-L'appli affiche ces mentions dans le bouton **Infos** des réglages : version, « Basé sur LibreHU », licence et termes additionnels, adresse du code source, contact, projets repris et texte de leurs licences.
+L'appli affiche ces mentions dans la rubrique **Infos** du menu : version, « Basé sur LibreHU », licence et termes additionnels, adresse du code source, contact, projets repris et texte de leurs licences.
 
 Code, API, données, bibliothèques, polices et sons d'autres projets : section [Crédits](#crédits)
 ci-dessous ; ils gardent leur licence.
@@ -413,8 +364,7 @@ ci-dessous ; ils gardent leur licence.
 **Bibliothèques** (Apache 2.0) : AndroidX Media3 / ExoPlayer, Jetpack Compose et Material Icons, AndroidX Core /
 Activity / Lifecycle, kotlinx.coroutines. Tests : JUnit 4 (EPL 1.0), org.json (domaine public).
 
-**Polices et sons** (`third_party/`) : Source Sans 3 (Adobe, SIL OFL 1.1) ; « LibreHU Seg14 » tirée de DSEG14 de
-**keshikan** (SIL OFL 1.1) ; sons des touches de **Kenney** (CC0, version WAV de **Hugo Locurcio / Calinou**) et
+**Police et sons** (`third_party/`) : Google Sans Flex (Google, SIL OFL 1.1) ; sons des touches de **Kenney** (CC0, version WAV de **Hugo Locurcio / Calinou**) et
 d'AOSP (Apache 2.0).
 
 **Guides** : taille tactile minimale en voiture de Google

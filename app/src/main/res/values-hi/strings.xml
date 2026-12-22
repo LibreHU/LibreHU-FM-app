@@ -87,7 +87,7 @@
     <string name="set_server_list">सर्वरों की सूची</string>
     <string name="set_server_loading">लोड हो रहा है…</string>
     <string name="set_server_list_failed">सर्वर सूची उपलब्ध नहीं (नेटवर्क नहीं?)।</string>
-    <string name="set_server_custom">दूसरा सर्वर (Radio Browser API URL)</string>
+    <string name="set_server_custom">दूसरा सर्वर</string>
     <string name="set_server_current">इस्तेमाल हो रहा पता: %1$s</string>
     <string name="set_country">स्टेशनों का देश</string>
     <string name="set_country_auto">डिवाइस (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>आपातकाल</item>
     </string-array>
     <string name="logo_title">%1$s MHz के लिए लोगो</string>
-    <string name="logo_hint">Radio Browser में या डाउनलोड की गई लाइब्रेरी में RDS नाम से मिला। इसकी जगह आप इस फ़्रीक्वेंसी के लिए कोई चित्र चुन सकते हैं।</string>
+    <string name="logo_hint">Radio Browser में या डाउनलोड की गई लाइब्रेरी में RDS नाम से मिला।</string>
     <string name="logo_pick">चित्र चुनें…</string>
     <string name="logo_auto">अपने-आप लोगो</string>
     <string name="set_log">लॉग</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">लॉग निर्यात करें</string>
     <string name="set_log_done">लॉग सहेजा गया</string>
     <string name="set_log_failed">लॉग सहेजा नहीं गया</string>
-    <string name="car_setup">सेटिंग्स</string>
-    <string name="fm_manual">मैनुअल</string>
-    <string name="fm_station_list">स्टेशन सूची</string>
-    <string name="fm_update_list">स्टेशन सूची अपडेट करें</string>
-    <string name="fm_stop_search">खोज रोकें</string>
-    <string name="fm_searching">रेडियो स्टेशन खोजे जा रहे हैं… %1$s MHz</string>
-    <string name="fm_frequencies">फ़्रीक्वेंसी</string>
-    <string name="fm_presets">प्रीसेट</string>
-    <string name="fm_store_preset">स्टेशन सहेजें</string>
-    <string name="fm_remove_preset">प्रीसेट से हटाएँ</string>
-    <string name="fm_no_presets">अभी कोई प्रीसेट नहीं: विकल्प → स्टेशन सहेजें।</string>
     <string name="source_fm">FM</string>
     <string name="source_web">इंटरनेट</string>
     <string name="web_radio">इंटरनेट रेडियो</string>
     <string name="web_connecting">कनेक्ट हो रहा है…</string>
     <string name="web_reconnecting">कनेक्शन टूटा, फिर से कनेक्ट हो रहा है…</string>
     <string name="web_none">कोई इंटरनेट स्टेशन नहीं</string>
-    <string name="web_empty_hint">+ से स्टेशन जोड़ें (स्ट्रीम पता, M3U या PLS लिंक) या M3U / PLS फ़ाइल इंपोर्ट करें।</string>
     <string name="web_stations">इंटरनेट स्टेशन</string>
     <string name="web_add">स्टेशन जोड़ें</string>
     <string name="web_import">M3U / PLS फ़ाइल इंपोर्ट करें</string>
-    <string name="web_no_stations">अभी कोई इंटरनेट स्टेशन नहीं: + पते से स्टेशन जोड़ता है, फ़ाइल बटन M3U या PLS प्लेलिस्ट इंपोर्ट करता है।</string>
     <string name="web_remove">हटाएँ</string>
     <string name="web_remove_confirm">यह स्टेशन सूची से हटाएँ?</string>
     <string name="web_add_hint">स्ट्रीम का पता या M3U / PLS प्लेलिस्ट का पता (स्टेशन का \"सुनें\" लिंक)।</string>
@@ -239,19 +226,9 @@
     <string name="set_web_quality_hint">जब किसी स्टेशन की कई स्ट्रीम हों: सबसे अच्छी आवाज़ (FLAC, फिर सबसे ऊँचे बिटरेट वाली AAC / MP3) या सबसे कम डेटा (सबसे कम बिटरेट, कम से कम 48 kbit/s)। 128 kbit/s प्रति घंटे लगभग 58 MB लेता है, 320 kbit/s लगभग 144 MB।</string>
     <string name="set_web_suggest">FM स्टेशन की इंटरनेट स्ट्रीम सुझाएँ</string>
     <string name="set_web_suggest_hint">जब FM पर सुना जा रहा स्टेशन इंटरनेट पर भी हो और इंटरनेट चल रहा हो, तो FM स्क्रीन उसकी स्ट्रीम पर जाने का सुझाव देती है (एक टैप)। उसे खोजने के लिए RDS नाम और देश Radio Browser को भेजे जाते हैं।</string>
-    <string name="web_add_short">जोड़ें</string>
-    <string name="web_import_short">इंपोर्ट</string>
-    <string name="web_logo">लोगो</string>
     <string name="web_logo_title">%s का लोगो</string>
-    <string name="web_playing">चल रहा है</string>
-    <string name="web_catalog_update">अपडेट करें</string>
-    <string name="web_catalog_loading_short">डाउनलोड हो रहा है…</string>
     <string name="web_source">स्रोत</string>
     <string name="web_country">देश</string>
-    <string name="web_back">वापस</string>
-    <string name="web_region_other">दूसरे क्षेत्र (%d)</string>
-    <string name="web_genre_other">दूसरी शैलियाँ (%d)</string>
-    <string name="web_country_other">दूसरे देश (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ रेडियो</string>
     <string name="dab_no_dongle">DAB+ USB डोंगल लगाएँ</string>
@@ -265,10 +242,6 @@
     <string name="dab_weak">कमज़ोर सिग्नल</string>
     <string name="dab_unplayable">यह स्टेशन नहीं चल सकता</string>
     <string name="dab_no_stations">अभी कोई DAB+ स्टेशन नहीं: बैंड स्कैन करें (⟳)</string>
-    <string name="dab_scan_short">स्कैन</string>
-    <string name="dab_favourite_short">पसंदीदा</string>
-    <string name="dab_favourite_add">पसंदीदा में जोड़ें</string>
-    <string name="dab_favourite_remove">पसंदीदा से हटाएँ</string>
     <string name="info_title">जानकारी</string>
     <string name="info_version">संस्करण %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -282,15 +255,14 @@
     <string name="info_others_hint">लाइसेंस पढ़ने के लिए किसी एक पर टैप करें।</string>
     <string name="info_close">बंद करें</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">वापस</string>
-    <string name="kit_options">विकल्प</string>
     <string name="kit_on">चालू</string>
     <string name="kit_off">बंद</string>
-    <string name="kit_page">पृष्ठ %1$d / %2$d</string>
     <string name="menu">मेनू</string>
-    <string name="search_hint">कोई सेटिंग या मेनू खोजें</string>
+    <string name="search_hint">सेटिंग खोजें</string>
     <string name="search_clear">साफ़ करें</string>
     <string name="search_empty">कुछ नहीं मिला</string>
     <string name="mic_reason">रेडियो की आवाज़ ऐप से होकर जाती है: Android माइक्रोफ़ोन की अनुमति मांगता है। कुछ भी रिकॉर्ड नहीं होता।</string>
     <string name="mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
+    <string name="ui_more">अधिक जानकारी</string>
+    <string name="ui_less">कम जानकारी</string>
 </resources>

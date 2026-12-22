@@ -6,10 +6,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
-import org.librehu.fm.ui.RetroLook
-import org.librehu.fm.ui.SegmentViews
+import androidx.compose.ui.graphics.toArgb
 import org.librehu.fm.ui.ThemeFollower
+import org.librehu.fm.ui.appScheme
 
 /** Home screen / launcher widget: station, RDS text and previous / play / next. */
 class RadioWidget : AppWidgetProvider() {
@@ -19,8 +21,16 @@ class RadioWidget : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         val s = FmService.state.value.let { if (it.presets.isEmpty() && !it.playing) withStore(context, it) else it }
-        manager.updateAppWidget(appWidgetIds, views(context, s))
+        for (id in appWidgetIds) manager.updateAppWidget(id, views(context, s, heightOf(manager, id)))
     }
+
+    /** Resized: what no longer fits is hidden, the keys stay whole. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) = onUpdate(context, manager, intArrayOf(appWidgetId))
 
     companion object {
         /** Redraws the widgets with the last known state (theme change while the radio is off). */
@@ -35,8 +45,29 @@ class RadioWidget : AppWidgetProvider() {
         ) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, RadioWidget::class.java))
-            if (ids.isNotEmpty()) manager.updateAppWidget(ids, views(context, s))
+            for (id in ids) manager.updateAppWidget(id, views(context, s, heightOf(manager, id)))
         }
+
+        /** Height (dp) the home screen gives to the widget in landscape, 0 when it does not say. */
+        private fun heightOf(
+            manager: AppWidgetManager,
+            id: Int,
+        ): Int = manager.getAppWidgetOptions(id)?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) ?: 0
+
+        /** Height (dp) of the widget's content without its margins, with or without the second line of text. */
+        private fun contentHeight(
+            context: Context,
+            line: Boolean,
+        ): Float {
+            val font = context.resources.configuration.fontScale
+            return maxOf(44f, 28f * LINE * font) + KEYS + (if (line) 4f + 20f * LINE * font else 0f)
+        }
+
+        /** The keys' row, a line of text (times its size), and the margins: usual, then for a low widget. */
+        private const val KEYS = 76f
+        private const val LINE = 1.35f
+        private const val MARGIN = 16f
+        private const val LOW_MARGIN = 6f
 
         /** Before the service ever ran, show the last frequency saved. */
         private fun withStore(
@@ -47,59 +78,36 @@ class RadioWidget : AppWidgetProvider() {
             return s.copy(frequency = store.frequency, presets = store.presets)
         }
 
-        private fun luminance(argb: Int): Double {
-            val r = (argb shr 16 and 0xFF) / 255.0
-            val g = (argb shr 8 and 0xFF) / 255.0
-            val b = (argb and 0xFF) / 255.0
-            return 0.299 * r + 0.587 * g + 0.114 * b
-        }
-
         private fun views(
             context: Context,
             s: RadioState,
+            height: Int,
         ): RemoteViews {
+            // The same colours as the app's screens: light / dark and accent of LibreHU Launcher.
             val (dark, launcherAccent) = ThemeFollower.current(context)
-            // Retro style of the launcher: its display's colours (read along with the theme above).
-            val retro = RetroLook.widget(dark)
-            val text = retro?.text ?: if (dark) 0xFFE8EAED.toInt() else 0xFF202124.toInt()
-            val dim = retro?.textDim ?: if (dark) 0xFF9AA0A6.toInt() else 0xFF5F6368.toInt()
-            // Accent of LibreHU Launcher, else the default blue; icon on it black or white by its brightness.
-            val accent =
-                if (retro != null) {
-                    retro.accent
-                } else if (launcherAccent != 0) {
-                    launcherAccent
-                } else if (dark) {
-                    0xFF8AB4F8.toInt()
-                } else {
-                    0xFF1A73E8.toInt()
-                }
-            val onAccent = retro?.onAccent ?: if (luminance(accent) > 0.5) 0xFF202124.toInt() else 0xFFFFFFFF.toInt()
-            return SegmentViews(context, R.layout.widget_radio, RetroLook.segment).apply {
-                if (retro != null) {
-                    setInt(R.id.widget_root, "setBackgroundColor", retro.surface)
-                } else {
-                    setInt(
-                        R.id.widget_root,
-                        "setBackgroundResource",
-                        if (dark) R.drawable.widget_background else R.drawable.widget_background_light,
-                    )
-                }
+            val colors = appScheme(context, dark, launcherAccent)
+            val text = colors.onSurface.toArgb()
+            val accent = colors.primary.toArgb()
+            return RemoteViews(context.packageName, R.layout.widget_radio).apply {
+                // A low widget: first without its second line, then with small margins. The keys are never squeezed.
+                val line = height <= 0 || height >= contentHeight(context, true) + 2 * MARGIN
+                val low = !line && height < contentHeight(context, false) + 2 * MARGIN
+                setViewVisibility(R.id.widget_text, if (line) View.VISIBLE else View.GONE)
+                val density = context.resources.displayMetrics.density
+                val side = (MARGIN * density).toInt()
+                val edge = ((if (low) LOW_MARGIN else MARGIN) * density).toInt()
+                setViewPadding(R.id.widget_content, side, edge, side, edge)
+                // Backgrounds are pictures under the content: RemoteViews can only tint a background from Android 12.
+                setInt(R.id.widget_background, "setColorFilter", colors.surfaceContainer.toArgb())
+                setInt(R.id.widget_previous_disc, "setColorFilter", colors.secondaryContainer.toArgb())
+                setInt(R.id.widget_next_disc, "setColorFilter", colors.secondaryContainer.toArgb())
                 setTextColor(R.id.widget_title, text)
                 setTextColor(R.id.widget_frequency, text)
-                setTextColor(R.id.widget_text, dim)
-                if (retro != null) {
-                    setInt(R.id.widget_previous, "setBackgroundColor", retro.surfaceHigh)
-                    setInt(R.id.widget_next, "setBackgroundColor", retro.surfaceHigh)
-                } else {
-                    val button = if (dark) R.drawable.widget_button else R.drawable.widget_button_light
-                    setInt(R.id.widget_previous, "setBackgroundResource", button)
-                    setInt(R.id.widget_next, "setBackgroundResource", button)
-                }
-                setInt(R.id.widget_previous, "setColorFilter", text)
-                setInt(R.id.widget_next, "setColorFilter", text)
+                setTextColor(R.id.widget_text, colors.onSurfaceVariant.toArgb())
+                setInt(R.id.widget_previous, "setColorFilter", colors.onSecondaryContainer.toArgb())
+                setInt(R.id.widget_next, "setColorFilter", colors.onSecondaryContainer.toArgb())
                 setInt(R.id.widget_toggle_disc, "setColorFilter", accent)
-                setInt(R.id.widget_toggle, "setColorFilter", onAccent)
+                setInt(R.id.widget_toggle, "setColorFilter", colors.onPrimary.toArgb())
                 // Internet or DAB station: no frequency, the source is named instead.
                 setTextViewText(
                     R.id.widget_frequency,

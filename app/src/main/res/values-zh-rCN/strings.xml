@@ -87,7 +87,7 @@
     <string name="set_server_list">列出服务器</string>
     <string name="set_server_loading">正在加载…</string>
     <string name="set_server_list_failed">无法获取服务器列表（没有网络？）。</string>
-    <string name="set_server_custom">其他服务器（Radio Browser API 网址）</string>
+    <string name="set_server_custom">其他服务器</string>
     <string name="set_server_current">使用的地址：%1$s</string>
     <string name="set_country">电台所在国家</string>
     <string name="set_country_auto">设备（%1$s）</string>
@@ -173,7 +173,7 @@
         <item>紧急广播</item>
     </string-array>
     <string name="logo_title">%1$s MHz 的标志</string>
-    <string name="logo_hint">根据 RDS 名称在 Radio Browser 或已下载的库中找到。您也可以为此频率选择一张图片。</string>
+    <string name="logo_hint">根据 RDS 名称在 Radio Browser 或已下载的库中找到。</string>
     <string name="logo_pick">选择图片…</string>
     <string name="logo_auto">自动标志</string>
     <string name="set_log">日志</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">导出日志</string>
     <string name="set_log_done">日志已保存</string>
     <string name="set_log_failed">日志未保存</string>
-    <string name="car_setup">设置</string>
-    <string name="fm_manual">手动</string>
-    <string name="fm_station_list">电台列表</string>
-    <string name="fm_update_list">更新电台列表</string>
-    <string name="fm_stop_search">停止搜索</string>
-    <string name="fm_searching">正在搜索电台… %1$s MHz</string>
-    <string name="fm_frequencies">频率</string>
-    <string name="fm_presets">预设</string>
-    <string name="fm_store_preset">保存电台</string>
-    <string name="fm_remove_preset">从预设中移除</string>
-    <string name="fm_no_presets">还没有预设：选项 → 保存电台。</string>
     <string name="source_fm">FM</string>
     <string name="source_web">网络</string>
     <string name="web_radio">网络电台</string>
     <string name="web_connecting">正在连接…</string>
     <string name="web_reconnecting">连接中断，正在重新连接…</string>
     <string name="web_none">没有网络电台</string>
-    <string name="web_empty_hint">用 + 添加电台（流地址、M3U 或 PLS 链接），或导入 M3U / PLS 文件。</string>
     <string name="web_stations">网络电台</string>
     <string name="web_add">添加电台</string>
     <string name="web_import">导入 M3U / PLS 文件</string>
-    <string name="web_no_stations">还没有网络电台：+ 按地址添加，文件按钮导入 M3U 或 PLS 播放列表。</string>
     <string name="web_remove">移除</string>
     <string name="web_remove_confirm">从列表中移除此电台？</string>
     <string name="web_add_hint">流地址，或 M3U / PLS 播放列表的地址（电台的“收听”链接）。</string>
@@ -238,19 +225,9 @@
     <string name="set_web_quality_hint">当电台有多个流时：最佳音质（FLAC，其次是码率最高的 AAC / MP3）或最省流量（码率最低，至少 48 kbit/s）。128 kbit/s 每小时约 58 MB，320 kbit/s 约 144 MB。</string>
     <string name="set_web_suggest">推荐 FM 电台的网络流</string>
     <string name="set_web_suggest_hint">当 FM 上收听的电台在网络上也有且网络可用时，FM 界面会建议切换到其网络流（点按一下）。会把 RDS 名称和国家发送给 Radio Browser 来查找它。</string>
-    <string name="web_add_short">添加</string>
-    <string name="web_import_short">导入</string>
-    <string name="web_logo">标志</string>
     <string name="web_logo_title">%s 的标志</string>
-    <string name="web_playing">正在播放</string>
-    <string name="web_catalog_update">更新</string>
-    <string name="web_catalog_loading_short">正在下载…</string>
     <string name="web_source">来源</string>
     <string name="web_country">国家</string>
-    <string name="web_back">返回</string>
-    <string name="web_region_other">其他地区（%d）</string>
-    <string name="web_genre_other">其他类型（%d）</string>
-    <string name="web_country_other">其他国家（%d）</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ 收音机</string>
     <string name="dab_no_dongle">请插入 DAB+ USB 接收器</string>
@@ -264,10 +241,6 @@
     <string name="dab_weak">信号弱</string>
     <string name="dab_unplayable">无法播放此电台</string>
     <string name="dab_no_stations">还没有 DAB+ 电台：请扫描波段（⟳）</string>
-    <string name="dab_scan_short">扫描</string>
-    <string name="dab_favourite_short">收藏</string>
-    <string name="dab_favourite_add">添加到收藏</string>
-    <string name="dab_favourite_remove">从收藏中移除</string>
     <string name="info_title">关于</string>
     <string name="info_version">版本 %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -281,15 +254,14 @@
     <string name="info_others_hint">点按一项查看其许可证。</string>
     <string name="info_close">关闭</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">返回</string>
-    <string name="kit_options">选项</string>
     <string name="kit_on">开</string>
     <string name="kit_off">关</string>
-    <string name="kit_page">第 %1$d 页，共 %2$d 页</string>
     <string name="menu">菜单</string>
-    <string name="search_hint">搜索设置或菜单</string>
+    <string name="search_hint">搜索设置</string>
     <string name="search_clear">清除</string>
     <string name="search_empty">未找到任何内容</string>
     <string name="mic_reason">收音机声音经由应用播放：Android 需要麦克风权限。不会录制任何内容。</string>
     <string name="mic_allow">允许使用麦克风</string>
+    <string name="ui_more">更多详情</string>
+    <string name="ui_less">收起详情</string>
 </resources>

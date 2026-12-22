@@ -87,7 +87,7 @@
     <string name="set_server_list">Daftar server</string>
     <string name="set_server_loading">Memuat…</string>
     <string name="set_server_list_failed">Daftar server tidak tersedia (tidak ada jaringan?).</string>
-    <string name="set_server_custom">Server lain (URL API Radio Browser)</string>
+    <string name="set_server_custom">Server lain</string>
     <string name="set_server_current">Alamat yang dipakai: %1$s</string>
     <string name="set_country">Negara stasiun</string>
     <string name="set_country_auto">Perangkat (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Darurat</item>
     </string-array>
     <string name="logo_title">Logo untuk %1$s MHz</string>
-    <string name="logo_hint">Ditemukan dari nama RDS di Radio Browser atau di pustaka yang diunduh. Anda bisa memilih gambar untuk frekuensi ini sebagai gantinya.</string>
+    <string name="logo_hint">Ditemukan dari nama RDS di Radio Browser atau di pustaka yang diunduh.</string>
     <string name="logo_pick">Pilih gambar…</string>
     <string name="logo_auto">Logo otomatis</string>
     <string name="set_log">Log</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Ekspor log</string>
     <string name="set_log_done">Log disimpan</string>
     <string name="set_log_failed">Log tidak disimpan</string>
-    <string name="car_setup">Setelan</string>
-    <string name="fm_manual">Manual</string>
-    <string name="fm_station_list">Daftar stasiun</string>
-    <string name="fm_update_list">Perbarui daftar stasiun</string>
-    <string name="fm_stop_search">Hentikan pencarian</string>
-    <string name="fm_searching">Mencari stasiun radio… %1$s MHz</string>
-    <string name="fm_frequencies">Frekuensi</string>
-    <string name="fm_presets">Preset</string>
-    <string name="fm_store_preset">Simpan stasiun</string>
-    <string name="fm_remove_preset">Hapus dari preset</string>
-    <string name="fm_no_presets">Belum ada preset: Opsi → Simpan stasiun.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
     <string name="web_radio">Radio internet</string>
     <string name="web_connecting">Menghubungkan…</string>
     <string name="web_reconnecting">Koneksi terputus, menghubungkan ulang…</string>
     <string name="web_none">Tidak ada stasiun internet</string>
-    <string name="web_empty_hint">Tambahkan stasiun dengan + (alamat streaming, tautan M3U atau PLS) atau impor file M3U / PLS.</string>
     <string name="web_stations">Stasiun internet</string>
     <string name="web_add">Tambah stasiun</string>
     <string name="web_import">Impor file M3U / PLS</string>
-    <string name="web_no_stations">Belum ada stasiun internet: + menambahkan stasiun dari alamatnya, tombol file mengimpor playlist M3U atau PLS.</string>
     <string name="web_remove">Hapus</string>
     <string name="web_remove_confirm">Hapus stasiun ini dari daftar?</string>
     <string name="web_add_hint">Alamat streaming, atau alamat playlist M3U / PLS (tautan \"dengarkan\" stasiun).</string>
@@ -238,19 +225,9 @@
     <string name="set_web_quality_hint">Saat stasiun punya beberapa streaming: suara terbaik (FLAC, lalu AAC / MP3 dengan bitrate tertinggi) atau data paling sedikit (bitrate terendah, minimal 48 kbit/s). 128 kbit/s memakai sekitar 58 MB per jam, 320 kbit/s sekitar 144 MB.</string>
     <string name="set_web_suggest">Sarankan streaming internet stasiun FM</string>
     <string name="set_web_suggest_hint">Saat stasiun yang didengar di FM juga ada di internet dan internet tersedia, layar FM menawarkan beralih ke streamingnya (satu ketukan). Nama RDS dan negara dikirim ke Radio Browser untuk menemukannya.</string>
-    <string name="web_add_short">Tambah</string>
-    <string name="web_import_short">Impor</string>
-    <string name="web_logo">Logo</string>
     <string name="web_logo_title">Logo untuk %s</string>
-    <string name="web_playing">Sedang diputar</string>
-    <string name="web_catalog_update">Perbarui</string>
-    <string name="web_catalog_loading_short">Mengunduh…</string>
     <string name="web_source">Sumber</string>
     <string name="web_country">Negara</string>
-    <string name="web_back">Kembali</string>
-    <string name="web_region_other">Wilayah lain (%d)</string>
-    <string name="web_genre_other">Genre lain (%d)</string>
-    <string name="web_country_other">Negara lain (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Colokkan dongle USB DAB+</string>
@@ -264,10 +241,6 @@
     <string name="dab_weak">Sinyal lemah</string>
     <string name="dab_unplayable">Stasiun ini tidak dapat diputar</string>
     <string name="dab_no_stations">Belum ada stasiun DAB+: pindai pita (⟳)</string>
-    <string name="dab_scan_short">Pindai</string>
-    <string name="dab_favourite_short">Favorit</string>
-    <string name="dab_favourite_add">Tambahkan ke favorit</string>
-    <string name="dab_favourite_remove">Hapus dari favorit</string>
     <string name="info_title">Info</string>
     <string name="info_version">Versi %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -281,15 +254,14 @@
     <string name="info_others_hint">Ketuk salah satu untuk membaca lisensinya.</string>
     <string name="info_close">Tutup</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Kembali</string>
-    <string name="kit_options">Opsi</string>
     <string name="kit_on">NYALA</string>
     <string name="kit_off">MATI</string>
-    <string name="kit_page">Halaman %1$d dari %2$d</string>
     <string name="menu">Menu</string>
-    <string name="search_hint">Cari setelan atau menu</string>
+    <string name="search_hint">Cari setelan</string>
     <string name="search_clear">Hapus</string>
     <string name="search_empty">Tidak ditemukan</string>
     <string name="mic_reason">Suara radio melewati aplikasi: Android meminta akses mikrofon. Tidak ada yang direkam.</string>
     <string name="mic_allow">Izinkan mikrofon</string>
+    <string name="ui_more">Detail lainnya</string>
+    <string name="ui_less">Lebih sedikit detail</string>
 </resources>
