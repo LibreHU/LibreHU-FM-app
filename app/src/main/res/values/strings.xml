@@ -206,18 +206,13 @@
     </plurals>
     <string name="web_catalog">Catalogue</string>
     <string name="web_region">Region</string>
-    <string name="web_region_all">All regions</string>
+    <string name="web_region_all">All</string>
     <string name="web_region_none">National / no region</string>
     <string name="web_genre">Genre</string>
-    <string name="web_genre_all">All genres</string>
-    <string name="web_region_any">All</string>
-    <string name="web_genre_any">All</string>
-    <string name="web_search">Search a station</string>
+    <string name="web_genre_all">All</string>
     <string name="web_catalog_refresh">Download the list again</string>
     <string name="web_catalog_loading">Downloading the station list (Radio Browser)…</string>
     <string name="web_catalog_failed">List not available: no internet, or Radio Browser server not reachable (Settings → Logos → server).</string>
-    <string name="web_catalog_count">%1$d stations · %2$s · Radio Browser (community list)</string>
-    <string name="web_streams">%d streams</string>
     <string name="web_save">Save</string>
     <string name="web_back_to_fm">Back to FM %s</string>
     <string name="web_offer">Also on the internet: listen to its stream</string>
@@ -267,4 +262,11 @@
     <string name="mic_allow">Allow the microphone</string>
     <string name="ui_more">More details</string>
     <string name="ui_less">Fewer details</string>
+    <string name="web_mine">My stations</string>
+    <string name="web_recent">Recently played</string>
+    <string name="web_filters">Filters</string>
+    <string name="web_filters_clear">Show all stations</string>
+    <string name="web_search_all">Name, genre or region</string>
+    <string name="web_none_found">No station found</string>
+    <string name="web_list_date">Radio Browser list of %s</string>
 </resources>

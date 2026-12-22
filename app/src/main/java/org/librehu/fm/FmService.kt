@@ -31,6 +31,7 @@ import io.github.jvspier.dabplay.data.Snapshot
 import io.github.jvspier.dabplay.engine.EngineState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -53,9 +54,11 @@ import org.librehu.fm.dab.dabLine
 import org.librehu.fm.dab.serviceKey
 import org.librehu.fm.headunit.HeadUnitBridge
 import org.librehu.fm.web.CatalogStore
+import org.librehu.fm.web.Catalogs
 import org.librehu.fm.web.WebCatalog
 import org.librehu.fm.web.WebLogos
 import org.librehu.fm.web.WebPlayer
+import org.librehu.fm.web.WebQueue
 import org.librehu.fm.web.WebStation
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -129,6 +132,7 @@ class FmService : Service() {
         dab.announcements = settings.value.trafficAnnouncements
         dab.antennaPower = settings.value.dabAntennaPower
         val webStations = store.webStations
+        val webRecent = store.webRecent
         _state.update {
             it.copy(
                 available = FmNative.loadError == null,
@@ -138,7 +142,8 @@ class FmService : Service() {
                 stations = store.stations,
                 source = store.source,
                 webStations = webStations,
-                web = webStations.firstOrNull { st -> st.id == store.webCurrent } ?: webStations.firstOrNull(),
+                webRecent = webRecent,
+                web = (webStations + webRecent).let { l -> l.firstOrNull { st -> st.id == store.webCurrent } ?: l.firstOrNull() },
             )
         }
         web = WebPlayer(this, userAgent(), ::onWebStatus)
@@ -340,6 +345,8 @@ class FmService : Service() {
                 val given = intent.getStringExtra(EXTRA_STATION_JSON)?.let { runCatching { WebStation.fromJson(org.json.JSONObject(it)) }.getOrNull() }
                 val st = given ?: state.value.webStations.firstOrNull { it.id == id } ?: state.value.web
                 val fromFm = intent.getIntExtra(EXTRA_FROM_FM, 0)
+                // One of the saved stations (screen, launcher): next / previous go through the saved ones.
+                if (given == null && id != null) webQueue = emptyList()
                 if (st != null) playWeb(st, fromFm)
             }
 
@@ -547,6 +554,7 @@ class FmService : Service() {
         _state.update {
             it.copy(web = st, webWanted = true, webTitle = if (it.web?.id == st.id) it.webTitle else "", error = "", webFromFm = fromFm)
         }
+        rememberHeard(st)
         if (st.rbUuid.isNotBlank()) {
             val server = settings.value.serverUrl
             scope.launch(Dispatchers.IO) { runCatching { catalog.countClick(server, st.rbUuid) } }
@@ -588,14 +596,27 @@ class FmService : Service() {
         if (!w.wanted && state.value.source == Source.WEB && !standby) stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
-    /** Next / previous internet station, in the list order (wraps around). */
+    /** Next / previous internet station, in the list it was started from (catalogue or saved stations). */
     private fun nextWeb(forward: Boolean) {
         val s = state.value
-        val list = s.webStations
-        if (list.isEmpty()) return
-        val i = list.indexOfFirst { it.id == s.web?.id }
-        val target = if (i < 0) list.first() else list[(i + if (forward) 1 else list.size - 1) % list.size]
-        playWeb(target)
+        WebQueue.step(s.webStations, webQueue, s.web, forward)?.let { playWeb(it) }
+    }
+
+    private var heardJob: Job? = null
+
+    /** A station that is not saved, listened to for a while (not one passed by with next): among the recent ones. */
+    private fun rememberHeard(st: WebStation) {
+        heardJob?.cancel()
+        heardJob =
+            scope.launch {
+                delay(HEARD_MS)
+                val s = state.value
+                if (s.web?.id != st.id || !s.webWanted) return@launch
+                val recent = WebQueue.recent(s.webRecent, st, s.webStations)
+                if (recent == s.webRecent) return@launch
+                store.webRecent = recent
+                _state.update { it.copy(webRecent = recent) }
+            }
     }
 
     /**
@@ -607,7 +628,7 @@ class FmService : Service() {
         quality: WebQuality,
     ): WebStation? {
         val set = settings.value
-        val kept = catalog.cached(set.countryCode)?.first
+        val kept = Catalogs.kept(this, set.countryCode)?.stations
         val candidates =
             kept ?: StationLogos.queries(name).flatMap { q ->
                 runCatching { catalog.search(set.serverUrl, set.countryCode, q) }.getOrDefault(emptyList())
@@ -1442,6 +1463,9 @@ class FmService : Service() {
         private const val RDS_POLL_MS = 200L
         private const val DUCK_VOLUME = 0.3f
         private const val LOGO_NAME_STABLE_MS = 3000L
+
+        /** An internet station listened to this long counts as heard. */
+        private const val HEARD_MS = 20_000L
         private const val FM_PRESTOP_CLEARS = 8
         private const val SIGNAL_POLL_MS = 1000L
         private const val TA_MAX_MS = 10 * 60_000L
@@ -1508,11 +1532,12 @@ class FmService : Service() {
         fun removeWebStation(
             context: Context,
             id: String,
+            keepLogo: Boolean = false,
         ) {
             val store = RadioStore(context)
             val list = store.webStations.filterNot { it.id == id }
             store.webStations = list
-            Thread({ WebLogos.forget(context.applicationContext, id) }, "web-logo").start()
+            if (!keepLogo) Thread({ WebLogos.forget(context.applicationContext, id) }, "web-logo").start()
             _state.update { it.copy(webStations = list, web = if (it.web?.id == id && !it.webWanted) list.firstOrNull() else it.web) }
         }
 
@@ -1531,12 +1556,21 @@ class FmService : Service() {
             context.startForegroundService(Intent(context, FmService::class.java).setAction(ACTION_PLAY_DAB).putExtra(EXTRA_STATION, key))
         }
 
-        /** Plays a station that may not be saved (catalogue, offer of an FM station's stream from [fromFm]). */
+        /** The list the station was started from (catalogue as it was shown): next / previous go through it. */
+        @Volatile
+        private var webQueue: List<WebStation> = emptyList()
+
+        /**
+         * Plays a station that may not be saved (catalogue, offer of an FM station's stream from [fromFm]); [queue]:
+         * the list it was touched in, null to keep the one in use.
+         */
         fun playWebStation(
             context: Context,
             st: WebStation,
             fromFm: Int = 0,
+            queue: List<WebStation>? = null,
         ) {
+            if (queue != null) webQueue = queue
             context.startForegroundService(
                 Intent(context, FmService::class.java)
                     .setAction(ACTION_PLAY_WEB)

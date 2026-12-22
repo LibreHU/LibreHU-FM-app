@@ -97,17 +97,17 @@ appli joue la FM ou une station internet, une seule à la fois, derrière la mê
 touches du volant, widget, notification, LibreHU EasySource).
 
 Pensé pour la voiture : sélecteurs, touches d'icône, filtres du catalogue, lignes, propositions et
-touches des fenêtres font au moins **76 dp**, la taille tactile minimale de Google pour un écran de voiture
-([Design for Driving, Sizing](https://developers.google.com/cars/design/android-auto/design-system/sizing)) ; noms des
-tuiles sur deux lignes, coupés après un trait d'union mais jamais au milieu d'un mot. Rendus vérifiés avec Paparazzi en
-1280×720 (avec et sans barres système) et 1024×600 ; pas encore essayé sur l'autoradio.
+touches des fenêtres se touchent sur au moins **76 dp**, la taille minimale de Google pour un écran de voiture
+([Design for Driving, Sizing](https://developers.google.com/cars/design/android-auto/design-system/sizing)). Rendus
+vérifiés (Compose sur la JVM) en 1280×720, 1024×600 et sur un téléphone de 360 dp, avec la police normale et à 130 % ;
+pas encore essayé sur l'autoradio.
 
 | | |
 |---|---|
 | ![Radio internet](docs/screenshots/internet.png)<br>Radio internet | ![Catalogue](docs/screenshots/internet-catalog.png)<br>Catalogue |
 
-Captures rendues par Paparazzi (Compose sur la JVM, 1280×720, 160 dpi, en français) avec des données d'exemple et la
-liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas encore refaites par l'action Screenshots.
+Captures rendues le 22/12/2026 (Compose sur la JVM, 1280×720, 160 dpi, en français) avec la liste française de Radio
+Browser ; logos des stations désactivés pour la capture.
 
 - **Lecteur** : [Media3 ExoPlayer](https://developer.android.com/media/media3/exoplayer/supported-formats) (MP3, AAC /
   HE-AAC, Opus, Vorbis, FLAC, flux HLS). Le titre envoyé par le flux (métadonnées ICY des serveurs SHOUTcast / Icecast,
@@ -117,27 +117,35 @@ liste française de Radio Browser du 02/11/2026 (refaites le 03/11/2026) ; pas e
   demandée, et **tout de suite quand le réseau revient** (réseau validé par Android). Focus audio géré par le lecteur
   (pause pendant un appel, volume baissé pendant un guidage). Les titres envoyés par le flux vont dans les **Titres
   entendus** (Paramètres), avec le nom de la station.
-- **Ajouter à la main** (onglet *Stations internet*) : **+** = adresse du flux, ou d'une liste **M3U / M3U étendu /
+- **Mes radios** : les stations enregistrées, en grandes touches avec leur logo, puis **Écoutées récemment** (les 10
+  dernières écoutées plus de 20 s sans être enregistrées).
+- **Ajouter à la main** (en bas de *Mes radios*) : **Ajouter une station** = adresse du flux, ou d'une liste **M3U / M3U étendu /
   PLS** (le lien « écouter » d'une station), lue à chaque lecture (une station qui change de serveur garde le même lien) ;
-  bouton fichier = **import d'un fichier M3U ou PLS** (clé USB, mémoire interne) : chaque station du fichier est
+  **Importer** = fichier M3U ou PLS (clé USB, mémoire interne) : chaque station du fichier est
   ajoutée, avec le nom de `#EXTINF` ou `TitleN`. Un `.m3u8` qui est un flux HLS (`#EXT-X-`) est joué comme tel. Appui
   long sur une station : la retirer. Flux `http://` acceptés (beaucoup de radios n'ont pas de https). **Logo** : celui
   du catalogue, ou une image de l'autoradio choisie pour la station (toucher le logo), comme pour la FM ; retour au logo automatique au même endroit.
-- **Catalogue** (onglet *Catalogue*) : la liste de [Radio Browser](https://www.radio-browser.info) (base communautaire,
-  déjà utilisée pour les logos) du pays des réglages, téléchargée en une fois (environ 4 Mo pour la France) et gardée
-  une semaine (bouton Actualiser), utilisable hors ligne ensuite :
-  - **choix en grandes tuiles** (pays, région, genre), à la place de la liste, pensé pour un écran de voiture : un
-    toucher sur la touche du filtre ouvre une grille, un toucher choisit. Régions : « Toutes », les régions d'au moins
-    5 stations (19 pour la France : tout tient sur un écran), « Nationales / sans région », puis « Autres régions »
-    (les petites, de A à Z). Genres : les 21 plus utilisés, puis « Autres genres ». **Pays** : celui de l'autoradio
-    en premier, puis par nombre de stations, puis « Autres pays » ; ce choix ne change pas la bande FM (réglage à part
-    du pays de la FM) ;
+- **Catalogue** (ouvert d'office tant que rien n'est enregistré) : la liste de
+  [Radio Browser](https://www.radio-browser.info) (base communautaire, déjà utilisée pour les logos) du pays des réglages,
+  les plus écoutées en premier.
+  - **Gardée sur l'autoradio** : téléchargée en une fois (environ 4 Mo pour la France), rangée dans un fichier compact
+    (environ 0,7 Mo), puis affichée tout de suite à chaque ouverture, même sans internet. Au bout d'une semaine, elle est
+    téléchargée à nouveau en arrière-plan pendant que l'ancienne reste à l'écran ; bouton Actualiser dans les filtres. Les logos des
+    listes sont gardés aussi (800 au plus).
+  - **Une seule recherche** : nom, genre ou région, sans se soucier des accents (« jazz bretagne »). Les noms passent
+    avant les genres et les régions.
+  - **Filtres** (la touche à droite de la recherche) : genre, région, pays. Repliés, ils laissent la place aux stations, et une ligne rappelle
+    le choix avec la touche qui l'enlève. Le pays du catalogue ne change pas la bande FM.
+  - **Le retour est immédiat** : même onglet, mêmes filtres, même endroit de la liste tant que l'appli tourne.
+  - **Précédent / suivant** (écran, volant) suivent la liste où la station a été choisie : le catalogue tel qu'il était
+    affiché, sinon les stations enregistrées ;
   - **par région** : champ « state » de Radio Browser, écritures fusionnées (« Ile de France » = « Île-de-France ») ;
     le pays lui-même, « Europe » et les stations sans région sont rangés dans **Nationales / sans région**. Relevé du
     02/11/2026 : une station française sur cinq seulement a une région (760 sur 3 547) ; les grands réseaux nationaux
     n'en ont pas. La liste étant communautaire, une région manquante se corrige sur radio-browser.info ;
-  - **par genre** (étiquettes de Radio Browser, celles d'au moins 3 stations : jazz, rock, news… et réseaux) et par
-    **nom** ;
+  - **par genre** : étiquettes de Radio Browser, les 60 plus utilisées d'au moins 3 stations (jazz, rock, news… et réseaux) ;
+    celles qui ne disent pas un genre (pays, « webradio », codec) sont laissées de côté, les doublons réunis
+    (« 80's » = « 80s ») ;
   - **une ligne par station** : ses différents flux (France Inter en a 8 : AAC 192, MP3 128…) sont regroupés et celui
     joué suit le réglage de **qualité** ; un toucher joue, l'étoile enregistre. L'appli signale chaque lecture à Radio
     Browser (`json/url/<id>`, demandé par sa documentation pour classer les stations).

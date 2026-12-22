@@ -203,18 +203,13 @@
     </plurals>
     <string name="web_catalog">目錄</string>
     <string name="web_region">地區</string>
-    <string name="web_region_all">所有地區</string>
+    <string name="web_region_all">全部</string>
     <string name="web_region_none">全國 / 無地區</string>
     <string name="web_genre">類型</string>
-    <string name="web_genre_all">所有類型</string>
-    <string name="web_region_any">全部</string>
-    <string name="web_genre_any">全部</string>
-    <string name="web_search">搜尋電台</string>
+    <string name="web_genre_all">全部</string>
     <string name="web_catalog_refresh">重新下載清單</string>
     <string name="web_catalog_loading">正在下載電台清單（Radio Browser）…</string>
     <string name="web_catalog_failed">無法取得清單：沒有網路，或無法連上 Radio Browser 伺服器（設定 → 標誌 → 伺服器）。</string>
-    <string name="web_catalog_count">%1$d 個電台 · %2$s · Radio Browser（社群清單）</string>
-    <string name="web_streams">%d 個串流</string>
     <string name="web_save">儲存</string>
     <string name="web_back_to_fm">返回 FM %s</string>
     <string name="web_offer">網路上也有：收聽串流</string>
@@ -264,4 +259,11 @@
     <string name="mic_allow">允許使用麥克風</string>
     <string name="ui_more">更多詳細資訊</string>
     <string name="ui_less">收合詳細資訊</string>
+    <string name="web_mine">我的電台</string>
+    <string name="web_recent">最近收聽</string>
+    <string name="web_filters">篩選</string>
+    <string name="web_filters_clear">顯示所有電台</string>
+    <string name="web_search_all">名稱、類型或地區</string>
+    <string name="web_none_found">找不到電台</string>
+    <string name="web_list_date">Radio Browser 清單（%s）</string>
 </resources>

@@ -203,18 +203,13 @@
     </plurals>
     <string name="web_catalog">Danh mục</string>
     <string name="web_region">Khu vực</string>
-    <string name="web_region_all">Tất cả khu vực</string>
+    <string name="web_region_all">Tất cả</string>
     <string name="web_region_none">Toàn quốc / không có khu vực</string>
     <string name="web_genre">Thể loại</string>
-    <string name="web_genre_all">Tất cả thể loại</string>
-    <string name="web_region_any">Tất cả</string>
-    <string name="web_genre_any">Tất cả</string>
-    <string name="web_search">Tìm đài</string>
+    <string name="web_genre_all">Tất cả</string>
     <string name="web_catalog_refresh">Tải lại danh sách</string>
     <string name="web_catalog_loading">Đang tải danh sách đài (Radio Browser)…</string>
     <string name="web_catalog_failed">Không có danh sách: không có Internet hoặc không kết nối được máy chủ Radio Browser (Cài đặt → Logo → máy chủ).</string>
-    <string name="web_catalog_count">%1$d đài · %2$s · Radio Browser (danh sách cộng đồng)</string>
-    <string name="web_streams">%d luồng</string>
     <string name="web_save">Lưu</string>
     <string name="web_back_to_fm">Quay lại FM %s</string>
     <string name="web_offer">Cũng có trên Internet: nghe luồng</string>
@@ -264,4 +259,11 @@
     <string name="mic_allow">Cho phép micrô</string>
     <string name="ui_more">Thêm chi tiết</string>
     <string name="ui_less">Ẩn chi tiết</string>
+    <string name="web_mine">Đài của tôi</string>
+    <string name="web_recent">Nghe gần đây</string>
+    <string name="web_filters">Bộ lọc</string>
+    <string name="web_filters_clear">Hiện tất cả các đài</string>
+    <string name="web_search_all">Tên, thể loại hoặc vùng</string>
+    <string name="web_none_found">Không tìm thấy đài nào</string>
+    <string name="web_list_date">Danh sách Radio Browser ngày %s</string>
 </resources>

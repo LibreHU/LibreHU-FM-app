@@ -302,6 +302,7 @@ object RadioBrowser {
 
     class Http(
         context: Context,
+        private val timeoutMs: Int = TIMEOUT_MS,
     ) {
         private val userAgent = "LibreHU-FM/${context.packageManager.getPackageInfo(context.packageName, 0).versionName}"
 
@@ -323,8 +324,8 @@ object RadioBrowser {
         ): ByteArray? =
             try {
                 val c = URL(url).openConnection() as HttpURLConnection
-                c.connectTimeout = TIMEOUT_MS
-                c.readTimeout = TIMEOUT_MS
+                c.connectTimeout = timeoutMs
+                c.readTimeout = timeoutMs
                 c.instanceFollowRedirects = true
                 c.setRequestProperty("User-Agent", userAgent)
                 val code = c.responseCode

@@ -204,18 +204,13 @@
     </plurals>
     <string name="web_catalog">Catálogo</string>
     <string name="web_region">Região</string>
-    <string name="web_region_all">Todas as regiões</string>
+    <string name="web_region_all">Todas</string>
     <string name="web_region_none">Nacional / sem região</string>
     <string name="web_genre">Gênero</string>
-    <string name="web_genre_all">Todos os gêneros</string>
-    <string name="web_region_any">Todas</string>
-    <string name="web_genre_any">Todos</string>
-    <string name="web_search">Buscar uma estação</string>
+    <string name="web_genre_all">Todos</string>
     <string name="web_catalog_refresh">Baixar a lista de novo</string>
     <string name="web_catalog_loading">Baixando a lista de estações (Radio Browser)…</string>
     <string name="web_catalog_failed">Lista indisponível: sem internet, ou servidor do Radio Browser inacessível (Configurações → Logos → servidor).</string>
-    <string name="web_catalog_count">%1$d estações · %2$s · Radio Browser (lista comunitária)</string>
-    <string name="web_streams">%d streams</string>
     <string name="web_save">Salvar</string>
     <string name="web_back_to_fm">Voltar para FM %s</string>
     <string name="web_offer">Também na internet: ouvir o stream</string>
@@ -265,4 +260,11 @@
     <string name="mic_allow">Permitir o microfone</string>
     <string name="ui_more">Mais detalhes</string>
     <string name="ui_less">Menos detalhes</string>
+    <string name="web_mine">Minhas rádios</string>
+    <string name="web_recent">Ouvidas recentemente</string>
+    <string name="web_filters">Filtros</string>
+    <string name="web_filters_clear">Mostrar todas as rádios</string>
+    <string name="web_search_all">Nome, gênero ou região</string>
+    <string name="web_none_found">Nenhuma rádio encontrada</string>
+    <string name="web_list_date">Lista do Radio Browser de %s</string>
 </resources>

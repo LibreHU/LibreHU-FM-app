@@ -8,15 +8,21 @@ import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,17 +30,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.librehu.fm.FmService
 import org.librehu.fm.R
@@ -42,16 +57,20 @@ import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioState
 import org.librehu.fm.Settings
 import org.librehu.fm.Source
+import org.librehu.fm.WebQuality
 import org.librehu.fm.web.CatalogEntry
+import org.librehu.fm.web.CatalogIndex
 import org.librehu.fm.web.CatalogRegion
 import org.librehu.fm.web.CatalogStation
 import org.librehu.fm.web.CatalogStore
+import org.librehu.fm.web.Catalogs
 import org.librehu.fm.web.Playlists
 import org.librehu.fm.web.WebCatalog
 import org.librehu.fm.web.WebLogos
 import org.librehu.fm.web.WebPlayer
 import org.librehu.fm.web.WebStation
 import java.util.Locale
+import org.librehu.fm.web.WebThumbs
 
 /*
  * What the internet radio's screens share: the windows (add a station, import a file, remove, choose a logo), the
@@ -153,12 +172,6 @@ internal val RadioState.webCanSave: Boolean get() = web != null && webStations.n
 /** Codec and bitrate of the stream played ("AAC 128 kbit/s"), from the stream itself; "" when unknown. */
 internal fun webAudio(s: RadioState): String =
     if (s.source != Source.WEB) "" else listOf(s.webCodec, if (s.webBitrate > 0) "${s.webBitrate} kbit/s" else "").filter { it.isNotBlank() }.joinToString(" ")
-
-/** Codec and bitrate announced for a station (catalogue, offer), "AAC 192". */
-internal fun stationAudio(
-    codec: String,
-    bitrate: Int,
-): String = listOf(codec.takeUnless { it.equals("UNKNOWN", true) }.orEmpty(), if (bitrate > 0) "$bitrate" else "").filter { it.isNotBlank() }.joinToString(" ")
 
 /** The line under the station name: connection, reconnection, song title, or off. */
 @Composable
@@ -299,160 +312,204 @@ private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
 
 // --- Catalogue -----------------------------------------------------------------------------------------------------
 
-/** The filter of the catalogue whose drop-down list is open (country, region, genre), NONE when closed. */
-internal enum class CatalogPick { NONE, COUNTRY, REGION, GENRE }
+/** The search and the filters a list was worked out for. */
+internal data class CatalogFor(
+    val index: CatalogIndex? = null,
+    val quality: WebQuality = WebQuality.BEST,
+    val region: String? = null,
+    val genre: String? = null,
+    val query: String = "",
+)
 
-/** The catalogue of a country, its filters and what they show; [menu] lists the choices of a filter. */
-internal class CatalogUi(
-    val settings: Settings,
-    /** Country of the list shown (ISO 3166 code) and its English name (Radio Browser writes it so as a region). */
-    val country: String,
-    val countryName: String,
-    val stations: List<CatalogStation>?,
-    val loading: Boolean,
-    val failed: Boolean,
-    val regions: List<CatalogRegion>,
-    val genres: List<Pair<String, Int>>,
-    val countries: List<Pair<String, Int>>,
-    val entries: List<CatalogEntry>,
-    val region: String?,
-    val genre: String?,
-    val query: String,
-    val pick: CatalogPick,
-    val setQuery: (String) -> Unit,
-    val refresh: () -> Unit,
-    val open: (CatalogPick) -> Unit,
-    val choose: (String?) -> Unit,
-) {
-    @Composable
-    fun regionLabel(): String =
-        when (region) {
-            null -> stringResource(R.string.web_region_all)
-            WebCatalog.NO_REGION -> stringResource(R.string.web_region_none)
-            else -> regions.firstOrNull { it.key == region }?.label ?: region
-        }
+/**
+ * What the user was looking at in the internet stations, kept while the app runs: coming back shows the same tab,
+ * filters, list and place at once.
+ */
+internal object CatalogBrowse {
+    /** The tab chosen; null until then (the catalogue when nothing is saved yet). */
+    var catalogTab by mutableStateOf<Boolean?>(null)
+    var filtersOpen by mutableStateOf(false)
+    var region by mutableStateOf<String?>(null)
+    var genre by mutableStateOf<String?>(null)
+    var query by mutableStateOf("")
 
-    @Composable
-    fun genreLabel(): String = genre ?: stringResource(R.string.web_genre_all)
+    /** The country the region and the genre belong to. */
+    var country = ""
 
-    /** The country in the user's language ("France", "États-Unis"). */
-    fun countryLabel(): String = countryDisplay(country)
+    /** The last list worked out, and what for. */
+    var shown by mutableStateOf(CatalogFor() to emptyList<CatalogEntry>())
+    var firstItem = 0
+    var firstOffset = 0
 
-    @Composable
-    fun countLine(): String =
-        when {
-            failed -> stringResource(R.string.web_catalog_failed)
-            stations == null -> stringResource(R.string.web_catalog_loading)
-            else -> stringResource(R.string.web_catalog_count, entries.size, countryLabel())
-        }
+    /** What the place in the list belongs to: the list and the filters unfolded or not. */
+    var place: Any? = null
 
-    /** Region of a station when it has one (shown under its name). */
-    fun regionOf(st: CatalogStation): String = if (WebCatalog.regionKey(st.state, countryName).isEmpty()) "" else st.state
+    val filtered: Boolean get() = region != null || genre != null
 
-    /**
-     * Every choice of [p] for its drop-down list (many choices go into a
-     * drop-down list): the order of the old grid's two pages in one list, with the number of stations.
-     */
-    @Composable
-    fun menu(p: CatalogPick): List<Pair<String?, String>> =
-        when (p) {
-            CatalogPick.REGION -> {
-                val big = regions.filter { it.count >= BIG_REGION }
-                val small = regions.filter { it.count < BIG_REGION }.sortedBy { it.label.lowercase(Locale.ROOT) }
-                listOf<Pair<String?, String>>(null to stringResource(R.string.web_region_all)) +
-                    big.map { it.key to "${it.label} (${it.count})" } +
-                    (WebCatalog.NO_REGION to stringResource(R.string.web_region_none)) +
-                    small.map { it.key to "${it.label} (${it.count})" }
-            }
-
-            CatalogPick.GENRE ->
-                listOf<Pair<String?, String>>(null to stringResource(R.string.web_genre_all)) + genres.map { it.first to "${it.first} (${it.second})" }
-
-            CatalogPick.COUNTRY -> {
-                val home = settings.countryCode
-                // The list of countries arrives when the menu opens: the one in use until then.
-                if (countries.isEmpty()) {
-                    listOf(country to countryLabel())
-                } else {
-                    countries.sortedByDescending { if (it.first == home) Int.MAX_VALUE else it.second }.map { it.first to "${countryDisplay(it.first)} (${it.second})" }
-                }
-            }
-
-            CatalogPick.NONE -> emptyList()
-        }
-
-    companion object {
-        private const val BIG_REGION = 5
-
-        fun countryDisplay(iso: String): String =
-            runCatching { Locale.Builder().setRegion(iso).build().displayCountry }.getOrNull()?.ifBlank { null } ?: iso
+    fun clearFilters() {
+        region = null
+        genre = null
     }
 }
 
+/** The list of a country as the screen shows it, and the choices of its filters. */
+internal class CatalogUi(
+    val country: String,
+    private val home: String,
+    private val index: CatalogIndex?,
+    private val countries: List<Pair<String, Int>>,
+    val shownFor: CatalogFor,
+    val entries: List<CatalogEntry>,
+    val loading: Boolean,
+    val failed: Boolean,
+    /** The settings allow the station logos to be downloaded. */
+    val logos: Boolean,
+    val refresh: () -> Unit,
+    val setCountry: (String) -> Unit,
+) {
+    /** There is a list (from the head unit or just downloaded). */
+    val kept: Boolean get() = index != null
+
+    /** [entries] are those of the list in use: none means that nothing matches. */
+    val ready: Boolean get() = index != null && shownFor.index === index
+
+    /** Region of a station when it has one (shown under its name). */
+    fun regionOf(st: CatalogStation): String = if (WebCatalog.regionKey(st.state, CatalogStore.englishName(country)).isEmpty()) "" else st.state
+
+    /** The filters in use: "Jazz · Bretagne". */
+    @Composable
+    fun filterLine(): String =
+        listOfNotNull(
+            CatalogBrowse.genre?.let(::genreDisplay),
+            CatalogBrowse.region?.let { key ->
+                if (key == WebCatalog.NO_REGION) stringResource(R.string.web_region_none) else index?.regions?.firstOrNull { it.key == key }?.label ?: key
+            },
+        ).joinToString(" · ")
+
+    /** "List of 22/12/2026", in the format of the user's language. */
+    @Composable
+    fun dateLine(): String =
+        index?.let { stringResource(R.string.web_list_date, DateFormat.getDateInstance(DateFormat.SHORT).format(Date(it.savedAt))) }.orEmpty()
+
+    @Composable
+    fun genreMenu(): List<Pair<String?, String>> {
+        val all = stringResource(R.string.web_genre_all)
+        return remember(index, all) { listOf<Pair<String?, String>>(null to all) + index?.genres.orEmpty().map { it.first to "${genreDisplay(it.first)} (${it.second})" } }
+    }
+
+    @Composable
+    fun regionMenu(): List<Pair<String?, String>> {
+        val all = stringResource(R.string.web_region_all)
+        val none = stringResource(R.string.web_region_none)
+        return remember(index, all, none) {
+            listOf<Pair<String?, String>>(null to all, WebCatalog.NO_REGION to none) + index?.regions.orEmpty().map { it.key to "${it.label} (${it.count})" }
+        }
+    }
+
+    /** The user's country first, then the ones with the most stations; the one in use until the list arrives. */
+    @Composable
+    fun countryMenu(): List<Pair<String, String>> =
+        remember(countries, country) {
+            if (countries.isEmpty()) {
+                listOf(country to countryDisplay(country))
+            } else {
+                countries.sortedByDescending { if (it.first == home) Int.MAX_VALUE else it.second }.map { it.first to "${countryDisplay(it.first)} (${it.second})" }
+            }
+        }
+}
+
+/** A country in the user's language ("France", "États-Unis"). */
+internal fun countryDisplay(iso: String): String =
+    runCatching { Locale.Builder().setRegion(iso).build().displayCountry }.getOrNull()?.ifBlank { null } ?: iso
+
+/** "jazz" → "Jazz" (the tags are written in lower case). */
+private fun genreDisplay(tag: String): String = tag.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+
 /**
- * Downloads the catalogue of the chosen country once a week (the kept copy is shown at once, and without network),
- * keeps the filters (country, region, genre, name) and works out the entries for the quality setting.
+ * The catalogue of the country of the settings ([Catalogs]: from the memory, the head unit or the network) and the
+ * stations that match the search and the filters of [CatalogBrowse], worked out off the main thread.
  */
 @Composable
-internal fun rememberCatalogUi(): CatalogUi {
+internal fun rememberCatalogUi(online: Boolean): CatalogUi {
     val context = LocalContext.current
     val settings by RadioSettings.get(context).collectAsStateWithLifecycle()
+    val state by Catalogs.state.collectAsStateWithLifecycle()
+    val browse = CatalogBrowse
     val country = settings.webCountryCode
-    val countryName = remember(country) { runCatching { Locale.Builder().setRegion(country).build().getDisplayCountry(Locale.ENGLISH) }.getOrDefault("") }
-    val store = remember { CatalogStore(context.applicationContext) }
-    var stations by remember(country) { mutableStateOf<List<CatalogStation>?>(null) }
+    val index = state.index.takeIf { state.country == country }
     var countries by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var refresh by remember { mutableIntStateOf(0) }
-    var region by rememberSaveable(country) { mutableStateOf<String?>(null) }
-    var genre by rememberSaveable(country) { mutableStateOf<String?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var pick by rememberSaveable { mutableStateOf(CatalogPick.NONE) }
 
-    LaunchedEffect(country, refresh) {
-        loading = true
-        failed = false
-        val kept = withContext(Dispatchers.IO) { store.cached(country) }
-        if (kept != null) stations = kept.first
-        if (kept == null || refresh > 0 || !store.isFresh(country)) {
-            val fresh = withContext(Dispatchers.IO) { store.download(settings.serverUrl, country) }
-            if (fresh != null) stations = fresh else failed = stations == null
+    // Again when the internet comes back: a list that could not be downloaded then is.
+    LaunchedEffect(country, online) {
+        if (browse.country != country) {
+            browse.clearFilters()
+            browse.country = country
         }
-        loading = false
+        Catalogs.open(context, settings.serverUrl, country)
     }
-    LaunchedEffect(pick) {
-        if (pick == CatalogPick.COUNTRY && countries.isEmpty()) countries = withContext(Dispatchers.IO) { store.countries(settings.serverUrl) }
+    LaunchedEffect(browse.filtersOpen, online) {
+        if (browse.filtersOpen && countries.isEmpty()) {
+            countries = withContext(Dispatchers.IO) { CatalogStore(context.applicationContext).countries(settings.serverUrl) }
+        }
     }
-
-    val list = stations.orEmpty()
-    // Off the main thread: a big country has thousands of streams, grouped and searched at each change (computed in
-    // the composition, they made two ANRs on 18/11/2026). The last results stay shown while the new ones are made.
-    var regions by remember(country) { mutableStateOf<List<CatalogRegion>>(emptyList()) }
-    var genres by remember(country) { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
-    var entries by remember(country) { mutableStateOf<List<CatalogEntry>>(emptyList()) }
-    LaunchedEffect(list, countryName) {
-        val r = withContext(Dispatchers.Default) { WebCatalog.regions(list, countryName) }
-        val g = withContext(Dispatchers.Default) { WebCatalog.genres(list, max = 200) }
-        regions = r
-        genres = g
+    val wanted = CatalogFor(index, settings.webQuality, browse.region, browse.genre, browse.query)
+    LaunchedEffect(wanted) {
+        if (index == null || browse.shown.first == wanted) return@LaunchedEffect
+        browse.shown = wanted to withContext(Dispatchers.Default) { index.entries(wanted.quality, wanted.region, wanted.genre, wanted.query) }
     }
-    LaunchedEffect(list, region, genre, query, settings.webQuality, countryName) {
-        entries = withContext(Dispatchers.Default) { WebCatalog.entries(list, settings.webQuality, region, genre, query, countryName) }
-    }
+    val (shownFor, entries) = browse.shown
     return CatalogUi(
-        settings, country, countryName, stations, loading, failed, regions, genres, countries, entries, region, genre, query, pick,
-        setQuery = { query = it },
-        refresh = { refresh++ },
-        open = { pick = it },
-        choose = { key ->
-            when (pick) {
-                CatalogPick.REGION -> region = key
-                CatalogPick.GENRE -> genre = key
-                CatalogPick.COUNTRY -> if (key != null) RadioSettings.update(context) { it.copy(webCountry = if (key == it.countryCode) "" else key) }
-                CatalogPick.NONE -> {}
-            }
-            pick = CatalogPick.NONE
-        },
+        country,
+        settings.countryCode,
+        index,
+        countries,
+        shownFor,
+        // The last list stays while the next one is worked out, not the one of another country.
+        if (index == null) emptyList() else entries,
+        state.loading,
+        state.failed,
+        settings.logos && !settings.logosOffline,
+        refresh = { Catalogs.open(context, settings.serverUrl, country, refresh = true) },
+        setCountry = { key -> RadioSettings.update(context) { it.copy(webCountry = if (key == it.countryCode) "" else key) } },
     )
+}
+
+/**
+ * Logo of an internet station in a list (56 dp, M3E list items), on white as most logos are drawn for; its first
+ * letter while there is none.
+ */
+@Composable
+internal fun StationThumb(
+    st: WebStation,
+    download: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val changed by WebLogos.changed.collectAsStateWithLifecycle()
+    val logo by produceState(WebThumbs.cached(st.logoUrl), st.id, st.logoUrl, download, changed) {
+        // A row that only passes by while the list scrolls asks for nothing.
+        if (value == null) delay(120)
+        value = WebThumbs.load(context.applicationContext, st, download)
+    }
+    val c = MaterialTheme.colorScheme
+    Surface(
+        modifier.size(56.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = if (logo != null) Color.White else c.secondaryContainer,
+        contentColor = c.onSecondaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            val bitmap = logo
+            if (bitmap != null) {
+                Image(remember(bitmap) { bitmap.asImageBitmap() }, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+            } else {
+                Text(
+                    st.name.firstOrNull { it.isLetterOrDigit() }?.uppercase().orEmpty(),
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    maxLines = 1,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
+        }
+    }
 }

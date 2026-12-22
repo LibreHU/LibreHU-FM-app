@@ -203,18 +203,13 @@
     </plurals>
     <string name="web_catalog">แค็ตตาล็อก</string>
     <string name="web_region">ภูมิภาค</string>
-    <string name="web_region_all">ทุกภูมิภาค</string>
+    <string name="web_region_all">ทั้งหมด</string>
     <string name="web_region_none">ทั่วประเทศ / ไม่มีภูมิภาค</string>
     <string name="web_genre">แนวเพลง</string>
-    <string name="web_genre_all">ทุกแนว</string>
-    <string name="web_region_any">ทั้งหมด</string>
-    <string name="web_genre_any">ทั้งหมด</string>
-    <string name="web_search">ค้นหาสถานี</string>
+    <string name="web_genre_all">ทั้งหมด</string>
     <string name="web_catalog_refresh">ดาวน์โหลดรายการใหม่</string>
     <string name="web_catalog_loading">กำลังดาวน์โหลดรายการสถานี (Radio Browser)…</string>
     <string name="web_catalog_failed">ไม่ได้รายการ: ไม่มีอินเทอร์เน็ตหรือเข้าถึงเซิร์ฟเวอร์ Radio Browser ไม่ได้ (การตั้งค่า → โลโก้ → เซิร์ฟเวอร์)</string>
-    <string name="web_catalog_count">%1$d สถานี · %2$s · Radio Browser (รายการของชุมชน)</string>
-    <string name="web_streams">%d สตรีม</string>
     <string name="web_save">บันทึก</string>
     <string name="web_back_to_fm">กลับไปที่ FM %s</string>
     <string name="web_offer">มีบนอินเทอร์เน็ตด้วย: ฟังสตรีม</string>
@@ -264,4 +259,11 @@
     <string name="mic_allow">อนุญาตไมโครโฟน</string>
     <string name="ui_more">รายละเอียดเพิ่มเติม</string>
     <string name="ui_less">ซ่อนรายละเอียด</string>
+    <string name="web_mine">สถานีของฉัน</string>
+    <string name="web_recent">ฟังล่าสุด</string>
+    <string name="web_filters">ตัวกรอง</string>
+    <string name="web_filters_clear">แสดงทุกสถานี</string>
+    <string name="web_search_all">ชื่อ แนวเพลง หรือภูมิภาค</string>
+    <string name="web_none_found">ไม่พบสถานี</string>
+    <string name="web_list_date">รายชื่อจาก Radio Browser วันที่ %s</string>
 </resources>

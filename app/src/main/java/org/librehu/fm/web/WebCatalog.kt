@@ -51,6 +51,89 @@ data class CatalogRegion(
 )
 
 /**
+ * The catalogue of a country with what the filters and the search compare, worked out once when the list is read
+ * (names, genres and regions without case nor accents, the streams of a station together): a filter or a letter
+ * typed then only goes through it. Tested on the JVM.
+ */
+class CatalogIndex(
+    val stations: List<CatalogStation>,
+    /** Time of the download (ms). */
+    val savedAt: Long = 0,
+    countryName: String = "",
+) {
+    private class Item(
+        val station: CatalogStation,
+        val region: String,
+        val name: String,
+        /** Genres and region. */
+        val words: String,
+    )
+
+    /** The streams of each station. */
+    private val groups: List<List<Item>> =
+        stations
+            .groupBy { WebCatalog.nameKey(it.name) }
+            .values
+            .map { streams ->
+                streams.map { s ->
+                    Item(
+                        s,
+                        WebCatalog.regionKey(s.state, countryName),
+                        StationLogos.normalize(s.name),
+                        (s.tags + s.state).joinToString(" ") { StationLogos.normalize(it) },
+                    )
+                }
+            }
+
+    /** The choices of the two filters: a longer list is slow to open, and the search finds the rare ones. */
+    val regions: List<CatalogRegion> = WebCatalog.regions(stations, countryName).take(MAX_CHOICES)
+    val genres: List<Pair<String, Int>> = WebCatalog.genres(stations, max = MAX_CHOICES)
+
+    /**
+     * One entry per station, its stream chosen for [quality], the most listened first: those of the [region]
+     * (null = all, [WebCatalog.NO_REGION] = without one), with the [genre] (null = all), and with every word of
+     * [query] in their name, genres or region. Names that start with the query come first, then those with it, then
+     * the genres and regions ("jazz": Jazz Radio, then the stations that play jazz).
+     */
+    fun entries(
+        quality: WebQuality,
+        region: String? = null,
+        genre: String? = null,
+        query: String = "",
+    ): List<CatalogEntry> {
+        val q = StationLogos.normalize(query)
+        val words = q.split(' ').filter { it.isNotEmpty() }
+        return groups
+            .mapNotNull { group ->
+                val streams = if (region == null) group else group.filter { it.region == region }
+                if (streams.isEmpty() || (genre != null && streams.none { genre in it.station.tags })) return@mapNotNull null
+                val rank = streams.minOf { rank(it, q, words) }
+                if (rank == NOT_FOUND) return@mapNotNull null
+                val all = streams.map { it.station }
+                Triple(rank, all.sumOf { it.clicks }, CatalogEntry(WebCatalog.pick(all, quality), all.size))
+            }.sortedWith(compareBy<Triple<Int, Int, CatalogEntry>> { it.first }.thenByDescending { it.second })
+            .map { it.third }
+    }
+
+    private fun rank(
+        item: Item,
+        query: String,
+        words: List<String>,
+    ): Int =
+        when {
+            words.isEmpty() || item.name.startsWith(query) -> 0
+            words.all { it in item.name } -> 1
+            words.all { it in item.name || it in item.words } -> 2
+            else -> NOT_FOUND
+        }
+
+    private companion object {
+        const val NOT_FOUND = 3
+        const val MAX_CHOICES = 60
+    }
+}
+
+/**
  * The catalogue of a country, as the app shows it: grouped by region, filtered by genre and name, one entry per
  * station. Pure functions (tested on the JVM).
  *
@@ -92,37 +175,14 @@ object WebCatalog {
         max: Int = 60,
     ): List<Pair<String, Int>> =
         list
-            .flatMap { it.tags }
-            .groupingBy { it }
+            .flatMap { s -> nameKey(s.name).let { name -> s.tags.map { it to name } } }
+            .distinct()
+            .groupingBy { it.first }
             .eachCount()
             .filter { it.value >= min }
             .toList()
             .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
             .take(max)
-
-    /**
-     * Stations of the region [region] (null = all, [NO_REGION] = without one), with the tag [genre] (null = all) and
-     * whose name contains [query]; one entry per station (its streams grouped by [nameKey]), the most listened first.
-     */
-    fun entries(
-        list: List<CatalogStation>,
-        quality: WebQuality,
-        region: String? = null,
-        genre: String? = null,
-        query: String = "",
-        countryName: String = "",
-    ): List<CatalogEntry> {
-        val q = StationLogos.normalize(query)
-        return list
-            .asSequence()
-            .filter { region == null || regionKey(it.state, countryName) == region }
-            .filter { genre == null || genre in it.tags }
-            .filter { q.isEmpty() || StationLogos.normalize(it.name).contains(q) }
-            .groupBy { nameKey(it.name) }
-            .map { (_, streams) -> CatalogEntry(pick(streams, quality), streams.size) }
-            .sortedByDescending { e -> e.station.clicks }
-            .toList()
-    }
 
     /**
      * Name of a station without the words that tell its stream apart ("France Inter (AAC 192)", "FIP HiFi"): the
@@ -198,11 +258,42 @@ object WebCatalog {
         return pick(groups.getValue(byExtra[0]), quality)
     }
 
-    /** A tag that tells a genre or a network, not the stream ("aac", "mp3", "128k" are left out of the genres). */
+    /** The genres and networks of a station from its Radio Browser tags ("Pop,aac,France,80's" → pop, 80s). */
+    fun genreTags(tags: String): List<String> =
+        tags
+            .split(',')
+            .map { it.trim().lowercase(Locale.ROOT) }
+            .filter { isGenreTag(it) }
+            .map { SAME_GENRE[it] ?: it }
+            .distinct()
+
+    /** A tag that tells a genre or a network: neither the stream ("aac", "128k"), nor a place, nor "webradio". */
     fun isGenreTag(tag: String): Boolean {
         val t = StationLogos.normalize(tag)
-        return t.isNotEmpty() && t.split(' ').none { it in STREAM_WORDS || it.matches(BITRATE) }
+        return t.isNotEmpty() && t !in NOT_GENRES && t !in COUNTRIES && t.split(' ').none { it in STREAM_WORDS || it.matches(BITRATE) }
     }
+
+    /** The countries as stations write them in their tags: English names and ISO codes. */
+    private val COUNTRIES: Set<String> by lazy {
+        Locale.getISOCountries().flatMapTo(HashSet()) { listOf(it, StationLogos.normalize(Locale.Builder().setRegion(it).build().getDisplayCountry(Locale.ENGLISH))) }
+    }
+
+    /** Seen on many stations of the big countries, and no help to choose one. */
+    private val NOT_GENRES =
+        setOf(
+            "EUROPE", "WESTERN EUROPE", "EASTERN EUROPE", "NORTHERN EUROPE", "SOUTHERN EUROPE", "CENTRAL EUROPE", "SOUTH AMERICA",
+            "NORTH AMERICA", "CENTRAL AMERICA", "LATIN AMERICA", "ASIA", "AFRICA", "OCEANIA", "USA", "UK", "BRASIL", "ITALIA",
+            "DEUTSCHLAND", "ESPANA", "POLSKA", "NEDERLAND", "RADIO", "WEBRADIO", "WEB RADIO", "INTERNET", "INTERNET RADIO",
+            "ONLINE", "ONLINE RADIO", "MUSIC", "MUSIQUE", "MUSIK", "MUSICA", "FREE", "LIVE", "MISC", "FM", "AM",
+        )
+
+    /** One genre written in several ways: one line of the menu. */
+    private val SAME_GENRE =
+        mapOf(
+            "60's" to "60s", "70's" to "70s", "80's" to "80s", "90's" to "90s", "60er" to "60s", "70er" to "70s", "80er" to "80s", "90er" to "90s",
+            "hip hop" to "hip-hop", "hiphop" to "hip-hop", "r&b" to "rnb", "r'n'b" to "rnb", "top40" to "top 40", "pop music" to "pop",
+            "rock music" to "rock", "jazz music" to "jazz", "classical music" to "classical", "news talk" to "news",
+        )
 
     private const val ECO_MIN_KBPS = 48
     private const val MIN_FM_SCORE = 2

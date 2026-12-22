@@ -205,18 +205,13 @@
     </plurals>
     <string name="web_catalog">Catalog</string>
     <string name="web_region">Regiune</string>
-    <string name="web_region_all">Toate regiunile</string>
+    <string name="web_region_all">Toate</string>
     <string name="web_region_none">Național / fără regiune</string>
     <string name="web_genre">Gen</string>
-    <string name="web_genre_all">Toate genurile</string>
-    <string name="web_region_any">Toate</string>
-    <string name="web_genre_any">Toate</string>
-    <string name="web_search">Caută un post</string>
+    <string name="web_genre_all">Toate</string>
     <string name="web_catalog_refresh">Descarcă din nou lista</string>
     <string name="web_catalog_loading">Se descarcă lista posturilor (Radio Browser)…</string>
     <string name="web_catalog_failed">Lista nu e disponibilă: fără Internet sau server Radio Browser inaccesibil (Setări → Sigle → server).</string>
-    <string name="web_catalog_count">Posturi: %1$d · %2$s · Radio Browser (listă comunitară)</string>
-    <string name="web_streams">Fluxuri: %d</string>
     <string name="web_save">Salvează</string>
     <string name="web_back_to_fm">Înapoi la FM %s</string>
     <string name="web_offer">Și pe Internet: ascultă fluxul</string>
@@ -266,4 +261,11 @@
     <string name="mic_allow">Permite microfonul</string>
     <string name="ui_more">Mai multe detalii</string>
     <string name="ui_less">Mai puține detalii</string>
+    <string name="web_mine">Posturile mele</string>
+    <string name="web_recent">Ascultate recent</string>
+    <string name="web_filters">Filtre</string>
+    <string name="web_filters_clear">Arată toate posturile</string>
+    <string name="web_search_all">Nume, gen sau regiune</string>
+    <string name="web_none_found">Niciun post găsit</string>
+    <string name="web_list_date">Lista Radio Browser din %s</string>
 </resources>

@@ -59,6 +59,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -364,11 +366,13 @@ private fun CategoryRow(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SearchField(
+internal fun SearchField(
     query: String,
     onQuery: (String) -> Unit,
     modifier: Modifier = Modifier,
+    hint: Int = R.string.search_hint,
 ) {
+    val keyboard = LocalSoftwareKeyboardController.current
     val c = MaterialTheme.colorScheme
     val shape = SearchBarDefaults.inputFieldShape
     // M3E search bar: 56 dp high (m3.material.io Search > Specs).
@@ -377,14 +381,15 @@ private fun SearchField(
             SearchBarDefaults.InputField(
                 query = query,
                 onQueryChange = onQuery,
-                onSearch = {},
+                // The results are already there: the key only makes room for them.
+                onSearch = { keyboard?.hide() },
                 expanded = query.isNotBlank(),
                 onExpandedChange = {},
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     // Smaller (down to 20 sp) rather than cut on a narrow pane.
                     Text(
-                        stringResource(R.string.search_hint),
+                        stringResource(hint),
                         style = MaterialTheme.typography.bodyLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -392,11 +397,13 @@ private fun SearchField(
                     )
                 },
                 leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.onSurfaceVariant) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        CarIconButton(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface) { onQuery("") }
-                    }
-                },
+                // None while empty: its place (76 dp) then goes to the hint.
+                trailingIcon =
+                    if (query.isEmpty()) {
+                        null
+                    } else {
+                        { CarIconButton(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface) { onQuery("") } }
+                    },
                 colors =
                     SearchBarDefaults.inputFieldColors(
                         focusedTextColor = c.onSurface,
@@ -428,7 +435,7 @@ internal object SearchIndex {
         mapOf(
             Category.FM to listOf(R.string.favorites, R.string.stations, R.string.scan),
             Category.DAB to listOf(R.string.dab_scan),
-            Category.WEB to listOf(R.string.web_stations, R.string.web_catalog),
+            Category.WEB to listOf(R.string.web_mine, R.string.web_catalog),
             Category.RDS to
                 listOf(
                     R.string.set_rds_enable, R.string.set_radio_text, R.string.set_rt_plus, R.string.set_ta, R.string.set_rds_clock,
@@ -567,7 +574,7 @@ internal fun MenuButton(
         FilledTonalIconButton(
             onClick = onClick,
             shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
+            modifier = Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()).kitFocus(CircleShape),
         ) { Icon(Icons.Filled.Menu, label, modifier = Modifier.size(IconButtonDefaults.mediumIconSize)) }
     } else {
         FilledTonalButton(
