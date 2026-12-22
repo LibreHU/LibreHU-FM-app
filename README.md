@@ -184,6 +184,7 @@ programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'aut
 - La clé sert au HD Radio **ou** au DAB+, jamais aux deux à la fois ; deux clés servent aux deux.
 - Affiché avec la bande **Amériques** seulement ; réglage « HD Radio (RTL-SDR) », page Réception.
 - Antenne : celle de la voiture par un répartiteur, ou une autre. La clé n'alimente jamais la sienne en HD Radio.
+  LibreHU-service garde l'antenne de la voiture alimentée pendant le HD Radio, puce FM éteinte.
 - **État** : décodage essayé avec l'enregistrement d'une vraie station (deux programmes, sons et titres), écrans rendus
   sur la JVM. **Jamais essayé avec une vraie clé dans l'appli, ni sur un autoradio** : la charge du processeur n'est pas
   mesurée. Le journal (Réglages → Exporter) contient les lignes `LibreHU-HD` : temps d'accroche, qualité du signal

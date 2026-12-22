@@ -11,7 +11,8 @@ import org.librehu.service.ILibreHuService
 
 /**
  * LibreHU-service integration (https://github.com/LibreHU/LibreHU-service): asks for the radio antenna power while
- * the radio plays (API 2 `setRadioAntenna`), unless the antenna amplifier setting is off. The service keeps it off
+ * the radio plays, HD Radio through a USB stick on the same aerial too (API 2 `setRadioAntenna`), unless the antenna
+ * amplifier setting is off. The service keeps it off
  * while the ignition is off.
  */
 class LibreHuBridge(
@@ -23,6 +24,9 @@ class LibreHuBridge(
     private var service: ILibreHuService? = null
     @Volatile
     private var radioOn = false
+
+    @Volatile
+    private var kept = false
 
     @Volatile
     private var allowed = true
@@ -63,6 +67,11 @@ class LibreHuBridge(
         apply()
     }
 
+    override fun keepAntenna(used: Boolean) {
+        kept = used
+        apply()
+    }
+
     override fun setAntennaPower(allowed: Boolean) {
         this.allowed = allowed
         apply()
@@ -81,7 +90,7 @@ class LibreHuBridge(
     private fun apply() {
         val s = service ?: return
         try {
-            if (s.apiVersion >= 2) s.setRadioAntenna(radioOn && allowed) else Log.w(TAG, "LibreHU-service API < 2: no antenna control")
+            if (s.apiVersion >= 2) s.setRadioAntenna((radioOn || kept) && allowed) else Log.w(TAG, "LibreHU-service API < 2: no antenna control")
         } catch (e: RemoteException) {
             Log.w(TAG, "setRadioAntenna: ${e.message}")
         }
