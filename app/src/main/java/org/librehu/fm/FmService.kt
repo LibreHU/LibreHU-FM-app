@@ -711,11 +711,14 @@ class FmService : Service() {
      * Pause, or another source took the audio focus. With the traffic announcements on and a station that has them
      * (TP), the chip stays on in standby for the announcements; otherwise it goes off.
      */
-    private fun powerOff(keepTa: Boolean = true) =
+    private fun powerOff(keepTa: Boolean = true) {
+        // The search holds the chip thread for several seconds: ended first, or the pause does nothing meanwhile.
+        if (state.value.scanning) FmNative.stopScan()
         chip.execute {
             if (!state.value.poweredOn) return@execute
             if (keepTa && taStandbyAllowed()) enterStandby() else powerDownChip()
         }
+    }
 
     /** Chip off, the radio playing or in standby (chip thread). */
     private fun powerDownChip() {
@@ -773,7 +776,7 @@ class FmService : Service() {
 
     /**
      * The sound goes through the app (capture) and RECORD_AUDIO is missing: the radio screen then asks for it, with the
-     * reason, instead of a permission request at launch (skill headunit-car-ux, 21/12/2026).
+     * reason, instead of a permission request at launch.
      */
     private fun micMissing(): Boolean =
         audio.path == FmAudio.Path.RENDER && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
@@ -817,6 +820,7 @@ class FmService : Service() {
         if (!settings.value.trafficAnnouncements || state.value.announcing || taBlocked) return
         if (standby) {
             if (!requestTaFocus()) return
+            audio.volume = 1f
             FmNative.setMute(false)
             audio.start(settings.value.audioMode)
         } else if (state.value.poweredOn) {
@@ -1285,7 +1289,10 @@ class FmService : Service() {
                 ).setOnAudioFocusChangeListener(focusListener)
                 .build()
         focusRequest = req
-        return audioManager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        val granted = audioManager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        // Stopped while a call silenced it or a prompt lowered it: that focus is gone, its "gain" never comes.
+        if (granted) audio.volume = 1f
+        return granted
     }
 
     private fun abandonFocus() {
@@ -1303,6 +1310,7 @@ class FmService : Service() {
 
             override fun onStop() {
                 web.stop()
+                if (dab.wanted || state.value.dabWanted) pauseDab()
                 powerOff(keepTa = false)
                 chip.execute { if (standby) powerDownChip() }
             }
@@ -1515,7 +1523,6 @@ class FmService : Service() {
             context.startForegroundService(Intent(context, FmService::class.java).setAction(ACTION_PLAY_WEB).putExtra(EXTRA_STATION, id))
         }
 
-        /** Plays a station that may not be saved (catalogue, offer of an FM station's stream from [fromFm]). */
         /** Plays the DAB station [key] (null: the last one played). */
         fun playDab(
             context: Context,
@@ -1524,6 +1531,7 @@ class FmService : Service() {
             context.startForegroundService(Intent(context, FmService::class.java).setAction(ACTION_PLAY_DAB).putExtra(EXTRA_STATION, key))
         }
 
+        /** Plays a station that may not be saved (catalogue, offer of an FM station's stream from [fromFm]). */
         fun playWebStation(
             context: Context,
             st: WebStation,

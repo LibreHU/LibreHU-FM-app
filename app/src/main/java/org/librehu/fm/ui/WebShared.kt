@@ -54,12 +54,11 @@ import org.librehu.fm.web.WebStation
 import java.util.Locale
 
 /*
- * What the three looks of the internet radio (modern, factory, LHU-Link) share: the windows (add a station, import a
- * file, remove, choose a logo), the texts of the now-playing line, and the catalogue (download, regions, genres,
- * search). Each look only draws them.
+ * What the internet radio's screens share: the windows (add a station, import a file, remove, choose a logo), the
+ * texts of the now-playing line, and the catalogue (download, regions, genres, search).
  */
 
-/** Windows of the internet radio, opened from any look; [WebDialogs] draws the open one. */
+/** Windows of the internet radio; [WebDialogs] draws the open one. */
 internal class WebUi(
     private val importLauncher: ManagedActivityResultLauncher<Array<String>, Uri?>,
 ) {
@@ -108,7 +107,6 @@ internal fun WebDialogs(ui: WebUi) {
         CarAlertDialog(
             onDismissRequest = { ui.logoFor = null },
             title = { Text(stringResource(R.string.web_logo_title, st.name)) },
-            text = { Text(stringResource(R.string.logo_hint)) },
             confirmButton = {
                 DialogKey(stringResource(R.string.logo_pick)) {
                     logoTarget = st.id
@@ -166,7 +164,7 @@ internal fun stationAudio(
 @Composable
 internal fun webStatus(s: RadioState): String =
     when {
-        s.source != Source.WEB || !s.webWanted -> stringResource(if (s.web == null) R.string.web_empty_hint else R.string.off)
+        s.source != Source.WEB || !s.webWanted -> if (s.web == null) "" else stringResource(R.string.off)
         s.webRetrying -> stringResource(R.string.web_reconnecting)
         s.webBuffering && !s.webPlaying -> stringResource(R.string.web_connecting)
         else -> s.webTitle
@@ -352,7 +350,7 @@ internal class CatalogUi(
     fun regionOf(st: CatalogStation): String = if (WebCatalog.regionKey(st.state, countryName).isEmpty()) "" else st.state
 
     /**
-     * Every choice of [p] for its drop-down list (control 25 of librehu-ui-checklist: many choices go into a
+     * Every choice of [p] for its drop-down list (many choices go into a
      * drop-down list): the order of the old grid's two pages in one list, with the number of stations.
      */
     @Composable

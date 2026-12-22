@@ -1,8 +1,12 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.librehu.fm.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +15,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,19 +31,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.pm.PackageInfoCompat
 import org.librehu.fm.R
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Surface
 
 /*
  * Infos: the Appropriate Legal Notices of the app (GNU AGPL v3 section 5 d) and the notices of the other projects it
@@ -46,87 +54,36 @@ internal class InfoNotice(
     val name: String,
     val author: String,
     val licence: String,
-    val text: Int? = null,
-    /** Wording its licence asks to show, e.g. "© OpenStreetMap contributors". */
-    val attribution: String? = null,
+    val text: Int,
 )
 
 /** Source code of the app, offered to every user (AGPL section 13). */
 private const val INFO_SOURCE = "https://github.com/LibreHU/LibreHU-FM-app"
 
-internal val INFO_NOTICES = listOf(
-    InfoNotice("DABplay+", "jvspier", "MIT", R.raw.licence_mit_dabplay),
-    InfoNotice("rtl-sdr (rtl-sdr-blog)", "Steve Markgraf, Osmocom, RTL-SDR Blog", "GPL-2.0-or-later", R.raw.licence_gpl2),
-    InfoNotice("libusb", "Johannes Erdfelt, Daniel Drake, libusb", "LGPL-2.1-or-later", R.raw.licence_lgpl21),
-    InfoNotice("FM JNI (LineageOS FMRadio)", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
-    InfoNotice("redsea", "Oona Räisänen", "MIT", R.raw.licence_mit_redsea),
-    InfoNotice("Media3 ExoPlayer", "Google", "Apache-2.0", R.raw.licence_apache),
-    InfoNotice("Jetpack Compose, AndroidX, Material 3", "Google, The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
-    InfoNotice("Kotlin, kotlinx.coroutines", "JetBrains", "Apache-2.0", R.raw.licence_apache),
-    InfoNotice("Source Sans 3", "Adobe", "SIL OFL 1.1", R.raw.licence_ofl_source_sans),
-    InfoNotice("Google Sans Flex", "Google", "SIL OFL 1.1", R.raw.licence_ofl_google_sans_flex),
-    InfoNotice("LibreHU Seg14 (DSEG14)", "keshikan", "SIL OFL 1.1", R.raw.licence_ofl_dseg),
-    InfoNotice("Effect_Tick, KeypressStandard, KeypressSpacebar", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
-    InfoNotice("Interface Sounds", "Kenney, Hugo Locurcio", "CC0 1.0", R.raw.licence_cc0_kenney),
-)
-
-private val infoBackground: Color @Composable get() = CarColors.Background
-private val infoText: Color @Composable get() = CarColors.Text
-private val infoDim: Color @Composable get() = CarColors.TextDim
-private val infoAccent: Color @Composable get() = CarColors.Accent
-private val infoChip: Color @Composable get() = CarColors.SurfaceHigh
+internal val INFO_NOTICES =
+    listOf(
+        InfoNotice("DABplay+", "jvspier", "MIT", R.raw.licence_mit_dabplay),
+        InfoNotice("rtl-sdr (rtl-sdr-blog)", "Steve Markgraf, Osmocom, RTL-SDR Blog", "GPL-2.0-or-later", R.raw.licence_gpl2),
+        InfoNotice("libusb", "Johannes Erdfelt, Daniel Drake, libusb", "LGPL-2.1-or-later", R.raw.licence_lgpl21),
+        InfoNotice("FM JNI (LineageOS FMRadio)", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
+        InfoNotice("redsea", "Oona Räisänen", "MIT", R.raw.licence_mit_redsea),
+        InfoNotice("Media3 ExoPlayer", "Google", "Apache-2.0", R.raw.licence_apache),
+        InfoNotice("Jetpack Compose, AndroidX, Material 3", "Google, The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
+        InfoNotice("Kotlin, kotlinx.coroutines", "JetBrains", "Apache-2.0", R.raw.licence_apache),
+        InfoNotice("Google Sans Flex", "Google", "SIL OFL 1.1", R.raw.licence_ofl_google_sans_flex),
+        InfoNotice("Effect_Tick, KeypressStandard, KeypressSpacebar", "The Android Open Source Project", "Apache-2.0", R.raw.licence_apache),
+        InfoNotice("Interface Sounds", "Kenney, Hugo Locurcio", "CC0 1.0", R.raw.licence_cc0_kenney),
+    )
 
 /** Version name and code of the installed app. */
-private fun versionOf(context: Context): String = runCatching {
-    @Suppress("DEPRECATION")
-    val info = context.packageManager.getPackageInfo(context.packageName, 0)
-    "${info.versionName} (${PackageInfoCompat.getLongVersionCode(info)})"
-}.getOrDefault("?")
+private fun versionOf(context: Context): String =
+    runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        "${info.versionName} (${PackageInfoCompat.getLongVersionCode(info)})"
+    }.getOrDefault("?")
 
-/** The Infos page: in a tab, or over the screen with [InfoDialog]. */
-@Composable
-fun InfoContent(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val version = remember { versionOf(context) }
-    var shown by remember { mutableStateOf<Pair<String, Int>?>(null) }
-    val agpl = stringResource(R.string.info_licence_text)
-    val terms = stringResource(R.string.info_terms)
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item {
-            Column {
-                Text(stringResource(R.string.app_name), color = infoText, style = MaterialTheme.typography.titleSmallEmphasized)
-                Text(stringResource(R.string.info_version, version), color = infoDim, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        item { Text(stringResource(R.string.info_based_on), color = infoAccent, style = MaterialTheme.typography.labelMedium) }
-        item { InfoParagraph(stringResource(R.string.info_copyright)) }
-        item { InfoParagraph(stringResource(R.string.info_licence)) }
-        item { InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE)) }
-        item { InfoParagraph(stringResource(R.string.info_contact)) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                InfoChip(agpl) { shown = agpl to R.raw.licence_agpl }
-                InfoChip(terms) { shown = terms to R.raw.licence_terms }
-            }
-        }
-        if (INFO_NOTICES.isNotEmpty()) {
-            item {
-                Column(Modifier.padding(top = 12.dp)) {
-                    Text(stringResource(R.string.info_others), color = infoAccent, style = MaterialTheme.typography.labelMedium)
-                    Text(stringResource(R.string.info_others_hint), color = infoDim, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            items(INFO_NOTICES) { n -> NoticeRow(n) { res -> shown = n.name to res } }
-        }
-    }
-    shown?.let { (title, res) -> LicenceTextDialog(title, res) { shown = null } }
-}
-
-/** The Infos page inside a screen that already scrolls (no lazy list in it). */
+/** The Infos page, inside a page that already scrolls. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InfoColumn(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -134,111 +91,87 @@ fun InfoColumn(modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf<Pair<String, Int>?>(null) }
     val agpl = stringResource(R.string.info_licence_text)
     val terms = stringResource(R.string.info_terms)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.app_name), color = infoText, style = MaterialTheme.typography.titleSmallEmphasized)
-        Text(stringResource(R.string.info_version, version), color = infoDim, style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.info_based_on), color = infoAccent, style = MaterialTheme.typography.labelMedium)
-        InfoParagraph(stringResource(R.string.info_copyright))
-        InfoParagraph(stringResource(R.string.info_licence))
-        InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE))
-        InfoParagraph(stringResource(R.string.info_contact))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            InfoChip(agpl) { shown = agpl to R.raw.licence_agpl }
-            InfoChip(terms) { shown = terms to R.raw.licence_terms }
+    val c = MaterialTheme.colorScheme
+    val t = MaterialTheme.typography
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.app_name), color = c.onSurface, style = t.titleSmallEmphasized)
+        Text(stringResource(R.string.info_version, version), color = c.onSurfaceVariant, style = t.bodySmall)
+        Text(stringResource(R.string.info_based_on), color = c.primary, style = t.labelMedium)
+        for (line in listOf(stringResource(R.string.info_copyright), stringResource(R.string.info_licence), stringResource(R.string.info_source, INFO_SOURCE), stringResource(R.string.info_contact))) {
+            Text(line, color = c.onSurface, style = t.bodySmall)
         }
-        if (INFO_NOTICES.isNotEmpty()) {
-            Text(stringResource(R.string.info_others), color = infoAccent, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
-            Text(stringResource(R.string.info_others_hint), color = infoDim, style = MaterialTheme.typography.bodySmall)
-            INFO_NOTICES.forEach { n -> NoticeRow(n) { res -> shown = n.name to res } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            InfoButton(agpl) { shown = agpl to R.raw.licence_agpl }
+            InfoButton(terms) { shown = terms to R.raw.licence_terms }
+        }
+        Text(stringResource(R.string.info_others), color = c.primary, style = t.labelMedium, modifier = Modifier.padding(top = 12.dp).semantics { heading() })
+        Text(stringResource(R.string.info_others_hint), color = c.onSurfaceVariant, style = t.bodySmall)
+        // A Material 3 Expressive segmented list (2 dp gaps, m3.material.io Lists > Specs): a touch opens the licence.
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            INFO_NOTICES.forEachIndexed { i, n ->
+                ListItem(
+                    onClick = { shown = n.name to n.text },
+                    modifier = Modifier.fillMaxWidth().kitFocus(MaterialTheme.shapes.large),
+                    supportingContent = { Text("${n.author} · ${n.licence}", style = t.bodySmall) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    shapes = ListItemDefaults.segmentedShapes(i, INFO_NOTICES.size),
+                    colors = ListItemDefaults.segmentedColors(containerColor = c.surfaceContainerHigh),
+                ) {
+                    Text(n.name, style = t.labelMedium)
+                }
+            }
         }
     }
     shown?.let { (title, res) -> LicenceTextDialog(title, res) { shown = null } }
 }
 
-/** Infos over the current screen, for an app without tabs. */
+/** A licence, full screen. */
 @Composable
-fun InfoDialog(onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = infoBackground) {
-            Column(Modifier.fillMaxSize()) {
-                InfoBar(stringResource(R.string.info_title), onDismiss)
-                InfoContent(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LicenceTextDialog(title: String, res: Int, onDismiss: () -> Unit) {
+private fun LicenceTextDialog(
+    title: String,
+    res: Int,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
-    val paragraphs = remember(res) {
-        runCatching { context.resources.openRawResource(res).bufferedReader().use { it.readText() } }
-            .getOrDefault("")
-            .split("\n\n")
-            .map { it.trim('\n') }
-            .filter { it.isNotBlank() }
-    }
+    val paragraphs =
+        remember(res) {
+            runCatching { context.resources.openRawResource(res).bufferedReader().use { it.readText() } }
+                .getOrDefault("")
+                .split("\n\n")
+                .map { it.trim('\n') }
+                .filter { it.isNotBlank() }
+        }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = infoBackground) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize()) {
-                InfoBar(title, onDismiss)
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f).semantics { heading() })
+                    InfoButton(stringResource(R.string.info_close), onDismiss)
+                }
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(paragraphs) { p -> Text(p, color = infoText, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                    items(paragraphs) { p -> Text(p, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
                 }
             }
         }
     }
 }
 
+/** A tonal button of the Material 3 Expressive size M (56 dp; its touch area is the car's 76 dp, see the theme). */
 @Composable
-private fun InfoBar(title: String, onClose: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, color = infoText, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-        InfoChip(stringResource(R.string.info_close), onClick = onClose)
-    }
-}
-
-@Composable
-private fun InfoParagraph(text: String) {
-    Text(text, color = infoText, style = MaterialTheme.typography.bodySmall)
-}
-
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun InfoChip(label: String, onClick: () -> Unit) {
+private fun InfoButton(
+    label: String,
+    onClick: () -> Unit,
+) {
     FilledTonalButton(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.heightIn(min = 76.dp).kitFocus(CircleShape),
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        shapes = ButtonDefaults.shapesFor(SIZE_M),
+        modifier = Modifier.heightIn(min = SIZE_M).kitFocus(CircleShape),
+        contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
     ) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@Composable
-private fun NoticeRow(n: InfoNotice, open: (Int) -> Unit) {
-    val lines: @Composable () -> Unit = {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
-            Text(n.name, color = infoText, style = MaterialTheme.typography.labelMedium)
-            Text("${n.author} · ${n.licence}", color = infoDim, style = MaterialTheme.typography.bodySmall)
-            n.attribution?.let { Text(it, color = infoAccent, style = MaterialTheme.typography.bodySmall) }
-        }
-    }
-    val m = Modifier.fillMaxWidth().heightIn(min = 76.dp)
-    val shape = MaterialTheme.shapes.large
-    val res = n.text
-    // A notice with a text to read opens it; the others are plain lines.
-    if (res != null) {
-        CarTile(onClick = { open(res) }, modifier = m, shape = shape, color = infoChip, contentColor = infoText, content = lines)
-    } else {
-        Surface(m, shape = shape, color = infoChip, contentColor = infoText, content = lines)
+        Text(label, style = ButtonDefaults.textStyleFor(SIZE_M))
     }
 }

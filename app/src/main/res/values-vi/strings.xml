@@ -87,7 +87,7 @@
     <string name="set_server_list">Liệt kê máy chủ</string>
     <string name="set_server_loading">Đang tải…</string>
     <string name="set_server_list_failed">Không lấy được danh sách máy chủ (không có mạng?).</string>
-    <string name="set_server_custom">Máy chủ khác (URL API Radio Browser)</string>
+    <string name="set_server_custom">Máy chủ khác</string>
     <string name="set_server_current">Địa chỉ đang dùng: %1$s</string>
     <string name="set_country">Quốc gia của các đài</string>
     <string name="set_country_auto">Thiết bị (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Khẩn cấp</item>
     </string-array>
     <string name="logo_title">Logo cho %1$s MHz</string>
-    <string name="logo_hint">Tìm theo tên RDS trong Radio Browser hoặc thư viện đã tải. Bạn có thể chọn một hình ảnh cho tần số này thay thế.</string>
+    <string name="logo_hint">Tìm theo tên RDS trong Radio Browser hoặc thư viện đã tải.</string>
     <string name="logo_pick">Chọn hình ảnh…</string>
     <string name="logo_auto">Logo tự động</string>
     <string name="set_log">Nhật ký</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Xuất nhật ký</string>
     <string name="set_log_done">Đã lưu nhật ký</string>
     <string name="set_log_failed">Chưa lưu được nhật ký</string>
-    <string name="car_setup">Cài đặt</string>
-    <string name="fm_manual">Thủ công</string>
-    <string name="fm_station_list">Danh sách đài</string>
-    <string name="fm_update_list">Cập nhật danh sách đài</string>
-    <string name="fm_stop_search">Dừng tìm</string>
-    <string name="fm_searching">Đang tìm đài radio… %1$s MHz</string>
-    <string name="fm_frequencies">Tần số</string>
-    <string name="fm_presets">Đài đã lưu</string>
-    <string name="fm_store_preset">Lưu đài</string>
-    <string name="fm_remove_preset">Bỏ khỏi đài đã lưu</string>
-    <string name="fm_no_presets">Chưa có đài đã lưu: Tùy chọn → Lưu đài.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
     <string name="web_radio">Radio Internet</string>
     <string name="web_connecting">Đang kết nối…</string>
     <string name="web_reconnecting">Mất kết nối, đang kết nối lại…</string>
     <string name="web_none">Không có đài Internet</string>
-    <string name="web_empty_hint">Thêm đài bằng nút + (địa chỉ luồng, liên kết M3U hoặc PLS) hoặc nhập tệp M3U / PLS.</string>
     <string name="web_stations">Đài Internet</string>
     <string name="web_add">Thêm đài</string>
     <string name="web_import">Nhập tệp M3U / PLS</string>
-    <string name="web_no_stations">Chưa có đài Internet: + thêm đài theo địa chỉ, nút tệp nhập danh sách phát M3U hoặc PLS.</string>
     <string name="web_remove">Xóa</string>
     <string name="web_remove_confirm">Xóa đài này khỏi danh sách?</string>
     <string name="web_add_hint">Địa chỉ luồng, hoặc địa chỉ danh sách phát M3U / PLS (liên kết \"nghe\" của đài).</string>
@@ -238,19 +225,9 @@
     <string name="set_web_quality_hint">Khi một đài có nhiều luồng: âm thanh tốt nhất (FLAC, rồi AAC / MP3 bitrate cao nhất) hoặc ít dữ liệu nhất (bitrate thấp nhất, tối thiểu 48 kbit/s). 128 kbit/s dùng khoảng 58 MB mỗi giờ, 320 kbit/s khoảng 144 MB.</string>
     <string name="set_web_suggest">Đề xuất luồng Internet của đài FM</string>
     <string name="set_web_suggest_hint">Khi đài đang nghe trên FM cũng có trên Internet và có Internet, màn hình FM đề xuất chuyển sang luồng của đài (một lần chạm). Tên RDS và quốc gia được gửi tới Radio Browser để tìm đài.</string>
-    <string name="web_add_short">Thêm</string>
-    <string name="web_import_short">Nhập</string>
-    <string name="web_logo">Logo</string>
     <string name="web_logo_title">Logo của %s</string>
-    <string name="web_playing">Đang phát</string>
-    <string name="web_catalog_update">Cập nhật</string>
-    <string name="web_catalog_loading_short">Đang tải…</string>
     <string name="web_source">Nguồn</string>
     <string name="web_country">Quốc gia</string>
-    <string name="web_back">Quay lại</string>
-    <string name="web_region_other">Khu vực khác (%d)</string>
-    <string name="web_genre_other">Thể loại khác (%d)</string>
-    <string name="web_country_other">Quốc gia khác (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Radio DAB+</string>
     <string name="dab_no_dongle">Hãy cắm đầu thu USB DAB+</string>
@@ -264,10 +241,6 @@
     <string name="dab_weak">Tín hiệu yếu</string>
     <string name="dab_unplayable">Không phát được đài này</string>
     <string name="dab_no_stations">Chưa có đài DAB+: hãy quét băng tần (⟳)</string>
-    <string name="dab_scan_short">Quét</string>
-    <string name="dab_favourite_short">Yêu thích</string>
-    <string name="dab_favourite_add">Thêm vào yêu thích</string>
-    <string name="dab_favourite_remove">Bỏ khỏi yêu thích</string>
     <string name="info_title">Thông tin</string>
     <string name="info_version">Phiên bản %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -281,15 +254,14 @@
     <string name="info_others_hint">Chạm vào một mục để đọc giấy phép.</string>
     <string name="info_close">Đóng</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Quay lại</string>
-    <string name="kit_options">Tùy chọn</string>
     <string name="kit_on">BẬT</string>
     <string name="kit_off">TẮT</string>
-    <string name="kit_page">Trang %1$d/%2$d</string>
     <string name="menu">Menu</string>
-    <string name="search_hint">Tìm cài đặt hoặc menu</string>
+    <string name="search_hint">Tìm cài đặt</string>
     <string name="search_clear">Xóa</string>
     <string name="search_empty">Không tìm thấy gì</string>
     <string name="mic_reason">Âm thanh radio đi qua ứng dụng: Android yêu cầu quyền micrô. Không ghi âm gì cả.</string>
     <string name="mic_allow">Cho phép micrô</string>
+    <string name="ui_more">Thêm chi tiết</string>
+    <string name="ui_less">Ẩn chi tiết</string>
 </resources>

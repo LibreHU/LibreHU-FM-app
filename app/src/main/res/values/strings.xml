@@ -86,7 +86,7 @@
     <string name="set_server_list">List the servers</string>
     <string name="set_server_loading">Loading…</string>
     <string name="set_server_list_failed">Server list unavailable (no network?).</string>
-    <string name="set_server_custom">Other server (Radio Browser API URL)</string>
+    <string name="set_server_custom">Other server</string>
     <string name="set_server_current">Address used: %1$s</string>
     <string name="set_country">Country of the stations</string>
     <string name="set_country_auto">Device (%1$s)</string>
@@ -174,7 +174,7 @@
         <item>Emergency</item>
     </string-array>
     <string name="logo_title">Logo for %1$s MHz</string>
-    <string name="logo_hint">Found from the RDS name in Radio Browser or the downloaded library. You can choose a picture for this frequency instead.</string>
+    <string name="logo_hint">Found from the RDS name in Radio Browser or the downloaded library.</string>
     <string name="logo_pick">Choose a picture…</string>
     <string name="logo_auto">Automatic logo</string>
     <string name="set_log">Log</string>
@@ -182,18 +182,6 @@
     <string name="set_log_export">Export the log</string>
     <string name="set_log_done">Log saved</string>
     <string name="set_log_failed">Log not saved</string>
-    <!-- LibreHU Launcher's car styles (Modularer Infotainment-Baukasten, LHU-Link) -->
-    <string name="car_setup">Setup</string>
-    <string name="fm_manual">Manual</string>
-    <string name="fm_station_list">Station list</string>
-    <string name="fm_update_list">Update station list</string>
-    <string name="fm_stop_search">Stop the search</string>
-    <string name="fm_searching">Searching for radio stations… %1$s MHz</string>
-    <string name="fm_frequencies">Frequencies</string>
-    <string name="fm_presets">Presets</string>
-    <string name="fm_store_preset">Store the station</string>
-    <string name="fm_remove_preset">Remove from the presets</string>
-    <string name="fm_no_presets">No preset yet: Options → Store the station.</string>
     <!-- Internet radio -->
     <string name="source_fm">FM</string>
     <string name="source_web">Internet</string>
@@ -201,11 +189,9 @@
     <string name="web_connecting">Connecting…</string>
     <string name="web_reconnecting">Connection lost, reconnecting…</string>
     <string name="web_none">No internet station</string>
-    <string name="web_empty_hint">Add a station with + (stream address, M3U or PLS link) or import an M3U / PLS file.</string>
     <string name="web_stations">Internet stations</string>
     <string name="web_add">Add a station</string>
     <string name="web_import">Import an M3U / PLS file</string>
-    <string name="web_no_stations">No internet station yet: + adds one by its address, the file button imports an M3U or PLS playlist.</string>
     <string name="web_remove">Remove</string>
     <string name="web_remove_confirm">Remove this station from the list?</string>
     <string name="web_add_hint">Stream address, or the address of an M3U / PLS playlist (the station\'s \"listen\" link).</string>
@@ -242,19 +228,9 @@
     <string name="set_web_quality_hint">When a station has several streams: the best sound (FLAC, then AAC / MP3 at the highest bitrate) or the least data (lowest bitrate, at least 48 kbit/s). 128 kbit/s use about 58 MB per hour, 320 kbit/s about 144 MB.</string>
     <string name="set_web_suggest">Offer the internet stream of the FM station</string>
     <string name="set_web_suggest_hint">When the station heard on FM is also on the internet and the internet works, the FM screen offers to switch to its stream (a touch). The RDS name and the country are sent to Radio Browser to find it.</string>
-    <string name="web_add_short">Add</string>
-    <string name="web_import_short">Import</string>
-    <string name="web_logo">Logo</string>
     <string name="web_logo_title">Logo of %s</string>
-    <string name="web_playing">Playing</string>
-    <string name="web_catalog_update">Update</string>
-    <string name="web_catalog_loading_short">Downloading…</string>
     <string name="web_source">Source</string>
     <string name="web_country">Country</string>
-    <string name="web_back">Back</string>
-    <string name="web_region_other">Other regions (%d)</string>
-    <string name="web_genre_other">Other genres (%d)</string>
-    <string name="web_country_other">Other countries (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">DAB+ radio</string>
     <string name="dab_no_dongle">Plug in a DAB+ USB dongle</string>
@@ -268,10 +244,6 @@
     <string name="dab_weak">Weak signal</string>
     <string name="dab_unplayable">This station cannot be played</string>
     <string name="dab_no_stations">No DAB+ station yet: scan the band (⟳)</string>
-    <string name="dab_scan_short">Scan</string>
-    <string name="dab_favourite_short">Favourite</string>
-    <string name="dab_favourite_add">Add to the favourites</string>
-    <string name="dab_favourite_remove">Remove from the favourites</string>
     <string name="info_title">Info</string>
     <string name="info_version">Version %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -285,15 +257,14 @@
     <string name="info_others_hint">Tap one to read its licence.</string>
     <string name="info_close">Close</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Back</string>
-    <string name="kit_options">Options</string>
     <string name="kit_on">ON</string>
     <string name="kit_off">OFF</string>
-    <string name="kit_page">Page %1$d of %2$d</string>
     <string name="menu">Menu</string>
-    <string name="search_hint">Search a setting or a menu</string>
+    <string name="search_hint">Search settings</string>
     <string name="search_clear">Clear</string>
     <string name="search_empty">Nothing found</string>
     <string name="mic_reason">The radio sound goes through the app: Android asks for microphone access. Nothing is recorded.</string>
     <string name="mic_allow">Allow the microphone</string>
+    <string name="ui_more">More details</string>
+    <string name="ui_less">Fewer details</string>
 </resources>

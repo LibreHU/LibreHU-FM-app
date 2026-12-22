@@ -87,7 +87,7 @@
     <string name="set_server_list">แสดงรายการเซิร์ฟเวอร์</string>
     <string name="set_server_loading">กำลังโหลด…</string>
     <string name="set_server_list_failed">ไม่ได้รายการเซิร์ฟเวอร์ (ไม่มีเครือข่าย?)</string>
-    <string name="set_server_custom">เซิร์ฟเวอร์อื่น (URL ของ API Radio Browser)</string>
+    <string name="set_server_custom">เซิร์ฟเวอร์อื่น</string>
     <string name="set_server_current">ที่อยู่ที่ใช้: %1$s</string>
     <string name="set_country">ประเทศของสถานี</string>
     <string name="set_country_auto">อุปกรณ์ (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>เหตุฉุกเฉิน</item>
     </string-array>
     <string name="logo_title">โลโก้สำหรับ %1$s MHz</string>
-    <string name="logo_hint">พบจากชื่อ RDS ใน Radio Browser หรือในคลังที่ดาวน์โหลดไว้ คุณเลือกรูปภาพสำหรับความถี่นี้แทนได้</string>
+    <string name="logo_hint">พบจากชื่อ RDS ใน Radio Browser หรือในคลังที่ดาวน์โหลดไว้</string>
     <string name="logo_pick">เลือกรูปภาพ…</string>
     <string name="logo_auto">โลโก้อัตโนมัติ</string>
     <string name="set_log">ล็อก</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">ส่งออกล็อก</string>
     <string name="set_log_done">บันทึกล็อกแล้ว</string>
     <string name="set_log_failed">บันทึกล็อกไม่สำเร็จ</string>
-    <string name="car_setup">การตั้งค่า</string>
-    <string name="fm_manual">ด้วยตนเอง</string>
-    <string name="fm_station_list">รายการสถานี</string>
-    <string name="fm_update_list">อัปเดตรายการสถานี</string>
-    <string name="fm_stop_search">หยุดค้นหา</string>
-    <string name="fm_searching">กำลังค้นหาสถานีวิทยุ… %1$s MHz</string>
-    <string name="fm_frequencies">ความถี่</string>
-    <string name="fm_presets">สถานีที่บันทึกไว้</string>
-    <string name="fm_store_preset">บันทึกสถานี</string>
-    <string name="fm_remove_preset">นำออกจากสถานีที่บันทึกไว้</string>
-    <string name="fm_no_presets">ยังไม่มีสถานีที่บันทึกไว้: ตัวเลือก → บันทึกสถานี</string>
     <string name="source_fm">FM</string>
     <string name="source_web">อินเทอร์เน็ต</string>
     <string name="web_radio">วิทยุอินเทอร์เน็ต</string>
     <string name="web_connecting">กำลังเชื่อมต่อ…</string>
     <string name="web_reconnecting">การเชื่อมต่อขาดหาย กำลังเชื่อมต่อใหม่…</string>
     <string name="web_none">ไม่มีสถานีอินเทอร์เน็ต</string>
-    <string name="web_empty_hint">เพิ่มสถานีด้วยปุ่ม + (ที่อยู่สตรีม ลิงก์ M3U หรือ PLS) หรือนำเข้าไฟล์ M3U / PLS</string>
     <string name="web_stations">สถานีอินเทอร์เน็ต</string>
     <string name="web_add">เพิ่มสถานี</string>
     <string name="web_import">นำเข้าไฟล์ M3U / PLS</string>
-    <string name="web_no_stations">ยังไม่มีสถานีอินเทอร์เน็ต: ปุ่ม + เพิ่มสถานีจากที่อยู่ ปุ่มไฟล์นำเข้าเพลย์ลิสต์ M3U หรือ PLS</string>
     <string name="web_remove">นำออก</string>
     <string name="web_remove_confirm">นำสถานีนี้ออกจากรายการไหม</string>
     <string name="web_add_hint">ที่อยู่สตรีม หรือที่อยู่ของเพลย์ลิสต์ M3U / PLS (ลิงก์ \"ฟัง\" ของสถานี)</string>
@@ -238,19 +225,9 @@
     <string name="set_web_quality_hint">เมื่อสถานีมีหลายสตรีม: เสียงดีที่สุด (FLAC แล้วตามด้วย AAC / MP3 บิตเรตสูงสุด) หรือใช้ข้อมูลน้อยที่สุด (บิตเรตต่ำสุด อย่างน้อย 48 kbit/s) 128 kbit/s ใช้ประมาณ 58 MB ต่อชั่วโมง 320 kbit/s ประมาณ 144 MB</string>
     <string name="set_web_suggest">แนะนำสตรีมอินเทอร์เน็ตของสถานี FM</string>
     <string name="set_web_suggest_hint">เมื่อสถานีที่ฟังทาง FM มีบนอินเทอร์เน็ตด้วยและอินเทอร์เน็ตใช้งานได้ หน้าจอ FM จะเสนอให้สลับไปที่สตรีมของสถานี (แตะครั้งเดียว) ระบบจะส่งชื่อ RDS และประเทศไปยัง Radio Browser เพื่อค้นหา</string>
-    <string name="web_add_short">เพิ่ม</string>
-    <string name="web_import_short">นำเข้า</string>
-    <string name="web_logo">โลโก้</string>
     <string name="web_logo_title">โลโก้ของ %s</string>
-    <string name="web_playing">กำลังเล่น</string>
-    <string name="web_catalog_update">อัปเดต</string>
-    <string name="web_catalog_loading_short">กำลังดาวน์โหลด…</string>
     <string name="web_source">แหล่งที่มา</string>
     <string name="web_country">ประเทศ</string>
-    <string name="web_back">ย้อนกลับ</string>
-    <string name="web_region_other">ภูมิภาคอื่น (%d)</string>
-    <string name="web_genre_other">แนวอื่น (%d)</string>
-    <string name="web_country_other">ประเทศอื่น (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">วิทยุ DAB+</string>
     <string name="dab_no_dongle">เสียบดองเกิล USB DAB+</string>
@@ -264,10 +241,6 @@
     <string name="dab_weak">สัญญาณอ่อน</string>
     <string name="dab_unplayable">เล่นสถานีนี้ไม่ได้</string>
     <string name="dab_no_stations">ยังไม่มีสถานี DAB+: สแกนย่านความถี่ (⟳)</string>
-    <string name="dab_scan_short">สแกน</string>
-    <string name="dab_favourite_short">รายการโปรด</string>
-    <string name="dab_favourite_add">เพิ่มในรายการโปรด</string>
-    <string name="dab_favourite_remove">นำออกจากรายการโปรด</string>
     <string name="info_title">ข้อมูล</string>
     <string name="info_version">เวอร์ชัน %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -281,15 +254,14 @@
     <string name="info_others_hint">แตะรายการเพื่ออ่านสัญญาอนุญาต</string>
     <string name="info_close">ปิด</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">กลับ</string>
-    <string name="kit_options">ตัวเลือก</string>
     <string name="kit_on">เปิด</string>
     <string name="kit_off">ปิด</string>
-    <string name="kit_page">หน้า %1$d จาก %2$d</string>
     <string name="menu">เมนู</string>
-    <string name="search_hint">ค้นหาการตั้งค่าหรือเมนู</string>
+    <string name="search_hint">ค้นหาการตั้งค่า</string>
     <string name="search_clear">ล้าง</string>
     <string name="search_empty">ไม่พบอะไร</string>
     <string name="mic_reason">เสียงวิทยุผ่านแอป: Android ขอสิทธิ์ใช้ไมโครโฟน ไม่มีการบันทึกเสียงใดๆ</string>
     <string name="mic_allow">อนุญาตไมโครโฟน</string>
+    <string name="ui_more">รายละเอียดเพิ่มเติม</string>
+    <string name="ui_less">ซ่อนรายละเอียด</string>
 </resources>

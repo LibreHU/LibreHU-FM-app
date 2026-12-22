@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CellTower
@@ -80,25 +82,25 @@ internal fun SourceHeader(
 ) {
     // « Menu » with its name where there is room, its icon alone on a narrow card (a phone).
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val compact = maxWidth < 520.dp
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        val playing = if (s.playing) s.source else null
-        // DAB+ once a dongle was plugged in (or stations were found with one).
-        // DAB+ also while its page is shown from the menu without a dongle (it says what to plug in).
-        val sources = listOfNotNull(Source.FM, if (s.dabAvailable || shown == Source.DAB) Source.DAB else null, Source.WEB)
-        CarTabs(
-            sources.map { src ->
-                when (src) {
-                    Source.FM -> CarTab(stringResource(R.string.source_fm), Icons.Default.Radio, dot = playing == src)
-                    Source.DAB -> CarTab(stringResource(R.string.source_dab), Icons.Default.CellTower, dot = playing == src)
-                    Source.WEB -> CarTab(stringResource(R.string.source_web), Icons.Default.Public, dot = playing == src)
-                }
-            },
-            sources.indexOf(shown).coerceAtLeast(0),
-            Modifier.weight(1f).widthIn(max = if (sources.size > 2) 560.dp else 440.dp),
-        ) { onSource(sources[it]) }
-        MenuButton(compact, onSettings)
-    }
+        val compact = maxWidth < 520.dp
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val playing = if (s.playing) s.source else null
+            // DAB+ once a dongle was plugged in (or stations were found with one),
+            // also while its page is shown from the menu without a dongle (it says what to plug in).
+            val sources = listOfNotNull(Source.FM, if (s.dabAvailable || shown == Source.DAB) Source.DAB else null, Source.WEB)
+            CarTabs(
+                sources.map { src ->
+                    when (src) {
+                        Source.FM -> CarTab(stringResource(R.string.source_fm), Icons.Default.Radio, dot = playing == src)
+                        Source.DAB -> CarTab(stringResource(R.string.source_dab), Icons.Default.CellTower, dot = playing == src)
+                        Source.WEB -> CarTab(stringResource(R.string.source_web), Icons.Default.Public, dot = playing == src)
+                    }
+                },
+                sources.indexOf(shown).coerceAtLeast(0),
+                Modifier.weight(1f).widthIn(max = if (sources.size > 2) 560.dp else 440.dp),
+            ) { onSource(sources[it]) }
+            MenuButton(compact, onSettings)
+        }
     }
 }
 
@@ -118,7 +120,7 @@ internal val HEADER_GAP = 32.dp
 /** Space under the tabs of a panel, before its tiles. */
 internal val PANEL_GAP = 20.dp
 
-/** The modern look's internet radio: now-playing card on the left, saved stations or the catalogue on the right. */
+/** The internet radio: now-playing card on the left, saved stations or the catalogue on the right. */
 @Composable
 internal fun WebRadioScreen(
     s: RadioState,
@@ -162,7 +164,7 @@ private fun WebNowPlaying(
                         current?.name ?: stringResource(R.string.web_none),
                         color = CarColors.Text,
                         style = MaterialTheme.typography.headlineSmallEmphasized,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (s.webCanSave && current != null) {
@@ -200,9 +202,9 @@ private fun WebNowPlaying(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KeyButton(Icons.Default.SkipPrevious, R.string.previous) { if (active) send(FmService.ACTION_PREVIOUS, null) }
-            PlayButton(playing = s.webActive, waiting = s.webActive && !s.webPlaying) { webToggle(context, s, send) }
-            KeyButton(Icons.Default.SkipNext, R.string.next) { if (active) send(FmService.ACTION_NEXT, null) }
+            KeyButton(Icons.Default.SkipPrevious, R.string.previous, enabled = active) { send(FmService.ACTION_PREVIOUS, null) }
+            PlayButton(playing = s.webActive, waiting = s.webActive && !s.webPlaying, enabled = s.web != null) { webToggle(context, s, send) }
+            KeyButton(Icons.Default.SkipNext, R.string.next, enabled = active) { send(FmService.ACTION_NEXT, null) }
         }
     }
 }
@@ -258,7 +260,7 @@ private fun WebPanel(
                     ) { catalogTab = it == 1 }
             },
         ) {
-            if (!catalogTab) {
+            if (!catalogTab && s.webStations.isNotEmpty()) {
                 Row {
                     CarIconButton(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
                     CarIconButton(Icons.Default.FileOpen, stringResource(R.string.web_import)) { ui.import() }
@@ -269,7 +271,12 @@ private fun WebPanel(
         if (catalogTab) {
             WebCatalogView(s)
         } else if (s.webStations.isEmpty()) {
-            Text(stringResource(R.string.web_no_stations), color = CarColors.TextDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp))
+            // Nothing saved yet: the two ways to add a station, as buttons with their names.
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.web_none), color = CarColors.TextDim, style = MaterialTheme.typography.bodyLarge)
+                OfferChip(Icons.Default.Add, stringResource(R.string.web_add)) { ui.adding = true }
+                OfferChip(Icons.Default.FileOpen, stringResource(R.string.web_import)) { ui.import() }
+            }
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(170.dp),

@@ -87,7 +87,7 @@
     <string name="set_server_list">Список серверов</string>
     <string name="set_server_loading">Загрузка…</string>
     <string name="set_server_list_failed">Список серверов недоступен (нет сети?).</string>
-    <string name="set_server_custom">Другой сервер (URL API Radio Browser)</string>
+    <string name="set_server_custom">Другой сервер</string>
     <string name="set_server_current">Используемый адрес: %1$s</string>
     <string name="set_country">Страна станций</string>
     <string name="set_country_auto">Устройство (%1$s)</string>
@@ -173,7 +173,7 @@
         <item>Экстренное вещание</item>
     </string-array>
     <string name="logo_title">Логотип для %1$s МГц</string>
-    <string name="logo_hint">Найден по имени RDS в Radio Browser или в загруженной библиотеке. Можно выбрать вместо него картинку для этой частоты.</string>
+    <string name="logo_hint">Найден по имени RDS в Radio Browser или в загруженной библиотеке.</string>
     <string name="logo_pick">Выбрать картинку…</string>
     <string name="logo_auto">Автоматический логотип</string>
     <string name="set_log">Журнал</string>
@@ -181,28 +181,15 @@
     <string name="set_log_export">Экспортировать журнал</string>
     <string name="set_log_done">Журнал сохранён</string>
     <string name="set_log_failed">Журнал не сохранён</string>
-    <string name="car_setup">Настройки</string>
-    <string name="fm_manual">Вручную</string>
-    <string name="fm_station_list">Список станций</string>
-    <string name="fm_update_list">Обновить список станций</string>
-    <string name="fm_stop_search">Остановить поиск</string>
-    <string name="fm_searching">Поиск станций… %1$s МГц</string>
-    <string name="fm_frequencies">Частоты</string>
-    <string name="fm_presets">Предустановки</string>
-    <string name="fm_store_preset">Сохранить станцию</string>
-    <string name="fm_remove_preset">Убрать из предустановок</string>
-    <string name="fm_no_presets">Предустановок пока нет: Параметры → Сохранить станцию.</string>
     <string name="source_fm">FM</string>
     <string name="source_web">Интернет</string>
     <string name="web_radio">Интернет-радио</string>
     <string name="web_connecting">Подключение…</string>
     <string name="web_reconnecting">Связь потеряна, переподключение…</string>
     <string name="web_none">Нет интернет-станции</string>
-    <string name="web_empty_hint">Добавьте станцию кнопкой + (адрес потока, ссылка M3U или PLS) или импортируйте файл M3U / PLS.</string>
     <string name="web_stations">Интернет-станции</string>
     <string name="web_add">Добавить станцию</string>
     <string name="web_import">Импортировать файл M3U / PLS</string>
-    <string name="web_no_stations">Интернет-станций пока нет: + добавляет станцию по адресу, кнопка файла импортирует плейлист M3U или PLS.</string>
     <string name="web_remove">Удалить</string>
     <string name="web_remove_confirm">Удалить эту станцию из списка?</string>
     <string name="web_add_hint">Адрес потока или адрес плейлиста M3U / PLS (ссылка «слушать» станции).</string>
@@ -241,19 +228,9 @@
     <string name="set_web_quality_hint">Если у станции несколько потоков: лучший звук (FLAC, затем AAC / MP3 с наибольшим битрейтом) или меньше трафика (наименьший битрейт, не ниже 48 кбит/с). 128 кбит/с — около 58 МБ в час, 320 кбит/с — около 144 МБ.</string>
     <string name="set_web_suggest">Предлагать интернет-поток FM-станции</string>
     <string name="set_web_suggest_hint">Если станция, звучащая в FM, есть и в интернете и интернет работает, экран FM предложит перейти на её поток (одно касание). Имя RDS и страна отправляются в Radio Browser для поиска.</string>
-    <string name="web_add_short">Добавить</string>
-    <string name="web_import_short">Импорт</string>
-    <string name="web_logo">Логотип</string>
     <string name="web_logo_title">Логотип %s</string>
-    <string name="web_playing">Играет</string>
-    <string name="web_catalog_update">Обновить</string>
-    <string name="web_catalog_loading_short">Загрузка…</string>
     <string name="web_source">Источник</string>
     <string name="web_country">Страна</string>
-    <string name="web_back">Назад</string>
-    <string name="web_region_other">Другие регионы (%d)</string>
-    <string name="web_genre_other">Другие жанры (%d)</string>
-    <string name="web_country_other">Другие страны (%d)</string>
     <string name="source_dab">DAB+</string>
     <string name="dab_radio">Радио DAB+</string>
     <string name="dab_no_dongle">Подключите USB-приёмник DAB+</string>
@@ -267,10 +244,6 @@
     <string name="dab_weak">Слабый сигнал</string>
     <string name="dab_unplayable">Эту станцию нельзя воспроизвести</string>
     <string name="dab_no_stations">Станций DAB+ пока нет: просканируйте диапазон (⟳)</string>
-    <string name="dab_scan_short">Сканировать</string>
-    <string name="dab_favourite_short">Избранное</string>
-    <string name="dab_favourite_add">Добавить в избранное</string>
-    <string name="dab_favourite_remove">Убрать из избранного</string>
     <string name="info_title">О приложении</string>
     <string name="info_version">Версия %1$s</string>
     <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
@@ -284,15 +257,14 @@
     <string name="info_others_hint">Нажмите, чтобы прочитать лицензию.</string>
     <string name="info_close">Закрыть</string>
     <!-- LibreHU car kit (CarKit.kt): names and states for screen readers -->
-    <string name="kit_back">Назад</string>
-    <string name="kit_options">Параметры</string>
     <string name="kit_on">ВКЛ</string>
     <string name="kit_off">ВЫКЛ</string>
-    <string name="kit_page">Страница %1$d из %2$d</string>
     <string name="menu">Меню</string>
-    <string name="search_hint">Поиск настройки или меню</string>
+    <string name="search_hint">Поиск настроек</string>
     <string name="search_clear">Очистить</string>
     <string name="search_empty">Ничего не найдено</string>
     <string name="mic_reason">Звук радио идёт через приложение: Android запрашивает доступ к микрофону. Ничего не записывается.</string>
     <string name="mic_allow">Разрешить микрофон</string>
+    <string name="ui_more">Подробнее</string>
+    <string name="ui_less">Свернуть</string>
 </resources>

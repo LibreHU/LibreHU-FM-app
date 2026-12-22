@@ -18,8 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 /*
- * Small pieces shared by the screens. Until 21/12/2026 this file also drew LibreHU Launcher's factory and LHU-Link
- * styles for the app; one look since (the service's), so only the plain Material versions stay.
+ * Small pieces shared by the screens.
  */
 
 /** LibreHU: touch target in a car (Google, Design for Driving, Sizing: 76 x 76 dp at least). */
