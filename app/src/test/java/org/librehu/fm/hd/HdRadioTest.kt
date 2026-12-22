@@ -109,6 +109,36 @@ class HdRadioTest {
         assertEquals(tuners.size, calls.count { it == "close" })
     }
 
+    /** One radio at a time: closed while FM plays, opened by the request itself, closed again when FM is back. */
+    @Test
+    fun wokenToPlayThenAsleepAgain() {
+        radio.attach(Stick())
+        radio.listen(95_100)
+        await("listening") { "tune 95100" in calls }
+        radio.release()!!.join(2_000)
+        assertEquals("the tuner is off", listOf("close"), calls.takeLast(1))
+        assertEquals(HdState(), radio.state.value)
+        calls.clear()
+        radio.attach(Stick())
+        radio.play(95_100, 0)
+        await("playing") { "play 0" in calls }
+        assertEquals("tune 95100", calls.first { it.startsWith("tune") })
+        radio.release()
+        radio.rest()
+        await("closed") { calls.lastOrNull() == "close" && !radio.state.value.stick }
+    }
+
+    /** Opened for the request itself, given up before it came: said all the same, or the radio would stay silent. */
+    @Test
+    fun anUnknownTunerFoundBeforeTheRequest() {
+        unsupported = true
+        radio.onEnd = { _, why -> ends += why }
+        radio.attach(Stick())
+        await("given up") { radio.state.value.unsupported }
+        radio.play(95_100, 0)
+        await("said") { HdEnd.STICK in ends }
+    }
+
     @Test
     fun aStickPulledOutWhilePlaying() {
         radio.onEnd = { t, why -> if (radio.isCurrent(t)) ends += why }

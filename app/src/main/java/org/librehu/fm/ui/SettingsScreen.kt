@@ -76,6 +76,9 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
+/** What the HD Radio setting does: with "one radio at a time" the stick no longer looks for the programs by itself. */
+internal fun hdHint(s: Settings): Int = if (s.oneRadio) R.string.set_hd_hint_one else R.string.set_hd_hint
+
 /** Whether the setting [label] is on its page here: the search finds only those. */
 internal fun settingShown(
     context: Context,
@@ -105,7 +108,7 @@ fun SettingsPage(
     val radio by FmService.state.collectAsStateWithLifecycle()
     val update: ((Settings) -> Settings) -> Unit = { RadioSettings.update(context, it) }
     val antenna = remember { settingShown(context, R.string.set_antenna_power) }
-    val dabPower = remember(radio.dabStatus, radio.hd.stick, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
+    val dabPower = remember(radio.dabStatus, radio.hd.stick, radio.hdStick, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(cat.label), onBack)
         Column(
@@ -204,8 +207,11 @@ fun SettingsPage(
                             update { it.copy(antennaPower = on) }
                         }
                     }
+                    SwitchRow(stringResource(R.string.set_one_radio), s.oneRadio, stringResource(R.string.set_one_radio_hint)) { on ->
+                        update { it.copy(oneRadio = on) }
+                    }
                     if (s.band.rbds) {
-                        SwitchRow(stringResource(R.string.set_hd), s.hdRadio, stringResource(R.string.set_hd_hint)) { on ->
+                        SwitchRow(stringResource(R.string.set_hd), s.hdRadio, stringResource(hdHint(s))) { on ->
                             update { it.copy(hdRadio = on) }
                         }
                     }

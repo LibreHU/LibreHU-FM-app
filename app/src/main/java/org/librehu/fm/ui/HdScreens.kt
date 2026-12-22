@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -38,13 +39,18 @@ import org.librehu.fm.RadioState
 import org.librehu.fm.Source
 import org.librehu.fm.dab.DabRadio
 import org.librehu.fm.hd.HdProgram
+import org.librehu.fm.hd.HdStick
 import org.librehu.fm.hd.hdLine
 
 /** The HD Radio program is the source and the user wants it to play (its signal may still be looked for). */
 internal val RadioState.hdActive: Boolean get() = source == Source.HD && hdWanted
 
 /** HD Radio shown among the sources: a stick is there for it. */
-internal val RadioState.hdAvailable: Boolean get() = hd.stick || hd.failing || hd.unsupported || source == Source.HD
+internal val RadioState.hdAvailable: Boolean
+    get() = hd.stick || hd.failing || hd.unsupported || hdStick == HdStick.ASLEEP || source == Source.HD
+
+/** The stick sleeps while FM plays ("one radio at a time"), HD Radio can be tried on the station. */
+private val RadioState.hdAsleep: Boolean get() = hdStick == HdStick.ASLEEP && !hd.unsupported && source != Source.HD
 
 /** The programs of the station tuned now, not those of the last one. */
 private val RadioState.hdPrograms: List<HdProgram> get() = if (hd.khz == frequency * 100) hd.programs else emptyList()
@@ -142,11 +148,11 @@ private fun HdNowPlaying(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             KeyButton(Icons.Default.SkipPrevious, R.string.previous, enabled = active) { send(FmService.ACTION_PREVIOUS, null) }
-            PlayButton(playing = s.hdActive, waiting = s.hdActive && !s.hd.sound, enabled = active || programs.isNotEmpty()) {
+            PlayButton(playing = s.hdActive, waiting = s.hdActive && !s.hd.sound, enabled = active || programs.isNotEmpty() || s.hdAsleep) {
                 if (s.hdActive) {
                     send(FmService.ACTION_PAUSE, null)
                 } else {
-                    FmService.playHd(context, if (active) s.hdProgram else programs.first().id)
+                    FmService.playHd(context, if (active) s.hdProgram else programs.firstOrNull()?.id ?: 0)
                 }
             }
             KeyButton(Icons.Default.SkipNext, R.string.next, enabled = active) { send(FmService.ACTION_NEXT, null) }
@@ -204,7 +210,7 @@ private fun HdHelp(
 ) {
     val context = LocalContext.current
     val dab = DabRadio.get(context)
-    val noStick = !s.hd.stick && !s.hd.failing
+    val noStick = !s.hd.stick && !s.hd.failing && s.hdStick == HdStick.NONE
     // Plugged in, but the question of Android was refused: asked again here.
     val refused = noStick && !s.hd.unsupported && dab.accessMissing
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -218,6 +224,7 @@ private fun HdHelp(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             if (noStick) LongText(stringResource(R.string.hd_no_stick_hint))
+            if (s.hdAsleep) OfferChip(Icons.Default.GraphicEq, stringResource(R.string.hd_offer)) { FmService.playHd(context, 0) }
         }
     }
 }

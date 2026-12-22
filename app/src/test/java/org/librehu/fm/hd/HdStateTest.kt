@@ -23,6 +23,16 @@ class HdStateTest {
     }
 
     @Test
+    fun oneRadioAtATime() {
+        for (s in Source.entries) assertFalse("the option is off", StickUse.asleep(false, s, false))
+        assertTrue("FM alone", StickUse.asleep(true, Source.FM, false))
+        assertTrue("nothing to receive", StickUse.asleep(true, Source.WEB, false))
+        assertFalse("DAB+ played", StickUse.asleep(true, Source.DAB, false))
+        assertFalse("HD Radio played", StickUse.asleep(true, Source.HD, false))
+        assertFalse("DAB+ stations looked for", StickUse.asleep(true, Source.FM, true))
+    }
+
+    @Test
     fun nextGoesThroughTheProgramsThenTheStations() {
         val p = listOf(HdProgram(0), HdProgram(1), HdProgram(3))
         assertEquals(1, hdStep(p, 0, true))

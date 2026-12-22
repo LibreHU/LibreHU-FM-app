@@ -279,4 +279,8 @@
     <string name="hd_none">%s MHz에 HD Radio 신호가 없습니다</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">FM 방송이 나오는 동안 RTL-SDR 동글이 디지털 프로그램을 찾고 FM 화면에서 제안합니다.</string>
+    <string name="set_one_radio">한 번에 라디오 하나만</string>
+    <string name="set_one_radio_hint">안테나 공유: FM과 USB 동글(DAB+, HD Radio)이 동시에 켜지지 않습니다.</string>
+    <string name="set_hd_hint_one">FM 재생 중에는 동글이 꺼져 있습니다. HD 탭에서 재생을 누르면 디지털 프로그램을 찾습니다.</string>
+    <string name="hd_asleep">동글이 꺼져 있습니다. 재생을 누르면 %s MHz에서 HD Radio를 찾습니다.</string>
 </resources>

@@ -281,4 +281,8 @@
     <string name="hd_none">Niciun semnal HD Radio pe %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">În timp ce un post FM cântă, stickul RTL-SDR îi caută programele digitale, iar ecranul FM le propune.</string>
+    <string name="set_one_radio">Un singur radio odată</string>
+    <string name="set_one_radio_hint">Antenă comună: FM și stickul USB (DAB+, HD Radio) nu sunt niciodată pornite împreună.</string>
+    <string name="set_hd_hint_one">Stickul doarme în timpul FM: apăsați redare în fila HD pentru a căuta programele digitale.</string>
+    <string name="hd_asleep">Stickul doarme. Apăsați redare pentru a căuta HD Radio pe %s MHz.</string>
 </resources>

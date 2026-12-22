@@ -280,4 +280,8 @@
     <string name="hd_none">%s MHz-ზე HD Radio სიგნალი არ არის</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">FM სადგურის მოსმენისას RTL-SDR მიმღები ეძებს მის ციფრულ პროგრამებს და FM ეკრანი გთავაზობთ მათ.</string>
+    <string name="set_one_radio">ერთდროულად მხოლოდ ერთი რადიო</string>
+    <string name="set_one_radio_hint">საერთო ანტენა: FM და USB მიმღები (DAB+, HD Radio) ერთდროულად არასოდეს არის ჩართული.</string>
+    <string name="set_hd_hint_one">FM-ის დროს მიმღებს სძინავს: ციფრული პროგრამების მოსაძებნად დააჭირეთ დაკვრას HD ჩანართში.</string>
+    <string name="hd_asleep">მიმღებს სძინავს. დააჭირეთ დაკვრას, რომ მოიძებნოს HD Radio %s MHz-ზე.</string>
 </resources>

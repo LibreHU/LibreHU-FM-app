@@ -85,7 +85,20 @@ object StickUse {
     ): Boolean = enabled && region.rbds && source != Source.DAB && !dabScan
 
     fun canHd(kind: DongleKind?): Boolean = kind == DongleKind.RTLSDR
+
+    /**
+     * Every USB receiver closed, its tuner off: with "one radio at a time" ([oneRadio]), unless DAB+ or HD Radio is the
+     * source or the user looks for the DAB+ stations ([dabScan]).
+     */
+    fun asleep(
+        oneRadio: Boolean,
+        source: Source,
+        dabScan: Boolean,
+    ): Boolean = oneRadio && source != Source.DAB && source != Source.HD && !dabScan
 }
+
+/** The RTL-SDR stick for HD Radio: none (or no access to it), given to HD Radio, or asleep ([StickUse.asleep]). */
+enum class HdStick { NONE, GIVEN, ASLEEP }
 
 /** Next / previous on an HD Radio station: its programs in turn, then the FM stations (null). */
 fun hdStep(

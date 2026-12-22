@@ -280,4 +280,8 @@
     <string name="hd_none">%s MHz\'de HD Radio sinyali yok</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Bir FM istasyonu çalarken RTL-SDR alıcısı onun dijital programlarını arar ve FM ekranı bunları önerir.</string>
+    <string name="set_one_radio">Aynı anda tek radyo</string>
+    <string name="set_one_radio_hint">Ortak anten: FM ve USB alıcısı (DAB+, HD Radio) hiçbir zaman birlikte açık olmaz.</string>
+    <string name="set_hd_hint_one">FM çalarken alıcı uyur: dijital programları aramak için HD sekmesinde oynat\'a basın.</string>
+    <string name="hd_asleep">Alıcı uyuyor. %s MHz\'de HD Radio aramak için oynat\'a basın.</string>
 </resources>

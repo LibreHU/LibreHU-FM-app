@@ -279,4 +279,8 @@
     <string name="hd_none">Không có tín hiệu HD Radio trên %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Khi một đài FM đang phát, USB RTL-SDR tìm các chương trình kỹ thuật số của đài và màn hình FM sẽ gợi ý.</string>
+    <string name="set_one_radio">Mỗi lúc chỉ một radio</string>
+    <string name="set_one_radio_hint">Dùng chung ăng-ten: FM và USB (DAB+, HD Radio) không bao giờ bật cùng lúc.</string>
+    <string name="set_hd_hint_one">USB ngủ khi FM đang phát: nhấn phát trong thẻ HD để tìm các chương trình kỹ thuật số.</string>
+    <string name="hd_asleep">USB đang ngủ. Nhấn phát để tìm HD Radio trên %s MHz.</string>
 </resources>

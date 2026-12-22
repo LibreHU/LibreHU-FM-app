@@ -279,4 +279,8 @@
     <string name="hd_none">ไม่มีสัญญาณ HD Radio ที่ %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">ขณะที่สถานี FM เล่นอยู่ อุปกรณ์ RTL-SDR จะค้นหารายการดิจิทัลและหน้าจอ FM จะเสนอให้</string>
+    <string name="set_one_radio">เปิดวิทยุทีละเครื่อง</string>
+    <string name="set_one_radio_hint">ใช้เสาอากาศร่วมกัน: FM และอุปกรณ์ USB (DAB+, HD Radio) จะไม่เปิดพร้อมกัน</string>
+    <string name="set_hd_hint_one">อุปกรณ์จะพักขณะเล่น FM: กดเล่นในแท็บ HD เพื่อค้นหารายการดิจิทัล</string>
+    <string name="hd_asleep">อุปกรณ์พักอยู่ กดเล่นเพื่อค้นหา HD Radio ที่ %s MHz</string>
 </resources>

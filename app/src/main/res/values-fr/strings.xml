@@ -282,4 +282,8 @@
     <string name="hd_none">Pas de signal HD Radio sur %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Pendant qu\'une station FM joue, la clé RTL-SDR cherche ses programmes numériques et l\'écran FM les propose.</string>
+    <string name="set_one_radio">Une seule radio à la fois</string>
+    <string name="set_one_radio_hint">Antenne partagée : la FM et la clé USB (DAB+, HD Radio) ne sont jamais allumées ensemble.</string>
+    <string name="set_hd_hint_one">La clé dort pendant la FM : lecture dans l\'onglet HD pour chercher les programmes numériques.</string>
+    <string name="hd_asleep">La clé dort. Appuyez sur lecture pour chercher le HD Radio sur %s MHz.</string>
 </resources>

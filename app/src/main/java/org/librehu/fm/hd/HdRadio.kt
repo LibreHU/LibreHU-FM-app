@@ -52,7 +52,10 @@ class HdRadio(
         khz: Int,
         program: Int,
     ) {
-        target = HdTarget(khz, program)
+        val t = HdTarget(khz, program)
+        target = t
+        // A stick opened just now for this, and given up before the request came.
+        if (_state.value.unsupported) onEnd(t, HdEnd.STICK)
     }
 
     /** Silence, and the stick at rest. */
@@ -101,10 +104,12 @@ class HdRadio(
             } catch (e: Exception) {
                 val unsupported = e is RtlSdr.Unsupported || e is UnsupportedDongle
                 log("stick: ${e.message}")
+                val ours = device === dongle
+                // Before the request is looked at: one made meanwhile sees this state ([play]).
+                if (ours) _state.value = HdState(unsupported = unsupported, failing = !unsupported)
                 val t = target
                 if (t?.program != null) onEnd(t, HdEnd.STICK)
-                if (device !== dongle) break
-                _state.value = HdState(unsupported = unsupported, failing = !unsupported)
+                if (!ours) break
                 if (unsupported) return // trying again won't change what it is
                 failures = if (now() - opened > STEADY_MS) 0 else failures + 1
                 pause(retryMs shl minOf(failures, 3), dongle)

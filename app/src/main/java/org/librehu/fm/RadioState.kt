@@ -9,6 +9,7 @@ import org.librehu.fm.dab.DabStation
 import org.librehu.fm.dab.DabStatus
 import org.librehu.fm.hd.HdProgram
 import org.librehu.fm.hd.HdState
+import org.librehu.fm.hd.HdStick
 import org.librehu.fm.web.WebStation
 import java.util.Locale
 
@@ -102,6 +103,9 @@ data class RadioState(
     val hd: HdState = HdState(),
     val hdProgram: Int = 0,
     val hdWanted: Boolean = false,
+    /** The stick itself, asleep or not, and the last frequency where HD Radio was asked for and not found (0: none). */
+    val hdStick: HdStick = HdStick.NONE,
+    val hdMissing: Int = 0,
 ) {
     /** Sound coming out: the FM chip or the internet stream. */
     val playing: Boolean

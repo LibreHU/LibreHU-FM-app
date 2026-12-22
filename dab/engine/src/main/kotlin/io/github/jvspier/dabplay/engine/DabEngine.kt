@@ -216,6 +216,8 @@ class DabEngine(
             when {
                 resume != null -> commands.offerFirst(Cmd.Play(resume))
                 store.state.value.ensembles.isEmpty() || scanOnStart() -> commands.offer(Cmd.Scan)
+                // LibreHU: not twice, when a station was asked for while the dongle was being opened
+                commands.any { it is Cmd.Play } -> Unit
                 resumeOnStart() -> store.state.value.lastPlayed?.let { commands.offer(Cmd.Play(it)) }
             }
             while (!Thread.currentThread().isInterrupted) {

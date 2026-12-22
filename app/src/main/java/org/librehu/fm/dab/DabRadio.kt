@@ -31,6 +31,9 @@ import io.github.jvspier.dabplay.engine.UnsupportedDongle
 import io.github.jvspier.dabplay.tuner.RawTuner
 import io.github.jvspier.dabplay.tuner.Transport
 import io.github.jvspier.dabplay.usb.AndroidUsbTransport
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.librehu.dab.rtlsdr.RtlSdr
 import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioStore
@@ -58,6 +61,13 @@ data class DabScan(
     val index: Int,
     val total: Int,
     val services: Int,
+)
+
+/** The USB receivers there for HD Radio and for DAB+; [asleep]: closed, their tuners off. */
+data class Receivers(
+    val hd: Boolean = false,
+    val dab: Boolean = false,
+    val asleep: Boolean = false,
 )
 
 /**
@@ -92,6 +102,15 @@ class DabRadio private constructor(
      */
     @Volatile
     var forHd = RadioSettings.get(context).value.let { StickUse.forHd(it.hdRadio, it.band, RadioStore(context).source, false) }
+
+    /** "One radio at a time": nobody has a receiver now ([StickUse.asleep]); applied by [connect]. */
+    @Volatile
+    var asleep = RadioSettings.get(context).value.let { StickUse.asleep(it.oneRadio, RadioStore(context).source, false) }
+
+    private val _receivers = MutableStateFlow(Receivers())
+
+    /** The receivers plugged in that Android gives access to, asleep or not. */
+    val receivers: StateFlow<Receivers> = _receivers.asStateFlow()
 
     /** The user asked for a scan of the DAB+ band while HD Radio had the stick: done as soon as the engine has it. */
     @Volatile
@@ -181,6 +200,7 @@ class DabRadio private constructor(
                         UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                             engine.detached(dev?.deviceName)
                             hd.detached(dev?.deviceName)
+                            say(roles(gone = dev?.deviceName))
                         }
 
                         ACTION_PERMISSION -> if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) connect(ask = false)
@@ -210,12 +230,17 @@ class DabRadio private constructor(
     /**
      * Connects the dongle plugged in to the engine, an RTL-SDR stick to HD Radio when [forHd]; two dongles can serve
      * both. Android asks the driver once for the USB access ([ask]) unless the dongle opens LibreHU FM by itself (the
-     * "use by default" tick of its prompt).
+     * "use by default" tick of its prompt). While [asleep], both let go of theirs and only the access is asked for.
      */
     fun connect(ask: Boolean = true) {
-        val all = dongles()
-        val forHdNow = if (forHd) all.firstOrNull { StickUse.canHd(kindOf(it)) } else null
-        val forDab = all.filter { it != forHdNow }.minByOrNull { if (StickUse.canHd(kindOf(it))) 1 else 0 }
+        val (forHdNow, forDab) = roles().also(::say)
+        if (asleep) {
+            // An unknown tuner is closed already: what was said of it stays while it is plugged in.
+            if (forHdNow == null || !hd.state.value.unsupported) hd.release()
+            engine.release()
+            listOfNotNull(forHdNow, forDab).forEach { access(it, ask) {} }
+            return
+        }
         // Let go first: a stick is opened by its new receiver once the last one has closed it.
         val before =
             listOfNotNull(
@@ -224,6 +249,18 @@ class DabRadio private constructor(
             )
         forHdNow?.let { dev -> access(dev, ask) { hd.attach(AndroidDongle(usb, dev, before)) } }
         forDab?.let { dev -> access(dev, ask) { engine.attach(AndroidDongle(usb, dev, before)) } }
+    }
+
+    /** The dongle for HD Radio and the one for DAB+, but not one just unplugged ([gone]). */
+    private fun roles(gone: String? = null): Pair<UsbDevice?, UsbDevice?> {
+        val all = dongles().filter { it.deviceName != gone }
+        val forHdNow = if (forHd) all.firstOrNull { StickUse.canHd(kindOf(it)) } else null
+        return forHdNow to all.filter { it != forHdNow }.minByOrNull { if (StickUse.canHd(kindOf(it))) 1 else 0 }
+    }
+
+    private fun say(roles: Pair<UsbDevice?, UsbDevice?>) {
+        val (forHdNow, forDab) = roles.toList().map { it != null && usb.hasPermission(it) }
+        _receivers.value = Receivers(hd = forHdNow, dab = forDab, asleep = asleep)
     }
 
     private fun access(

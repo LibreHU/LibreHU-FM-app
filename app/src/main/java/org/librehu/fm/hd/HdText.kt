@@ -15,9 +15,10 @@ fun hdLine(
     return when {
         s.hd.unsupported -> context.getString(R.string.hd_unsupported)
         s.hd.failing -> context.getString(R.string.hd_not_responding)
-        !s.hd.stick -> context.getString(R.string.hd_no_stick)
+        !s.hd.stick && s.hdStick == HdStick.NONE -> context.getString(R.string.hd_no_stick)
         s.source == Source.HD && s.hdWanted -> if (s.hd.sound) s.hd.text else context.getString(R.string.hd_searching, mhz)
         s.source == Source.HD -> context.getString(R.string.off)
+        s.hdStick == HdStick.ASLEEP -> if (s.hdMissing == s.frequency) context.getString(R.string.hd_none, mhz) else context.getString(R.string.hd_asleep, mhz)
         s.source != Source.FM || !s.poweredOn -> context.getString(R.string.hd_idle)
         s.hd.khz == s.frequency * 100 && s.hd.synced && s.hd.programs.isNotEmpty() -> s.hd.text
         s.hd.khz != s.frequency * 100 || s.hd.searching -> context.getString(R.string.hd_searching, mhz)

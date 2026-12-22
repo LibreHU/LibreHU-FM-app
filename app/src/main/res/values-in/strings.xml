@@ -279,4 +279,8 @@
     <string name="hd_none">Tidak ada sinyal HD Radio di %s MHz</string>
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Saat stasiun FM diputar, stik RTL-SDR mencari program digitalnya dan layar FM menawarkannya.</string>
+    <string name="set_one_radio">Satu radio saja</string>
+    <string name="set_one_radio_hint">Antena bersama: FM dan stik USB (DAB+, HD Radio) tidak pernah menyala bersamaan.</string>
+    <string name="set_hd_hint_one">Stik tidur saat FM diputar: tekan putar di tab HD untuk mencari program digital.</string>
+    <string name="hd_asleep">Stik sedang tidur. Tekan putar untuk mencari HD Radio di %s MHz.</string>
 </resources>
