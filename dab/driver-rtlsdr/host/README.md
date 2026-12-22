@@ -3,7 +3,8 @@
 `build.sh <dossier>` compile et lance `selftest` (FFT, les 326 protections de l'EN 300 401 dans les deux sens), compile
 `decode_iq` (un enregistrement → FIC et sous-canal, avec les mesures), `receiver_test` (le récepteur avec une fausse clé :
 canal vide, ensemble, lecture, pause, clé retirée) et `fake/librtldab.so`, la bibliothèque de l'appli avec cette fausse
-clé (`fake_rtlsdr.cpp`), pour les tests JVM. Il faut `g++`, `cmake` et un JDK.
+clé (`fake_rtlsdr.cpp`), pour les tests JVM. Il compile aussi `hd_receiver_test`, le récepteur HD Radio avec la même
+fausse clé. Il faut `g++`, `cmake` et un JDK.
 
 La fausse clé lit `RTLDAB_FAKE_DIR/<kHz>.iq` (I/Q 8 bits non signés, 2,048 Méch/s, en boucle) ; les autres fréquences
 donnent du bruit. Rien n'est livré ici : ces fichiers font 4 Mo par seconde. Pour en faire :
@@ -21,4 +22,27 @@ demi-seconde (entrelacement temporel coupé) et la réception passe à « faible
 
 ```bash
 RTLDAB_FAKE_DIR=<dossier des .iq> RTLDAB_LIB_DIR=<dossier>/fake ./gradlew :engine:test --tests '*RtlSdrEngineTest*'
+```
+
+## HD Radio (NRSC-5)
+
+La fausse clé donne alors ses échantillons à 1,488375 Méch/s. nrsc5 fournit un enregistrement d'une vraie station avec deux
+programmes ; il n'est pas livré ici :
+
+```bash
+curl -L https://github.com/theori-io/nrsc5/raw/7f9176065a72563c580b3e887300c238ee85cd9e/support/sample.xz | xz -d > <dossier>/90500.iq
+```
+
+```bash
+RTLDAB_FAKE_DIR=<dossier> <sortie de build.sh>/hd_receiver_test 90500
+```
+
+Le test vérifie : silence et aucune annonce sur un canal vide, station trouvée et programmes annoncés, son des deux
+programmes sans trou, rien de l'ancienne station après un changement de fréquence, 20 changements rapides, pause et
+reprise, clé retirée. `RTLDAB_FAKE_SPEED=2` fait défiler l'enregistrement deux fois plus vite.
+
+`HdTunerTest` (module `driver-rtlsdr`) passe par la bibliothèque et le code Kotlin ; il est sauté sans enregistrement :
+
+```bash
+RTLDAB_FAKE_DIR=<dossier> RTLDAB_LIB_DIR=<sortie de build.sh>/fake ./gradlew :driver-rtlsdr:test --tests '*HdTunerTest*'
 ```
