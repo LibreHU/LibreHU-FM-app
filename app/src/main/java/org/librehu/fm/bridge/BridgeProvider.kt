@@ -44,11 +44,13 @@ class BridgeProvider : BridgeKitProvider() {
                 s(R.string.web_source),
                 r.source.name,
                 listOf(Source.FM.name to s(R.string.source_fm), Source.WEB.name to s(R.string.web_radio)) +
+                    (if (r.hdOffer != null || r.source == Source.HD) listOf(Source.HD.name to s(R.string.source_hd)) else emptyList()) +
                     (if (r.dabStations.isNotEmpty() || r.dabStatus != DabStatus.NO_DONGLE) listOf(Source.DAB.name to s(R.string.dab_radio)) else emptyList()),
             ) { v ->
                 when (v) {
                     Source.FM.name -> send(c, FmService.ACTION_PLAY_FM)
                     Source.DAB.name -> send(c, FmService.ACTION_PLAY_DAB)
+                    Source.HD.name -> send(c, FmService.ACTION_PLAY_HD)
                     else -> send(c, FmService.ACTION_PLAY_WEB)
                 }
             }
@@ -126,6 +128,9 @@ class BridgeProvider : BridgeKitProvider() {
                 switch("antenna_power", s(R.string.set_antenna_power), st.antennaPower, s(R.string.set_antenna_power_hint)) { v ->
                     update { it.copy(antennaPower = v) }
                 }
+            }
+            if (st.band.rbds) {
+                switch("hd_radio", s(R.string.set_hd), st.hdRadio, s(R.string.set_hd_hint)) { v -> update { it.copy(hdRadio = v) } }
             }
             section(s(R.string.set_audio))
             pick("audio_mode", s(R.string.set_audio), st.audioMode, s(R.string.set_audio_hint), label = {

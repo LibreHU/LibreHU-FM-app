@@ -267,4 +267,17 @@
     <string name="web_search_all">Naam, genre of regio</string>
     <string name="web_none_found">Geen zender gevonden</string>
     <string name="web_list_date">Lijst van Radio Browser van %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Overschakelen naar HD Radio</string>
+    <string name="hd_programs">Digitale programma\'s</string>
+    <string name="hd_no_stick">Sluit een RTL-SDR-stick aan</string>
+    <string name="hd_no_stick_hint">HD Radio heeft een RTL-SDR-stick (RTL2832U) met een FM-antenne nodig. Terwijl een FM-zender speelt, zoekt de stick de digitale programma\'s en die verschijnen hier.</string>
+    <string name="hd_unsupported">Deze RTL-SDR-stick wordt niet ondersteund</string>
+    <string name="hd_not_responding">De RTL-SDR-stick antwoordt niet: opnieuw verbinden…</string>
+    <string name="hd_access">Toegang tot de RTL-SDR-stick toestaan</string>
+    <string name="hd_idle">Speel een FM-zender af om de digitale programma\'s te zoeken</string>
+    <string name="hd_searching">Digitaal signaal zoeken op %s MHz…</string>
+    <string name="hd_none">Geen HD Radio-signaal op %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Terwijl een FM-zender speelt, zoekt de RTL-SDR-stick de digitale programma\'s en het FM-scherm biedt ze aan.</string>
 </resources>

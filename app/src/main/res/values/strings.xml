@@ -269,4 +269,17 @@
     <string name="web_search_all">Name, genre or region</string>
     <string name="web_none_found">No station found</string>
     <string name="web_list_date">Radio Browser list of %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Switch to HD Radio</string>
+    <string name="hd_programs">Digital programs</string>
+    <string name="hd_no_stick">Plug in an RTL-SDR stick</string>
+    <string name="hd_no_stick_hint">HD Radio needs an RTL-SDR stick (RTL2832U) with an FM aerial. While an FM station plays, the stick looks for its digital programs, and they appear here.</string>
+    <string name="hd_unsupported">This RTL-SDR stick is not supported</string>
+    <string name="hd_not_responding">The RTL-SDR stick does not answer: reconnecting…</string>
+    <string name="hd_access">Allow access to the RTL-SDR stick</string>
+    <string name="hd_idle">Play an FM station to look for its digital programs</string>
+    <string name="hd_searching">Looking for the digital signal on %s MHz…</string>
+    <string name="hd_none">No HD Radio signal on %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">While an FM station plays, the RTL-SDR stick looks for its digital programs and the FM screen offers them.</string>
 </resources>

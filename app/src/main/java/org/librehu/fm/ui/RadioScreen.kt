@@ -39,6 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
@@ -113,6 +114,7 @@ fun RadioScreen(
     when (shown) {
         Source.WEB -> WebRadioScreen(s, send, onMenu, onSource, screen)
         Source.DAB -> DabRadioScreen(s, send, onMenu, onSource, screen)
+        Source.HD -> HdRadioScreen(s, send, onMenu, onSource, screen)
         Source.FM ->
             PlayerLayout(
                 screen,
@@ -231,10 +233,15 @@ private fun NowPlaying(
                 Spacer(Modifier.height(8.dp))
                 OfferChip(Icons.Default.Mic, stringResource(R.string.mic_allow), askMic)
             }
-            // The station is also on the internet and the internet works: offer to switch to its stream.
+            // The station is also received in digital, or else on the internet and the internet works: one offer, the
+            // digital sound first (no data plan needed).
+            val context = LocalContext.current
+            val digital = s.hdOffer
             val offer = s.webOffer
-            if (offer != null) {
-                val context = LocalContext.current
+            if (digital != null) {
+                Spacer(Modifier.height(8.dp))
+                OfferChip(Icons.Default.GraphicEq, stringResource(R.string.hd_offer)) { FmService.playHd(context, digital.id) }
+            } else if (offer != null) {
                 Spacer(Modifier.height(8.dp))
                 OfferChip(Icons.Default.Public, offerText(offer)) { FmService.playWebStation(context, offer, s.frequency) }
             }
@@ -326,7 +333,7 @@ private fun Badge(
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun StationLogo(s: RadioState) {
+internal fun StationLogo(s: RadioState) {
     val context = LocalContext.current
     val logos = remember { StationLogos(context.applicationContext) }
     var menu by remember { mutableStateOf(false) }
@@ -390,7 +397,7 @@ private fun StationLogo(s: RadioState) {
 
 /** Band slider (limits of the region's band, on its channels); the frequency is sent when the finger is lifted. */
 @Composable
-private fun TunerBar(
+internal fun TunerBar(
     frequency: Int,
     onTune: (Int) -> Unit,
 ) {

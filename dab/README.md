@@ -48,3 +48,12 @@ La même clé reçoit aussi le **HD Radio** (NRSC-5, bande FM, Amérique du Nord
 [nrsc5](driver-rtlsdr/src/main/cpp/third_party/README.md) ; `HdTuner` (Kotlin) rend les programmes annoncés, les titres et
 le son. Gain automatique du tuner et du RTL2832U, alimentation d'antenne jamais touchée. Essayé avec l'enregistrement
 d'une vraie station, **jamais avec une vraie clé dans l'appli**.
+
+Dans l'appli (`app/src/main/java/org/librehu/fm/hd/`) : `HdRadio` tient la clé dans un seul fil et fait la dernière chose
+demandée (écouter sans son, jouer un programme, se reposer) ; `HdSession` décide (proposition, retour en FM, repos) et se
+teste avec une station écrite à la main (`HdSessionTest`) ; `DabRadio.connect` donne la clé au HD Radio ou au moteur DAB+,
+l'un après l'autre. `HdRadioTest.aRecordedStation` joue l'enregistrement de [`host/`](driver-rtlsdr/host/README.md) :
+
+```bash
+RTLDAB_FAKE_DIR=<dossier> RTLDAB_LIB_DIR=<sortie de build.sh>/fake ./gradlew :app:testDebugUnitTest --tests '*HdRadioTest*'
+```

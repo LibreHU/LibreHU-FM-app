@@ -267,4 +267,17 @@
     <string name="web_search_all">Nombre, género o región</string>
     <string name="web_none_found">No se encontró ninguna emisora</string>
     <string name="web_list_date">Lista de Radio Browser del %s</string>
+    <string name="source_hd">HD Radio</string>
+    <string name="hd_offer">Cambiar a HD Radio</string>
+    <string name="hd_programs">Programas digitales</string>
+    <string name="hd_no_stick">Conecta una llave RTL-SDR</string>
+    <string name="hd_no_stick_hint">HD Radio necesita una llave RTL-SDR (RTL2832U) con una antena FM. Mientras suena una emisora FM, la llave busca sus programas digitales y aparecen aquí.</string>
+    <string name="hd_unsupported">Esta llave RTL-SDR no es compatible</string>
+    <string name="hd_not_responding">La llave RTL-SDR no responde: reconectando…</string>
+    <string name="hd_access">Permitir el acceso a la llave RTL-SDR</string>
+    <string name="hd_idle">Pon una emisora FM para buscar sus programas digitales</string>
+    <string name="hd_searching">Buscando la señal digital en %s MHz…</string>
+    <string name="hd_none">Sin señal HD Radio en %s MHz</string>
+    <string name="set_hd">HD Radio (RTL-SDR)</string>
+    <string name="set_hd_hint">Mientras suena una emisora FM, la llave RTL-SDR busca sus programas digitales y la pantalla FM los ofrece.</string>
 </resources>

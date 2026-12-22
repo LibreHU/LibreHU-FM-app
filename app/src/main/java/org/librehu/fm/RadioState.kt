@@ -7,6 +7,8 @@ import org.json.JSONObject
 import org.librehu.fm.dab.DabScan
 import org.librehu.fm.dab.DabStation
 import org.librehu.fm.dab.DabStatus
+import org.librehu.fm.hd.HdProgram
+import org.librehu.fm.hd.HdState
 import org.librehu.fm.web.WebStation
 import java.util.Locale
 
@@ -16,8 +18,8 @@ data class Station(
     val name: String = "",
 )
 
-/** What the radio plays: the FM chip, an internet stream, or a DAB+ USB dongle. */
-enum class Source { FM, WEB, DAB }
+/** What the radio plays: the FM chip, an internet stream, a DAB+ USB dongle, or the FM station's HD Radio signal. */
+enum class Source { FM, WEB, DAB, HD }
 
 data class RadioState(
     val available: Boolean = true,
@@ -96,6 +98,10 @@ data class RadioState(
     /** Signal of the ensemble, 0..4 bars. */
     val dabBars: Int = 0,
     val dabScan: DabScan? = null,
+    /** HD Radio on [frequency] (RTL-SDR stick): what is received, the program played (0 = HD1), wanted by the user. */
+    val hd: HdState = HdState(),
+    val hdProgram: Int = 0,
+    val hdWanted: Boolean = false,
 ) {
     /** Sound coming out: the FM chip or the internet stream. */
     val playing: Boolean
@@ -103,6 +109,7 @@ data class RadioState(
             when (source) {
                 Source.WEB -> webWanted
                 Source.DAB -> dabWanted
+                Source.HD -> hdWanted
                 Source.FM -> poweredOn
             }
 
@@ -112,6 +119,7 @@ data class RadioState(
             when (source) {
                 Source.WEB -> web?.name.orEmpty()
                 Source.DAB -> dab?.name.orEmpty()
+                Source.HD -> hdTitle
                 Source.FM -> title
             }
 
@@ -121,6 +129,7 @@ data class RadioState(
             when (source) {
                 Source.WEB -> webTitle
                 Source.DAB -> dabText
+                Source.HD -> hdPlayed?.nowPlaying.orEmpty()
                 Source.FM -> nowPlaying
             }
 
@@ -129,8 +138,19 @@ data class RadioState(
             when (source) {
                 Source.WEB -> webLogo
                 Source.DAB -> dabSlide
-                Source.FM -> logo
+                Source.HD, Source.FM -> logo
             }
+
+    /** The HD Radio program chosen, once the station has announced it. */
+    val hdPlayed: HdProgram? get() = hd.programs.firstOrNull { it.id == hdProgram }
+
+    /** The station's name in HD Radio, else its FM one or its frequency, and the program: "KUT HD2". */
+    val hdTitle: String
+        get() = hd.name.ifBlank { title }.ifBlank { Band.format(frequency) } + " HD${hdProgram + 1}"
+
+    /** HD Radio offered on the FM screen: the station played is received in digital and has announced a program. */
+    val hdOffer: HdProgram?
+        get() = if (source == Source.FM && poweredOn && !scanning) hd.offer(frequency) else null
 
     val isPreset: Boolean get() = presets.any { it.frequency == frequency }
 
@@ -283,7 +303,10 @@ class RadioStore(
         get() = WebStation.listFromJson(prefs.getString("web_recent", "[]"))
         set(value) = prefs.edit().putString("web_recent", WebStation.listToJson(value)).apply()
 
-    /** Source played last, and the internet station played last (its id). */
+    /**
+     * Source played last, and the internet station played last (its id). HD Radio counts as FM: its signal takes
+     * seconds to find, and the FM of the same station plays meanwhile.
+     */
     var source: Source
         get() =
             when (prefs.getString("source", "fm")) {

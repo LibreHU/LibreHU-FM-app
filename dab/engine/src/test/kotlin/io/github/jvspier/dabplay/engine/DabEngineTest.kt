@@ -37,8 +37,11 @@ class DabEngineTest {
     private fun stored(eid: Int, channel: String, khz: Int, vararg s: TestService) = StoredEnsemble(eid, channel, khz, "Mux $channel", 0, 0,
         s.map { StoredService(ServiceKey(0xE3, it.sid), it.label, it.subchannel, it.kbps, 63) })
 
+    @Volatile private var scanAsked = false
+
     private fun engine(drivers: Drivers) = DabEngine(store, focus, newAudio = { FakeAudio().also { audios += it } }, events = log,
-        resumeOnStart = { false }, followStation = { true }, trafficAnnouncements = { trafficOn }, timings = FAST, drivers = drivers)
+        resumeOnStart = { false }, followStation = { true }, trafficAnnouncements = { trafficOn }, timings = FAST, drivers = drivers,
+        scanOnStart = { scanAsked })
         .also { engines += it }
 
     private fun await(what: String, ms: Long = 15_000, cond: () -> Boolean) {
@@ -69,6 +72,25 @@ class DabEngineTest {
         assertEquals(Reception.GOOD, e.state.value.reception)
         assertEquals(4, e.state.value.signalBars)
         assertEquals(0, audios.last().silenceMs)                // no lost AUs on a clean broadcast
+    }
+
+    /** LibreHU: an RTL-SDR stick handed to HD Radio while a station plays, then back for a scan. */
+    @Test fun givesTheDongleUpAndTakesItBackForAScan() {
+        store.applyScan(listOf(stored(0x8008, "11C", k11C, radio538)), setOf("11C"))
+        val tuner = ScriptedTuner(mutableMapOf(k11C to Broadcast.fic(0x8008, "Mux 11C", listOf(radio538))))
+        val e = engine(FakeDrivers { tuner })
+        e.startPlaying(key538)
+        e.release()!!.join(3_000)
+        assertFalse(e.state.value.dongle)
+        assertFalse(e.state.value.playing)
+        assertFalse(e.wantsDongleBack)
+        scanAsked = true
+        e.attach(FakeDongle("usb-1"))
+        await("the scan") { e.state.value.scan != null }
+        scanAsked = false
+        await("its end") { e.state.value.scan == null }
+        assertTrue(e.state.value.dongle)
+        assertFalse(e.state.value.playing, "what played before doesn't come back by itself")
     }
 
     @Test fun followsTheStationWhenItsMultiplexIsLost() {

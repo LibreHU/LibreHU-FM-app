@@ -114,7 +114,7 @@ class RadioWidget : AppWidgetProvider() {
                     when (s.source) {
                         Source.WEB -> context.getString(R.string.source_web)
                         Source.DAB -> context.getString(R.string.source_dab)
-                        Source.FM -> Band.format(s.frequency)
+                        Source.HD, Source.FM -> Band.format(s.frequency)
                     },
                 )
                 setTextViewText(R.id.widget_title, s.shownTitle.ifBlank { context.getString(R.string.app_name) })
@@ -124,6 +124,7 @@ class RadioWidget : AppWidgetProvider() {
                         s.shownNowPlaying.isNotBlank() -> s.shownNowPlaying
                         s.source == Source.WEB && s.webWanted -> context.getString(R.string.web_radio)
                         s.source == Source.DAB && s.dabWanted -> org.librehu.fm.dab.dabLine(context, s)
+                        s.source == Source.HD && s.hdWanted -> org.librehu.fm.hd.hdLine(context, s)
                         s.poweredOn -> "FM ${Band.format(s.frequency)} MHz"
                         else -> context.getString(R.string.off)
                     },
