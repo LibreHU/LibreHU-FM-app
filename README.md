@@ -187,7 +187,7 @@ programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'aut
   LibreHU-service garde l'antenne de la voiture alimentée pendant le HD Radio, puce FM éteinte.
   Antenne partagée et parasites : voir [Une seule radio à la fois](#une-seule-radio-à-la-fois-antenne-partagée).
 - **État** : décodage essayé avec l'enregistrement d'une vraie station (deux programmes, sons et titres), écrans rendus
-  sur la JVM. **Marche avec une vraie clé sur l'autoradio d'un testeur** (AC8227L, décembre 2026 : HD1 joué) ; pas
+  sur la JVM. **Marche avec une vraie clé sur l'autoradio d'un testeur** (décembre 2026 : HD1 joué) ; pas
   encore essayé sur l'UJC201, charge du processeur pas mesurée. Le journal (Réglages → Exporter) contient les lignes `LibreHU-HD` : temps d'accroche, qualité du signal
   (MER, erreurs), pertes d'échantillons, niveau du son.
 
@@ -257,7 +257,7 @@ radio, LibreHU ajoute son propre démodulateur ([`dab/driver-rtlsdr`](dab/README
 | wRadio **C100 / DTR-100** (XTRONS USBDAB01, Joying, Pumpkin Y0251, Dasaita…) | `16c0:05dc` | testée sur autoradio par l'auteur de DABplay+ ; pas encore sur l'UJC201 |
 | **Si4684** (Eonon A503, XFA-DAB220) | `1a86:5537` | non testée |
 | **Siano SMS2160** (Rhine800, Denver TDMB) | `187f:0800`, `0700`, `0802` | non testée |
-| **RTL2832U / RTL-SDR** (clés TNT, RTL-SDR Blog V3 et V4, NOXON DAB Stick… ; tuner R820T, R828D, E4000, FC0012, FC0013) | `0bda:2832`, `0bda:2838` et 40 autres | **bêta**, essayée avec des signaux fabriqués seulement, jamais avec une vraie clé |
+| **RTL2832U / RTL-SDR** (clés TNT, RTL-SDR Blog V3 et V4, NOXON DAB Stick… ; tuner R820T, R828D, E4000, FC0012, FC0013) | `0bda:2832`, `0bda:2838` et 40 autres | **bêta** ; DAB+ essayé avec des signaux fabriqués seulement, jamais avec une vraie clé |
 | Siano SMS2270 « Rio », clés vues comme une clé USB de stockage (AP8224, Dension) | — | non prises en charge |
 
 - **Brancher** : Android demande l'accès à la clé (cocher « utiliser par défaut » : plus de question aux démarrages
