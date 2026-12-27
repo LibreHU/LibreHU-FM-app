@@ -47,7 +47,7 @@ La même clé reçoit aussi le **HD Radio** (NRSC-5, bande FM, Amérique du Nord
 `hd_receiver.cpp` prend 1,488375 million d'échantillons par seconde et les donne à
 [nrsc5](driver-rtlsdr/src/main/cpp/third_party/README.md) ; `HdTuner` (Kotlin) rend les programmes annoncés, les titres et
 le son. Gain automatique du tuner et du RTL2832U, alimentation d'antenne jamais touchée. Essayé avec l'enregistrement
-d'une vraie station, **jamais avec une vraie clé dans l'appli**.
+d'une vraie station, puis avec une vraie clé sur l'autoradio d'un testeur (AC8227L, décembre 2026).
 
 Dans l'appli (`app/src/main/java/org/librehu/fm/hd/`) : `HdRadio` tient la clé dans un seul fil et fait la dernière chose
 demandée (écouter sans son, jouer un programme, se reposer) ; `HdSession` décide (proposition, retour en FM, repos) et se
@@ -57,3 +57,19 @@ l'un après l'autre. `HdRadioTest.aRecordedStation` joue l'enregistrement de [`h
 ```bash
 RTLDAB_FAKE_DIR=<dossier> RTLDAB_LIB_DIR=<sortie de build.sh>/fake ./gradlew :app:testDebugUnitTest --tests '*HdRadioTest*'
 ```
+
+### Talkies-walkies PMR446
+
+La clé reçoit aussi les 16 canaux des talkies-walkies sans licence (446,0 à 446,2 MHz), à la place du DAB+ :
+`pmr_receiver.cpp` prend 960 000 échantillons par seconde autour de 446,35 MHz, `pmr_dsp.cpp` les traite.
+
+- **Surveillance** des 16 canaux toutes les 17 ms (FFT) : occupé à 8 dB au-dessus du bruit, libre sous 4 dB. Un canal ne
+  compte que si c'est bien de la FM étroite, et ne retient l'écoute que s'il porte une voix.
+- **Son** du seul canal écouté, 0,2 s après la surveillance : le premier mot est entier et il n'y a pas de souffle à la
+  fin. 24 kHz mono, coupe-bas (tonalités CTCSS), niveau réglé tout seul.
+- **Écart de la clé** mesuré sur les stations FM au démarrage, gardé pour les fois sans station.
+- Écrit pour LibreHU, sans code repris.
+
+Dans l'appli (`app/src/main/java/org/librehu/fm/pmr/`) : `PmrRadio` et `PmrSession`, sur le même modèle que le HD Radio
+(`dab/StickReceiver.kt` : le fil qui tient la clé, commun aux deux). Essais : [`host/`](driver-rtlsdr/host/README.md), et
+`PmrRadioTest.madeUpTalkies` avec les mêmes variables que ci-dessus.

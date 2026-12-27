@@ -280,7 +280,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">播放 FM 电台时，RTL-SDR 接收棒会查找该台的数字节目，并在 FM 界面上提供切换。</string>
     <string name="set_one_radio">同一时间只开一个收音机</string>
-    <string name="set_one_radio_hint">共用天线：FM 与 USB 接收棒（DAB+、HD Radio）绝不同时开启。</string>
+    <string name="set_one_radio_hint">共用天线：FM 与 USB 接收棒（DAB+、HD Radio、PMR）绝不同时开启。</string>
     <string name="set_hd_hint_one">播放 FM 时接收棒休眠：在 HD 标签页按播放即可查找数字节目。</string>
     <string name="hd_asleep">接收棒正在休眠。按播放可在 %s MHz 查找 HD Radio。</string>
+    <string name="source_pmr">PMR 对讲机</string>
+    <string name="pmr_channels">频道</string>
+    <string name="pmr_all">所有频道</string>
+    <string name="pmr_all_hint">播放有人讲话的频道</string>
+    <string name="pmr_channel">频道 %d</string>
+    <string name="pmr_starting">正在准备接收棒…</string>
+    <string name="pmr_quiet">正在收听：无人讲话</string>
+    <string name="pmr_talking">有人在讲话</string>
+    <string name="pmr_last">上次听到：频道 %1$d，%2$s</string>
+    <string name="pmr_private">仅供收听。这些谈话属于隐私：请勿录音或转述。</string>
+    <string name="pmr_hint">需要 RTL-SDR 接收棒（RTL2832U）和约 17 厘米的天线。仅支持模拟对讲机。</string>
 </resources>

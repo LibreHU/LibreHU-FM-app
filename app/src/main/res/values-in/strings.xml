@@ -280,7 +280,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Saat stasiun FM diputar, stik RTL-SDR mencari program digitalnya dan layar FM menawarkannya.</string>
     <string name="set_one_radio">Satu radio saja</string>
-    <string name="set_one_radio_hint">Antena bersama: FM dan stik USB (DAB+, HD Radio) tidak pernah menyala bersamaan.</string>
+    <string name="set_one_radio_hint">Antena bersama: FM dan stik USB (DAB+, HD Radio, PMR) tidak pernah menyala bersamaan.</string>
     <string name="set_hd_hint_one">Stik tidur saat FM diputar: tekan putar di tab HD untuk mencari program digital.</string>
     <string name="hd_asleep">Stik sedang tidur. Tekan putar untuk mencari HD Radio di %s MHz.</string>
+    <string name="source_pmr">Walkie-talkie PMR</string>
+    <string name="pmr_channels">Saluran</string>
+    <string name="pmr_all">Semua saluran</string>
+    <string name="pmr_all_hint">Memutar saluran tempat seseorang berbicara</string>
+    <string name="pmr_channel">Saluran %d</string>
+    <string name="pmr_starting">Menyiapkan stik…</string>
+    <string name="pmr_quiet">Mendengarkan: tidak ada yang berbicara</string>
+    <string name="pmr_talking">Seseorang sedang berbicara</string>
+    <string name="pmr_last">Terakhir terdengar: saluran %1$d pukul %2$s</string>
+    <string name="pmr_private">Hanya mendengarkan. Percakapan ini pribadi: jangan direkam atau disebarkan.</string>
+    <string name="pmr_hint">Perlu stik RTL-SDR (RTL2832U) dan antena sekitar 17 cm. Hanya walkie-talkie analog.</string>
 </resources>

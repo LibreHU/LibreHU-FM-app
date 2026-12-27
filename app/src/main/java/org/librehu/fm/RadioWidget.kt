@@ -10,6 +10,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
+import org.librehu.fm.pmr.pmrChannelName
+import org.librehu.fm.pmr.pmrLine
+import org.librehu.fm.pmr.pmrShown
 import org.librehu.fm.ui.ThemeFollower
 import org.librehu.fm.ui.appScheme
 
@@ -114,10 +117,11 @@ class RadioWidget : AppWidgetProvider() {
                     when (s.source) {
                         Source.WEB -> context.getString(R.string.source_web)
                         Source.DAB -> context.getString(R.string.source_dab)
+                        Source.PMR -> "PMR"
                         Source.HD, Source.FM -> Band.format(s.frequency)
                     },
                 )
-                setTextViewText(R.id.widget_title, s.shownTitle.ifBlank { context.getString(R.string.app_name) })
+                setTextViewText(R.id.widget_title, s.shownTitle.ifBlank { if (s.source == Source.PMR) pmrChannelName(context, s.pmrShown) else context.getString(R.string.app_name) })
                 setTextViewText(
                     R.id.widget_text,
                     when {
@@ -125,6 +129,7 @@ class RadioWidget : AppWidgetProvider() {
                         s.source == Source.WEB && s.webWanted -> context.getString(R.string.web_radio)
                         s.source == Source.DAB && s.dabWanted -> org.librehu.fm.dab.dabLine(context, s)
                         s.source == Source.HD && s.hdWanted -> org.librehu.fm.hd.hdLine(context, s)
+                        s.source == Source.PMR && s.pmrWanted -> pmrLine(context, s)
                         s.poweredOn -> "FM ${Band.format(s.frequency)} MHz"
                         else -> context.getString(R.string.off)
                     },

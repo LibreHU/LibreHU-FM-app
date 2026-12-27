@@ -281,7 +281,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">FM स्टेशन बजते समय RTL-SDR स्टिक उसके डिजिटल कार्यक्रम खोजती है और FM स्क्रीन उन्हें सुझाती है।</string>
     <string name="set_one_radio">एक समय में एक ही रेडियो</string>
-    <string name="set_one_radio_hint">साझा एंटेना: FM और USB स्टिक (DAB+, HD Radio) कभी एक साथ चालू नहीं रहते।</string>
+    <string name="set_one_radio_hint">साझा एंटेना: FM और USB स्टिक (DAB+, HD Radio, PMR) कभी एक साथ चालू नहीं रहते।</string>
     <string name="set_hd_hint_one">FM बजते समय स्टिक सोती है: डिजिटल कार्यक्रम खोजने के लिए HD टैब में चलाएँ दबाएँ।</string>
     <string name="hd_asleep">स्टिक सो रही है। %s MHz पर HD Radio खोजने के लिए चलाएँ दबाएँ।</string>
+    <string name="source_pmr">PMR वॉकी-टॉकी</string>
+    <string name="pmr_channels">चैनल</string>
+    <string name="pmr_all">सभी चैनल</string>
+    <string name="pmr_all_hint">जिस चैनल पर कोई बोलता है, वही चलता है</string>
+    <string name="pmr_channel">चैनल %d</string>
+    <string name="pmr_starting">स्टिक तैयार हो रही है…</string>
+    <string name="pmr_quiet">सुन रहा है: कोई नहीं बोल रहा</string>
+    <string name="pmr_talking">कोई बोल रहा है</string>
+    <string name="pmr_last">पिछली बार: चैनल %1$d, %2$s</string>
+    <string name="pmr_private">केवल सुनने के लिए। ये बातें निजी हैं: इन्हें रिकॉर्ड न करें, न दोहराएँ।</string>
+    <string name="pmr_hint">RTL-SDR स्टिक (RTL2832U) और लगभग 17 cm का एंटेना चाहिए। केवल एनालॉग वॉकी-टॉकी।</string>
 </resources>

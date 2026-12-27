@@ -1,9 +1,5 @@
 package org.librehu.fm.hd
 
-import io.github.jvspier.dabplay.engine.Dongle
-import io.github.jvspier.dabplay.engine.DongleKind
-import io.github.jvspier.dabplay.engine.OpenDongle
-import io.github.jvspier.dabplay.tuner.NativeTransport
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +8,9 @@ import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.librehu.dab.rtlsdr.RtlSdr
+import org.librehu.fm.dab.FakeFocus
+import org.librehu.fm.dab.FakeSound
+import org.librehu.fm.dab.FakeStick
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.CopyOnWriteArrayList
@@ -25,39 +24,7 @@ class HdRadioTest {
     private val ends = CopyOnWriteArrayList<HdEnd>()
     private val log = CopyOnWriteArrayList<String>()
 
-    private inner class Stick(
-        override val name: String = "usb1",
-    ) : Dongle {
-        override val kind = DongleKind.RTLSDR
-
-        override fun open(): OpenDongle {
-            assertEquals("opened twice at once", 1, open.incrementAndGet())
-            return object : OpenDongle {
-                override val transport =
-                    object : NativeTransport {
-                        override val fileDescriptor = 1
-
-                        override fun write(
-                            endpoint: Int,
-                            data: ByteArray,
-                            timeoutMs: Int,
-                        ) = error("not used")
-
-                        override fun read(
-                            endpoint: Int,
-                            buffer: ByteArray,
-                            timeoutMs: Int,
-                        ) = error("not used")
-
-                        override fun close() {}
-                    }
-
-                override fun close() {
-                    open.decrementAndGet()
-                }
-            }
-        }
-    }
+    private fun stick(name: String = "usb1") = FakeStick(open, name)
 
     private var unsupported = false
     private val radio =
@@ -86,10 +53,10 @@ class HdRadioTest {
     @Test
     fun aRequestMadeBeforeTheStickIsThere() {
         radio.listen(95_100)
-        radio.attach(Stick())
+        radio.attach(stick())
         await("tuned") { "tune 95100" in calls }
         assertTrue(radio.state.value.stick)
-        radio.attach(Stick())
+        radio.attach(stick())
         Thread.sleep(50)
         assertEquals("the same stick again changes nothing", 1, tuners.size)
     }
@@ -97,11 +64,11 @@ class HdRadioTest {
     @Test
     fun givenUpAndTakenAgain() {
         repeat(20) { i ->
-            radio.attach(Stick("usb$i"))
+            radio.attach(stick("usb$i"))
             if (i % 3 == 0) Thread.sleep(5)
             radio.release()
         }
-        radio.attach(Stick("last"))
+        radio.attach(stick("last"))
         await("open") { radio.state.value.stick }
         radio.release()!!.join(2_000)
         assertEquals(0, open.get())
@@ -112,14 +79,14 @@ class HdRadioTest {
     /** One radio at a time: closed while FM plays, opened by the request itself, closed again when FM is back. */
     @Test
     fun wokenToPlayThenAsleepAgain() {
-        radio.attach(Stick())
+        radio.attach(stick())
         radio.listen(95_100)
         await("listening") { "tune 95100" in calls }
         radio.release()!!.join(2_000)
         assertEquals("the tuner is off", listOf("close"), calls.takeLast(1))
         assertEquals(HdState(), radio.state.value)
         calls.clear()
-        radio.attach(Stick())
+        radio.attach(stick())
         radio.play(95_100, 0)
         await("playing") { "play 0" in calls }
         assertEquals("tune 95100", calls.first { it.startsWith("tune") })
@@ -133,7 +100,7 @@ class HdRadioTest {
     fun anUnknownTunerFoundBeforeTheRequest() {
         unsupported = true
         radio.onEnd = { _, why -> ends += why }
-        radio.attach(Stick())
+        radio.attach(stick())
         await("given up") { radio.state.value.unsupported }
         radio.play(95_100, 0)
         await("said") { HdEnd.STICK in ends }
@@ -142,7 +109,7 @@ class HdRadioTest {
     @Test
     fun aStickPulledOutWhilePlaying() {
         radio.onEnd = { t, why -> if (radio.isCurrent(t)) ends += why }
-        radio.attach(Stick())
+        radio.attach(stick())
         radio.play(95_100, 0)
         await("playing") { "play 0" in calls }
         tuners[0].gone = true
@@ -161,7 +128,7 @@ class HdRadioTest {
     @Test
     fun anUnknownTunerIsTriedOnce() {
         unsupported = true
-        radio.attach(Stick())
+        radio.attach(stick())
         await("said") { radio.state.value.unsupported }
         Thread.sleep(200)
         assertEquals(1, log.count { it == "stick: tuner" })
@@ -172,7 +139,7 @@ class HdRadioTest {
     @Test
     fun unpluggedBeforeAnyUsbError() {
         radio.onEnd = { t, why -> if (radio.isCurrent(t)) ends += why }
-        radio.attach(Stick())
+        radio.attach(stick())
         radio.play(95_100, 0)
         await("playing") { "play 0" in calls }
         radio.detached("usb1")
@@ -186,7 +153,7 @@ class HdRadioTest {
     fun anOldRequestIsNotTheCurrentOne() {
         var seen: HdTarget? = null
         radio.onEnd = { t, _ -> seen = t }
-        radio.attach(Stick())
+        radio.attach(stick())
         radio.play(95_100, 0)
         await("playing") { "play 0" in calls }
         tuners[0].gone = true
@@ -218,7 +185,7 @@ class HdRadioTest {
             }
             println("$what after ${System.currentTimeMillis() - t} ms")
         }
-        real.attach(Stick())
+        real.attach(stick())
         real.listen(90_500)
         until("offer", 15_000) { real.state.value.offer(905) != null && real.state.value.programs.size == 2 }
         assertEquals(0, sound.fed)

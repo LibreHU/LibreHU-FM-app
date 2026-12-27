@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Speaker
@@ -94,6 +95,7 @@ import org.librehu.fm.Settings
 import org.librehu.fm.Source
 import org.librehu.fm.WebQuality
 import org.librehu.fm.hd.HdStick
+import org.librehu.fm.pmr.pmrChannelName
 
 /*
  * The app's frame, the same as LibreHU-service's (its ui/Shell.kt and ui/SettingsSearch.kt) and LibreHU Dashcam's, as
@@ -113,6 +115,7 @@ enum class Category(
     FM(R.string.source_fm, Icons.Filled.Radio, Source.FM),
     HD(R.string.source_hd, Icons.Filled.GraphicEq, Source.HD),
     DAB(R.string.source_dab, Icons.Filled.CellTower, Source.DAB),
+    PMR(R.string.source_pmr, Icons.Filled.RecordVoiceOver, Source.PMR),
     WEB(R.string.source_web, Icons.Filled.Public, Source.WEB),
     RDS(R.string.set_rds, Icons.Filled.Subtitles),
     REGION(R.string.set_region, Icons.Filled.Language),
@@ -128,12 +131,20 @@ enum class Category(
     companion object {
         /**
          * The categories shown. DAB+ too before any dongle was plugged in (its page says which dongles work and to plug
-         * one in): hidden until then, the USB DAB+ support could not be found. HD Radio only where it is on air.
+         * one in): hidden until then, the USB DAB+ support could not be found. HD Radio only where it is on air, the
+         * PMR446 walkie-talkies only where the band is theirs.
          */
         fun shown(
             s: RadioState,
             settings: Settings,
-        ): List<Category> = entries.filter { it != HD || s.source == Source.HD || (settings.hdRadio && settings.band.rbds) }
+        ): List<Category> =
+            entries.filter {
+                when (it) {
+                    HD -> s.source == Source.HD || (settings.hdRadio && settings.band.rbds)
+                    PMR -> s.source == Source.PMR || settings.band.pmr
+                    else -> true
+                }
+            }
 
         fun of(source: Source): Category = entries.first { it.source == source }
     }
@@ -293,6 +304,12 @@ private fun summary(
             when {
                 radio.hdActive -> radio.hdTitle
                 radio.hd.stick || radio.hdStick != HdStick.NONE -> ""
+                else -> stringResource(R.string.hd_no_stick)
+            }
+        Category.PMR ->
+            when {
+                radio.pmrActive -> pmrChannelName(context, radio.pmrChannel)
+                radio.pmrStick -> ""
                 else -> stringResource(R.string.hd_no_stick)
             }
         Category.DAB -> radio.dab?.name ?: if (radio.dabAvailable) "" else stringResource(R.string.dab_no_dongle)

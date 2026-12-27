@@ -281,7 +281,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Mentre suona una stazione FM, la chiavetta RTL-SDR cerca i suoi programmi digitali e la schermata FM li propone.</string>
     <string name="set_one_radio">Una sola radio alla volta</string>
-    <string name="set_one_radio_hint">Antenna condivisa: la FM e la chiavetta USB (DAB+, HD Radio) non sono mai accese insieme.</string>
+    <string name="set_one_radio_hint">Antenna condivisa: la FM e la chiavetta USB (DAB+, HD Radio, PMR) non sono mai accese insieme.</string>
     <string name="set_hd_hint_one">La chiavetta dorme durante la FM: premi riproduci nella scheda HD per cercare i programmi digitali.</string>
     <string name="hd_asleep">La chiavetta dorme. Premi riproduci per cercare HD Radio su %s MHz.</string>
+    <string name="source_pmr">Walkie-talkie PMR</string>
+    <string name="pmr_channels">Canali</string>
+    <string name="pmr_all">Tutti i canali</string>
+    <string name="pmr_all_hint">Riproduce il canale su cui qualcuno parla</string>
+    <string name="pmr_channel">Canale %d</string>
+    <string name="pmr_starting">Preparazione della chiavetta…</string>
+    <string name="pmr_quiet">In ascolto: nessuno parla</string>
+    <string name="pmr_talking">Qualcuno parla</string>
+    <string name="pmr_last">Ultima chiamata: canale %1$d alle %2$s</string>
+    <string name="pmr_private">Solo ascolto. Queste conversazioni sono private: non registrarle e non ripeterle.</string>
+    <string name="pmr_hint">Servono una chiavetta RTL-SDR (RTL2832U) e un\'antenna di circa 17 cm. Solo walkie-talkie analogici.</string>
 </resources>
