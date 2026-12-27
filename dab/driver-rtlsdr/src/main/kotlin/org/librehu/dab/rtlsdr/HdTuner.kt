@@ -60,7 +60,7 @@ interface HdTuner {
 
 /**
  * HD Radio with an RTL2832U stick: librtldab.so takes the samples and decodes them with nrsc5. The same stick as
- * [RtlSdr], never at the same time. **Untested on hardware**: checked with a recording of a real station only.
+ * [RtlSdr], never at the same time. Tried with a real stick and a real station (December 2026).
  */
 class RtlHd internal constructor(
     private val native: HdReceiver,

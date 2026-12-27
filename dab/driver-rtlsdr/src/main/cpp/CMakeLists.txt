@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# librtldab.so: DAB and HD Radio reception through RTL2832U dongles. Built by the app (app/src/main/cpp/CMakeLists.txt) and, for the
-# tests on a PC, by host/build.sh with a made-up dongle (RTLDAB_FAKE).
+# librtldab.so: DAB, HD Radio and PMR446 reception through RTL2832U dongles. Built by the app
+# (app/src/main/cpp/CMakeLists.txt) and, for the tests on a PC, by host/build.sh with a made-up dongle (RTLDAB_FAKE).
 cmake_minimum_required(VERSION 3.22.1)
 project(rtldab C CXX)
 
@@ -33,7 +33,7 @@ endif()
 target_link_libraries(rtldab-nrsc5 PUBLIC rtldab-hdc)
 
 add_library(rtldab SHARED fft.cpp viterbi.cpp dab.cpp ofdm.cpp log.cpp stick.cpp receiver.cpp jni.cpp
-    hd/fftw3.cpp hd_receiver.cpp hd_jni.cpp)
+    hd/fftw3.cpp hd_receiver.cpp hd_jni.cpp pmr_dsp.cpp pmr_receiver.cpp pmr_jni.cpp)
 target_compile_features(rtldab PRIVATE cxx_std_17)
 target_compile_options(rtldab PRIVATE -O2 -Wall -Wextra -fvisibility=hidden)
 target_include_directories(rtldab PRIVATE ${RTL}/include)

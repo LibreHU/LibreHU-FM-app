@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A made-up dongle for the tests on a PC: the librtlsdr calls the receiver uses, fed from recordings.
 // RTLDAB_FAKE_DIR holds <kHz>.iq files (unsigned 8-bit I/Q at the rate the receiver asks for: 2.048 MS/s for DAB,
-// 1.488375 MS/s for HD Radio; played in a loop); other frequencies give noise. RTLDAB_FAKE_SPEED: times real time (default 1). RTLDAB_FAKE_LOSE: the dongle vanishes after so many seconds.
+// 1.488375 MS/s for HD Radio, 960 kS/s for PMR446; played in a loop); other frequencies give noise.
+// RTLDAB_FAKE_SPEED: times real time (default 1). RTLDAB_FAKE_LOSE: the dongle vanishes after so many seconds.
 // The gain works: recordings are taken as made with 29.7 dB.
 #include <atomic>
 #include <chrono>
@@ -33,7 +34,7 @@ extern "C" {
 int rtlsdr_open_fd(rtlsdr_dev_t** dev, int fd) { if (fd < 0) return -22; *dev = new rtlsdr_dev; return 0; }
 int rtlsdr_close(rtlsdr_dev_t* dev) { delete dev; return 0; }
 enum rtlsdr_tuner rtlsdr_get_tuner_type(rtlsdr_dev_t*) { return RTLSDR_TUNER_R820T; }
-int rtlsdr_set_sample_rate(rtlsdr_dev_t* dev, uint32_t rate) { dev->rate = rate; return rate == 2048000 || rate == 1488375 ? 0 : -1; }
+int rtlsdr_set_sample_rate(rtlsdr_dev_t* dev, uint32_t rate) { dev->rate = rate; return rate == 2048000 || rate == 1488375 || rate == 960000 ? 0 : -1; }
 int rtlsdr_set_agc_mode(rtlsdr_dev_t*, int) { return 0; }
 int rtlsdr_get_usb_strings(rtlsdr_dev_t*, char* m, char* p, char*) { snprintf(m, 256, "Fake"); snprintf(p, 256, "RTL2838"); return 0; }
 int rtlsdr_get_tuner_gains(rtlsdr_dev_t*, int* gains) {
