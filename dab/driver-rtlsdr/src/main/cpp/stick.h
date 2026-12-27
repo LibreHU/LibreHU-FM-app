@@ -7,8 +7,8 @@ struct rtlsdr_dev;
 
 namespace rtldab {
 
-/** What DAB+ and HD Radio have in common: opening the dongle, and the size of its USB transfers. */
-constexpr uint32_t TRANSFER = 32768;               // 16384 samples: 8 to 11 ms each
+/** What the receivers (DAB+, HD Radio, PMR446) have in common: opening the dongle, and the size of its USB transfers. */
+constexpr uint32_t TRANSFER = 32768;               // 16384 samples: 8 to 17 ms each
 constexpr uint32_t TRANSFERS = 32;                 // 256 ms on order at least: what a busy system may take to come back
 
 /**
