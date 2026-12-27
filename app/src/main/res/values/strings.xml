@@ -283,7 +283,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">While an FM station plays, the RTL-SDR stick looks for its digital programs and the FM screen offers them.</string>
     <string name="set_one_radio">One radio at a time</string>
-    <string name="set_one_radio_hint">Shared aerial: FM and the USB stick (DAB+, HD Radio) are never on together.</string>
+    <string name="set_one_radio_hint">Shared aerial: FM and the USB stick (DAB+, HD Radio, PMR) are never on together.</string>
     <string name="set_hd_hint_one">The stick sleeps while FM plays: press play in the HD tab to look for the digital programs.</string>
     <string name="hd_asleep">The stick is asleep. Press play to look for HD Radio on %s MHz.</string>
+    <string name="source_pmr">PMR walkie-talkies</string>
+    <string name="pmr_channels">Channels</string>
+    <string name="pmr_all">All channels</string>
+    <string name="pmr_all_hint">Plays the channel someone talks on</string>
+    <string name="pmr_channel">Channel %d</string>
+    <string name="pmr_starting">Getting the stick ready…</string>
+    <string name="pmr_quiet">Listening: nobody is talking</string>
+    <string name="pmr_talking">Someone is talking</string>
+    <string name="pmr_last">Last heard: channel %1$d at %2$s</string>
+    <string name="pmr_private">Listen only. These talks are private: do not record or repeat them.</string>
+    <string name="pmr_hint">It takes an RTL-SDR stick (RTL2832U) and an aerial of about 17 cm. Analogue walkie-talkies only.</string>
 </resources>

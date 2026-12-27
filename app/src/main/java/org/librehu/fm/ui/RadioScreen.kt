@@ -115,6 +115,7 @@ fun RadioScreen(
         Source.WEB -> WebRadioScreen(s, send, onMenu, onSource, screen)
         Source.DAB -> DabRadioScreen(s, send, onMenu, onSource, screen)
         Source.HD -> HdRadioScreen(s, send, onMenu, onSource, screen)
+        Source.PMR -> PmrRadioScreen(s, send, onMenu, onSource, screen)
         Source.FM ->
             PlayerLayout(
                 screen,

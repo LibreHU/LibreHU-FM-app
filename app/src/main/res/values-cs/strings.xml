@@ -283,7 +283,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Když hraje stanice FM, klíč RTL-SDR hledá její digitální programy a obrazovka FM je nabídne.</string>
     <string name="set_one_radio">Vždy jen jedno rádio</string>
-    <string name="set_one_radio_hint">Společná anténa: FM a USB klíč (DAB+, HD Radio) nejsou nikdy zapnuté zároveň.</string>
+    <string name="set_one_radio_hint">Společná anténa: FM a USB klíč (DAB+, HD Radio, PMR) nejsou nikdy zapnuté zároveň.</string>
     <string name="set_hd_hint_one">Klíč při poslechu FM spí: digitální programy vyhledá přehrávání na kartě HD.</string>
     <string name="hd_asleep">Klíč spí. Stiskněte přehrávání a vyhledá se HD Radio na %s MHz.</string>
+    <string name="source_pmr">Vysílačky PMR</string>
+    <string name="pmr_channels">Kanály</string>
+    <string name="pmr_all">Všechny kanály</string>
+    <string name="pmr_all_hint">Přehraje kanál, na kterém někdo mluví</string>
+    <string name="pmr_channel">Kanál %d</string>
+    <string name="pmr_starting">Příprava klíče…</string>
+    <string name="pmr_quiet">Poslouchám: nikdo nemluví</string>
+    <string name="pmr_talking">Někdo mluví</string>
+    <string name="pmr_last">Naposledy: kanál %1$d v %2$s</string>
+    <string name="pmr_private">Jen poslech. Tyto hovory jsou soukromé: nenahrávejte je ani je nešiřte.</string>
+    <string name="pmr_hint">Je potřeba klíč RTL-SDR (RTL2832U) a anténa dlouhá asi 17 cm. Jen analogové vysílačky.</string>
 </resources>

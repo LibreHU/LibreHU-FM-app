@@ -11,6 +11,8 @@ import org.librehu.dab.rtlsdr.HdEvent.Name
 import org.librehu.dab.rtlsdr.HdEvent.Service
 import org.librehu.dab.rtlsdr.HdEvent.Song
 import org.librehu.dab.rtlsdr.HdEvent.Sync
+import org.librehu.fm.dab.FakeFocus
+import org.librehu.fm.dab.FakeSound
 
 /** The decisions of the receiver, with a scripted station and clock: no stick, no waiting. */
 class HdSessionTest {

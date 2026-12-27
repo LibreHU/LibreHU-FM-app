@@ -1,8 +1,5 @@
 package org.librehu.fm.hd
 
-import io.github.jvspier.dabplay.engine.AudioOut
-import io.github.jvspier.dabplay.engine.Focus
-import io.github.jvspier.dabplay.engine.FocusChange
 import org.librehu.dab.rtlsdr.HdEvent
 import org.librehu.dab.rtlsdr.HdSignal
 import org.librehu.dab.rtlsdr.HdTuner
@@ -62,59 +59,5 @@ internal class FakeTuner(
 
     override fun close() {
         calls += "close"
-    }
-}
-
-internal class FakeSound(
-    private val calls: MutableList<String>,
-) : AudioOut {
-    var fed = 0
-    var volume = 1f
-
-    override fun feedAac(
-        asc: ByteArray,
-        au: ByteArray,
-        outputRate: Int,
-    ) = error("not used")
-
-    override fun feedMp2(frame: ByteArray) = error("not used")
-
-    override fun feedPcm(
-        data: ByteArray,
-        rate: Int,
-        channels: Int,
-    ) {
-        check(rate == 44_100 && channels == 2)
-        fed++
-    }
-
-    override fun feedSilence(ms: Int) = error("not used")
-
-    override fun setLevel(level: Float) {
-        volume = level
-    }
-
-    override fun release() {
-        calls += "silence"
-    }
-}
-
-internal class FakeFocus(
-    private val calls: MutableList<String>,
-) : Focus {
-    var grant = true
-    var held = false
-    var change: (FocusChange) -> Unit = {}
-
-    override fun request(onChange: (FocusChange) -> Unit): Boolean {
-        change = onChange
-        if (!held) calls += "focus"
-        held = grant
-        return grant
-    }
-
-    override fun abandon() {
-        if (held) calls += "focus back"
-        held = false
     }
 }

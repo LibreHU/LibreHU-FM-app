@@ -280,7 +280,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">ขณะที่สถานี FM เล่นอยู่ อุปกรณ์ RTL-SDR จะค้นหารายการดิจิทัลและหน้าจอ FM จะเสนอให้</string>
     <string name="set_one_radio">เปิดวิทยุทีละเครื่อง</string>
-    <string name="set_one_radio_hint">ใช้เสาอากาศร่วมกัน: FM และอุปกรณ์ USB (DAB+, HD Radio) จะไม่เปิดพร้อมกัน</string>
+    <string name="set_one_radio_hint">ใช้เสาอากาศร่วมกัน: FM และอุปกรณ์ USB (DAB+, HD Radio, PMR) จะไม่เปิดพร้อมกัน</string>
     <string name="set_hd_hint_one">อุปกรณ์จะพักขณะเล่น FM: กดเล่นในแท็บ HD เพื่อค้นหารายการดิจิทัล</string>
     <string name="hd_asleep">อุปกรณ์พักอยู่ กดเล่นเพื่อค้นหา HD Radio ที่ %s MHz</string>
+    <string name="source_pmr">วิทยุสื่อสาร PMR</string>
+    <string name="pmr_channels">ช่อง</string>
+    <string name="pmr_all">ทุกช่อง</string>
+    <string name="pmr_all_hint">เล่นช่องที่มีคนกำลังพูด</string>
+    <string name="pmr_channel">ช่อง %d</string>
+    <string name="pmr_starting">กำลังเตรียมอุปกรณ์ USB…</string>
+    <string name="pmr_quiet">กำลังฟัง: ไม่มีใครพูด</string>
+    <string name="pmr_talking">มีคนกำลังพูด</string>
+    <string name="pmr_last">ได้ยินล่าสุด: ช่อง %1$d เวลา %2$s</string>
+    <string name="pmr_private">ฟังได้อย่างเดียว การสนทนาเหล่านี้เป็นส่วนตัว ห้ามบันทึกหรือเผยแพร่</string>
+    <string name="pmr_hint">ต้องใช้อุปกรณ์ RTL-SDR (RTL2832U) และเสาอากาศยาวประมาณ 17 ซม. เฉพาะวิทยุสื่อสารแอนะล็อก</string>
 </resources>

@@ -39,6 +39,7 @@ import org.librehu.fm.RadioSettings
 import org.librehu.fm.RadioStore
 import org.librehu.fm.hd.HdRadio
 import org.librehu.fm.hd.StickUse
+import org.librehu.fm.pmr.PmrRadio
 import java.io.File
 
 /** A DAB service as the screens show it; [key] = ECC.SId ("E3.83C7"), stable from one ensemble to another. */
@@ -63,11 +64,16 @@ data class DabScan(
     val services: Int,
 )
 
-/** The USB receivers there for HD Radio and for DAB+; [asleep]: closed, their tuners off. */
+/**
+ * The USB receivers there for HD Radio, for PMR446 and for DAB+; [asleep]: closed, their tuners off. [rtlSdr]: one of
+ * them is an RTL-SDR stick, whatever it does now.
+ */
 data class Receivers(
     val hd: Boolean = false,
     val dab: Boolean = false,
     val asleep: Boolean = false,
+    val pmr: Boolean = false,
+    val rtlSdr: Boolean = false,
 )
 
 /**
@@ -75,7 +81,8 @@ data class Receivers(
  * like the original app, so that a dongle dropping out while the car cranks resumes the station whatever the screens
  * do. The service turns the engine's state into the radio state ([org.librehu.fm.RadioState]).
  *
- * An RTL-SDR stick also receives HD Radio ([hd]), one or the other: [connect] gives it to the one [forHd] says.
+ * An RTL-SDR stick also receives HD Radio ([hd]) and the PMR446 walkie-talkies ([pmr]), one of the three at a time:
+ * [connect] gives it to the one [forHd] and [forPmr] say.
  */
 class DabRadio private constructor(
     private val context: Context,
@@ -103,6 +110,10 @@ class DabRadio private constructor(
     @Volatile
     var forHd = RadioSettings.get(context).value.let { StickUse.forHd(it.hdRadio, it.band, RadioStore(context).source, false) }
 
+    /** An RTL-SDR stick is for the walkie-talkies now ([StickUse.forPmr]); applied by [connect]. */
+    @Volatile
+    var forPmr = false
+
     /** "One radio at a time": nobody has a receiver now ([StickUse.asleep]); applied by [connect]. */
     @Volatile
     var asleep = RadioSettings.get(context).value.let { StickUse.asleep(it.oneRadio, RadioStore(context).source, false) }
@@ -112,7 +123,7 @@ class DabRadio private constructor(
     /** The receivers plugged in that Android gives access to, asleep or not. */
     val receivers: StateFlow<Receivers> = _receivers.asStateFlow()
 
-    /** The user asked for a scan of the DAB+ band while HD Radio had the stick: done as soon as the engine has it. */
+    /** The user asked for a scan of the DAB+ band while another receiver had the stick: done as soon as the engine has it. */
     @Volatile
     var scanAsked = false
 
@@ -179,6 +190,26 @@ class DabRadio private constructor(
             threadSetup = { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) },
         )
 
+    /** The walkie-talkies of the PMR446 band, through the same RTL-SDR stick. */
+    val pmr =
+        PmrRadio(
+            MediaFocus(context.getSystemService(AudioManager::class.java)),
+            newAudio = { AudioPlayer { Log.i(TAG_PMR, it) } },
+            log = { Log.i(TAG_PMR, it) },
+            error = { RadioStore(context).stickError },
+            measured = { RadioStore(context).stickError = it },
+            threadSetup = { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) },
+        )
+
+    /** Who the stick is for beside the DAB+ engine, null: nobody. */
+    private val aside: StickReceiver?
+        get() =
+            when {
+                forPmr -> pmr
+                forHd -> hd
+                else -> null
+            }
+
     init {
         // In the process, not in a screen or the service: an unplug must stop the engine whatever runs.
         val filter =
@@ -200,7 +231,8 @@ class DabRadio private constructor(
                         UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                             engine.detached(dev?.deviceName)
                             hd.detached(dev?.deviceName)
-                            say(roles(gone = dev?.deviceName))
+                            pmr.detached(dev?.deviceName)
+                            say(gone = dev?.deviceName)
                         }
 
                         ACTION_PERMISSION -> if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) connect(ask = false)
@@ -216,51 +248,68 @@ class DabRadio private constructor(
         }
     }
 
-    /** The supported dongles plugged in now. */
-    private fun dongles(): List<UsbDevice> = usb.deviceList.values.filter { kindOf(it) != null }
+    /** The supported dongles plugged in now, but not one just unplugged ([gone]). */
+    private fun dongles(gone: String? = null): List<UsbDevice> = usb.deviceList.values.filter { it.deviceName != gone && kindOf(it) != null }
 
     val plugged: Boolean get() = dongles().isNotEmpty()
 
     /** An RTL-SDR stick is plugged in: some of them can power the aerial. */
-    val rtlSdr: Boolean get() = dongles().any { kindOf(it) == DongleKind.RTLSDR }
+    val rtlSdr: Boolean get() = dongles().any { StickUse.isStick(kindOf(it)) }
 
     /** An RTL-SDR stick is plugged in, but Android has not given the access to it. */
-    val accessMissing: Boolean get() = dongles().any { StickUse.canHd(kindOf(it)) && !usb.hasPermission(it) }
+    val accessMissing: Boolean get() = dongles().any { StickUse.isStick(kindOf(it)) && !usb.hasPermission(it) }
 
     /**
-     * Connects the dongle plugged in to the engine, an RTL-SDR stick to HD Radio when [forHd]; two dongles can serve
-     * both. Android asks the driver once for the USB access ([ask]) unless the dongle opens LibreHU FM by itself (the
-     * "use by default" tick of its prompt). While [asleep], both let go of theirs and only the access is asked for.
+     * Connects the dongle plugged in to the engine, an RTL-SDR stick to HD Radio or PMR446 when it is for them
+     * ([aside]); two dongles can serve both. Android asks the driver once for the USB access ([ask]) unless the dongle
+     * opens LibreHU FM by itself (the "use by default" tick of its prompt). While [asleep], all let go of theirs and
+     * only the access is asked for.
      */
     fun connect(ask: Boolean = true) {
-        val (forHdNow, forDab) = roles().also(::say)
+        val (stick, forDab) = roles()
+        say()
         if (asleep) {
             // An unknown tuner is closed already: what was said of it stays while it is plugged in.
-            if (forHdNow == null || !hd.state.value.unsupported) hd.release()
+            if (stick == null || !hd.state.value.unsupported) hd.release()
+            pmr.release()
             engine.release()
-            listOfNotNull(forHdNow, forDab).forEach { access(it, ask) {} }
+            listOfNotNull(stick, forDab).forEach { access(it, ask) {} }
             return
         }
         // Let go first: a stick is opened by its new receiver once the last one has closed it.
+        val receiver = if (stick == null) null else aside
         val before =
             listOfNotNull(
-                if (forHdNow == null) hd.release() else null,
-                if (forHdNow != null && forDab == null) engine.release() else null,
+                if (receiver !== hd) hd.release() else null,
+                if (receiver !== pmr) pmr.release() else null,
+                if (stick != null && forDab == null) engine.release() else null,
             )
-        forHdNow?.let { dev -> access(dev, ask) { hd.attach(AndroidDongle(usb, dev, before)) } }
+        stick?.let { dev -> access(dev, ask) { receiver?.attach(AndroidDongle(usb, dev, before)) } }
         forDab?.let { dev -> access(dev, ask) { engine.attach(AndroidDongle(usb, dev, before)) } }
     }
 
-    /** The dongle for HD Radio and the one for DAB+, but not one just unplugged ([gone]). */
+    /** The dongle for HD Radio or PMR446 and the one for DAB+, but not one just unplugged ([gone]). */
     private fun roles(gone: String? = null): Pair<UsbDevice?, UsbDevice?> {
-        val all = dongles().filter { it.deviceName != gone }
-        val forHdNow = if (forHd) all.firstOrNull { StickUse.canHd(kindOf(it)) } else null
-        return forHdNow to all.filter { it != forHdNow }.minByOrNull { if (StickUse.canHd(kindOf(it))) 1 else 0 }
+        val all = dongles(gone)
+        val stick = if (aside != null) all.firstOrNull { StickUse.isStick(kindOf(it)) } else null
+        return stick to all.filter { it != stick }.minByOrNull { if (StickUse.isStick(kindOf(it))) 1 else 0 }
     }
 
-    private fun say(roles: Pair<UsbDevice?, UsbDevice?>) {
-        val (forHdNow, forDab) = roles.toList().map { it != null && usb.hasPermission(it) }
-        _receivers.value = Receivers(hd = forHdNow, dab = forDab, asleep = asleep)
+    private fun say(gone: String? = null) {
+        val (stick, dab) = roles(gone).toList().map { it != null && usb.hasPermission(it) }
+        _receivers.value =
+            Receivers(
+                hd = stick && !forPmr,
+                dab = dab,
+                asleep = asleep,
+                pmr = stick && forPmr,
+                rtlSdr = dongles(gone).any { StickUse.isStick(kindOf(it)) && usb.hasPermission(it) },
+            )
+    }
+
+    /** Asks for the access to an RTL-SDR stick, even one that nobody uses now (it is there beside a DAB+ dongle). */
+    fun askStick() {
+        dongles().firstOrNull { StickUse.isStick(kindOf(it)) && !usb.hasPermission(it) }?.let { access(it, ask = true) {} }
     }
 
     private fun access(
@@ -282,6 +331,7 @@ class DabRadio private constructor(
     companion object {
         private const val TAG = "LibreHU-DAB"
         private const val TAG_HD = "LibreHU-HD"
+        private const val TAG_PMR = "LibreHU-PMR"
         const val ACTION_PERMISSION = "org.librehu.fm.DAB_USB_PERMISSION"
 
         /** Sent by [DabUsbActivity] once Android has given the access to a dongle just plugged in. */
@@ -351,7 +401,7 @@ private class AndroidDongle(
 }
 
 /**
- * Media audio focus for the DAB and HD Radio sound (from DABplay+'s AudioFocus, MIT): kept while it plays, a call
+ * Media audio focus for the DAB, HD Radio and PMR sound (from DABplay+'s AudioFocus, MIT): kept while it plays, a call
  * silences it, a navigation prompt lowers it, another player takes it for good (the FM or the internet stream of this
  * app too).
  */

@@ -281,7 +281,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Mientras suena una emisora FM, la llave RTL-SDR busca sus programas digitales y la pantalla FM los ofrece.</string>
     <string name="set_one_radio">Una sola radio a la vez</string>
-    <string name="set_one_radio_hint">Antena compartida: la FM y la llave USB (DAB+, HD Radio) nunca están encendidas a la vez.</string>
+    <string name="set_one_radio_hint">Antena compartida: la FM y la llave USB (DAB+, HD Radio, PMR) nunca están encendidas a la vez.</string>
     <string name="set_hd_hint_one">La llave duerme durante la FM: pulsa reproducir en la pestaña HD para buscar los programas digitales.</string>
     <string name="hd_asleep">La llave está dormida. Pulsa reproducir para buscar HD Radio en %s MHz.</string>
+    <string name="source_pmr">Walkie-talkies PMR</string>
+    <string name="pmr_channels">Canales</string>
+    <string name="pmr_all">Todos los canales</string>
+    <string name="pmr_all_hint">Reproduce el canal donde alguien habla</string>
+    <string name="pmr_channel">Canal %d</string>
+    <string name="pmr_starting">Preparando la llave…</string>
+    <string name="pmr_quiet">A la escucha: nadie habla</string>
+    <string name="pmr_talking">Alguien habla</string>
+    <string name="pmr_last">Última llamada: canal %1$d a las %2$s</string>
+    <string name="pmr_private">Solo escucha. Estas charlas son privadas: no las grabes ni las repitas.</string>
+    <string name="pmr_hint">Hace falta una llave RTL-SDR (RTL2832U) y una antena de unos 17 cm. Solo walkie-talkies analógicos.</string>
 </resources>

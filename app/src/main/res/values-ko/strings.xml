@@ -280,7 +280,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">FM 방송이 나오는 동안 RTL-SDR 동글이 디지털 프로그램을 찾고 FM 화면에서 제안합니다.</string>
     <string name="set_one_radio">한 번에 라디오 하나만</string>
-    <string name="set_one_radio_hint">안테나 공유: FM과 USB 동글(DAB+, HD Radio)이 동시에 켜지지 않습니다.</string>
+    <string name="set_one_radio_hint">안테나 공유: FM과 USB 동글(DAB+, HD Radio, PMR)이 동시에 켜지지 않습니다.</string>
     <string name="set_hd_hint_one">FM 재생 중에는 동글이 꺼져 있습니다. HD 탭에서 재생을 누르면 디지털 프로그램을 찾습니다.</string>
     <string name="hd_asleep">동글이 꺼져 있습니다. 재생을 누르면 %s MHz에서 HD Radio를 찾습니다.</string>
+    <string name="source_pmr">PMR 무전기</string>
+    <string name="pmr_channels">채널</string>
+    <string name="pmr_all">모든 채널</string>
+    <string name="pmr_all_hint">누군가 말하는 채널을 재생합니다</string>
+    <string name="pmr_channel">채널 %d</string>
+    <string name="pmr_starting">동글 준비 중…</string>
+    <string name="pmr_quiet">듣는 중: 말하는 사람 없음</string>
+    <string name="pmr_talking">누군가 말하는 중</string>
+    <string name="pmr_last">마지막 수신: 채널 %1$d, %2$s</string>
+    <string name="pmr_private">듣기 전용입니다. 사적인 대화이므로 녹음하거나 퍼뜨리지 마세요.</string>
+    <string name="pmr_hint">RTL-SDR 동글(RTL2832U)과 약 17cm 안테나가 필요합니다. 아날로그 무전기만 들을 수 있습니다.</string>
 </resources>
