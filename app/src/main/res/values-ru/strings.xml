@@ -283,7 +283,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Пока играет станция FM, приёмник RTL-SDR ищет её цифровые программы, и экран FM предлагает их.</string>
     <string name="set_one_radio">Только одно радио сразу</string>
-    <string name="set_one_radio_hint">Общая антенна: FM и USB-приёмник (DAB+, HD Radio) никогда не включены вместе.</string>
+    <string name="set_one_radio_hint">Общая антенна: FM и USB-приёмник (DAB+, HD Radio, PMR) никогда не включены вместе.</string>
     <string name="set_hd_hint_one">Во время FM приёмник спит: нажмите воспроизведение на вкладке HD, чтобы найти цифровые программы.</string>
     <string name="hd_asleep">Приёмник спит. Нажмите воспроизведение, чтобы искать HD Radio на %s МГц.</string>
+    <string name="source_pmr">Рации PMR</string>
+    <string name="pmr_channels">Каналы</string>
+    <string name="pmr_all">Все каналы</string>
+    <string name="pmr_all_hint">Звучит канал, на котором кто-то говорит</string>
+    <string name="pmr_channel">Канал %d</string>
+    <string name="pmr_starting">Подготовка приёмника…</string>
+    <string name="pmr_quiet">Прослушивание: все молчат</string>
+    <string name="pmr_talking">Кто-то говорит</string>
+    <string name="pmr_last">Последний вызов: канал %1$d в %2$s</string>
+    <string name="pmr_private">Только прослушивание. Это частные разговоры: не записывайте и не пересказывайте их.</string>
+    <string name="pmr_hint">Нужны приёмник RTL-SDR (RTL2832U) и антенна около 17 см. Только аналоговые рации.</string>
 </resources>

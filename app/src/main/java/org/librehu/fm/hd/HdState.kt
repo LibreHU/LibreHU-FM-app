@@ -71,7 +71,7 @@ data class HdState(
     fun offer(frequency: Int): HdProgram? = if (synced && khz == frequency * 100) programs.firstOrNull() else null
 }
 
-/** What the only RTL-SDR stick is for: DAB+ and HD Radio both need it, one at a time. */
+/** What the only RTL-SDR stick is for: DAB+, HD Radio and the walkie-talkies (PMR446) all need it, one at a time. */
 object StickUse {
     /**
      * HD Radio where it is on air (the Americas' band plan), unless the user listens to DAB+ or looks for its
@@ -84,17 +84,24 @@ object StickUse {
         dabScan: Boolean,
     ): Boolean = enabled && region.rbds && source != Source.DAB && !dabScan
 
-    fun canHd(kind: DongleKind?): Boolean = kind == DongleKind.RTLSDR
+    /** The walkie-talkies while they are the source, where the band is theirs; they wait for a scan of DAB+. */
+    fun forPmr(
+        region: Region,
+        source: Source,
+        dabScan: Boolean,
+    ): Boolean = region.pmr && source == Source.PMR && !dabScan
+
+    fun isStick(kind: DongleKind?): Boolean = kind == DongleKind.RTLSDR
 
     /**
-     * Every USB receiver closed, its tuner off: with "one radio at a time" ([oneRadio]), unless DAB+ or HD Radio is the
+     * Every USB receiver closed, its tuner off: with "one radio at a time" ([oneRadio]), unless one of them is the
      * source or the user looks for the DAB+ stations ([dabScan]).
      */
     fun asleep(
         oneRadio: Boolean,
         source: Source,
         dabScan: Boolean,
-    ): Boolean = oneRadio && source != Source.DAB && source != Source.HD && !dabScan
+    ): Boolean = oneRadio && source != Source.DAB && source != Source.HD && source != Source.PMR && !dabScan
 }
 
 /** The RTL-SDR stick for HD Radio: none (or no access to it), given to HD Radio, or asleep ([StickUse.asleep]). */

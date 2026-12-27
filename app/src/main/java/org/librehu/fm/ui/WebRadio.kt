@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.StarBorder
@@ -95,6 +96,7 @@ internal fun SourceHeader(
                     Source.FM,
                     if (s.hdAvailable || shown == Source.HD) Source.HD else null,
                     if (s.dabAvailable || shown == Source.DAB) Source.DAB else null,
+                    if (s.pmrAvailable || shown == Source.PMR) Source.PMR else null,
                     Source.WEB,
                 )
             CarTabs(
@@ -103,6 +105,7 @@ internal fun SourceHeader(
                         Source.FM -> CarTab(stringResource(R.string.source_fm), Icons.Default.Radio, dot = playing == src)
                         Source.HD -> CarTab("HD", Icons.Default.GraphicEq, dot = playing == src)
                         Source.DAB -> CarTab(stringResource(R.string.source_dab), Icons.Default.CellTower, dot = playing == src)
+                        Source.PMR -> CarTab("PMR", Icons.Default.RecordVoiceOver, dot = playing == src)
                         Source.WEB -> CarTab(stringResource(R.string.source_web), Icons.Default.Public, dot = playing == src)
                     }
                 },

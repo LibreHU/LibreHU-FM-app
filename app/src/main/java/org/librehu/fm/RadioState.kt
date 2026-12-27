@@ -4,12 +4,15 @@ import android.content.Context
 import android.graphics.Bitmap
 import org.json.JSONArray
 import org.json.JSONObject
+import org.librehu.dab.rtlsdr.PmrTuner
 import org.librehu.fm.dab.DabScan
 import org.librehu.fm.dab.DabStation
 import org.librehu.fm.dab.DabStatus
 import org.librehu.fm.hd.HdProgram
 import org.librehu.fm.hd.HdState
 import org.librehu.fm.hd.HdStick
+import org.librehu.fm.pmr.PmrCall
+import org.librehu.fm.pmr.PmrState
 import org.librehu.fm.web.WebStation
 import java.util.Locale
 
@@ -19,8 +22,11 @@ data class Station(
     val name: String = "",
 )
 
-/** What the radio plays: the FM chip, an internet stream, a DAB+ USB dongle, or the FM station's HD Radio signal. */
-enum class Source { FM, WEB, DAB, HD }
+/**
+ * What the radio plays: the FM chip, an internet stream, a DAB+ USB dongle, the FM station's HD Radio signal, or the
+ * walkie-talkies of the PMR446 band (the last two with an RTL-SDR stick).
+ */
+enum class Source { FM, WEB, DAB, HD, PMR }
 
 data class RadioState(
     val available: Boolean = true,
@@ -106,6 +112,13 @@ data class RadioState(
     /** The stick itself, asleep or not, and the last frequency where HD Radio was asked for and not found (0: none). */
     val hdStick: HdStick = HdStick.NONE,
     val hdMissing: Int = 0,
+    /** PMR446: what the receiver does, the channel chosen (0: all), wanted by the user, and the last call heard. */
+    val pmr: PmrState = PmrState(),
+    val pmrChannel: Int = 0,
+    val pmrWanted: Boolean = false,
+    val pmrLast: PmrCall? = null,
+    /** An RTL-SDR stick is there for it, in a part of the world where the band is used. */
+    val pmrStick: Boolean = false,
 ) {
     /** Sound coming out: the FM chip or the internet stream. */
     val playing: Boolean
@@ -114,16 +127,18 @@ data class RadioState(
                 Source.WEB -> webWanted
                 Source.DAB -> dabWanted
                 Source.HD -> hdWanted
+                Source.PMR -> pmrWanted
                 Source.FM -> poweredOn
             }
 
-    /** Station name for the media card, the notification and the widget, whatever the source. */
+    /** Station name for the media card, the notification and the widget; "" for the walkie-talkies (named in words). */
     val shownTitle: String
         get() =
             when (source) {
                 Source.WEB -> web?.name.orEmpty()
                 Source.DAB -> dab?.name.orEmpty()
                 Source.HD -> hdTitle
+                Source.PMR -> ""
                 Source.FM -> title
             }
 
@@ -134,6 +149,7 @@ data class RadioState(
                 Source.WEB -> webTitle
                 Source.DAB -> dabText
                 Source.HD -> hdPlayed?.nowPlaying.orEmpty()
+                Source.PMR -> ""
                 Source.FM -> nowPlaying
             }
 
@@ -143,6 +159,7 @@ data class RadioState(
                 Source.WEB -> webLogo
                 Source.DAB -> dabSlide
                 Source.HD, Source.FM -> logo
+                Source.PMR -> null
             }
 
     /** The HD Radio program chosen, once the station has announced it. */
@@ -205,6 +222,12 @@ enum class Region(
     BRAZIL(761, 1079, 2, 1001, true, false, 4),
     JAPAN(760, 950, 1, 800, false, false, 2),
     ;
+
+    /**
+     * The licence-free walkie-talkies on 446.0 to 446.2 MHz (PMR446, CEPT countries) may be heard. In the Americas and
+     * in Japan they are on other frequencies.
+     */
+    val pmr: Boolean get() = this == EUROPE
 
     /** Names of the programme types (PTY 0–31): RDS (EN 50067) or RBDS (North America). */
     val ptyNames: Int get() = if (rbds) R.array.pty_names_rbds else R.array.pty_names
@@ -309,7 +332,8 @@ class RadioStore(
 
     /**
      * Source played last, and the internet station played last (its id). HD Radio counts as FM: its signal takes
-     * seconds to find, and the FM of the same station plays meanwhile.
+     * seconds to find, and the FM of the same station plays meanwhile. The walkie-talkies too: a car that starts on
+     * them would be silent.
      */
     var source: Source
         get() =
@@ -319,6 +343,16 @@ class RadioStore(
                 else -> Source.FM
             }
         set(value) = prefs.edit().putString("source", value.name.lowercase(Locale.ROOT)).apply()
+
+    /** Walkie-talkie channel chosen last (0: all of them). */
+    var pmrChannel: Int
+        get() = prefs.getInt("pmr_channel", 0).coerceIn(0, PmrTuner.CHANNELS)
+        set(value) = prefs.edit().putInt("pmr_channel", value).apply()
+
+    /** Frequency error of the RTL-SDR stick measured last, in 0.1 ppm. */
+    var stickError: Int
+        get() = prefs.getInt("stick_error", 0)
+        set(value) = prefs.edit().putInt("stick_error", value).apply()
 
     var webCurrent: String
         get() = prefs.getString("web_current", "").orEmpty()

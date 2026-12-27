@@ -181,7 +181,7 @@ programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'aut
   programme à l'autre, puis aux stations FM. Toucher la barre de fréquence revient en FM sur la fréquence choisie.
 - **Signal perdu 2 s**, clé débranchée ou en panne : la FM de la même station reprend. Une perte plus courte est
   attendue. Pendant un appel, rien ne change de source.
-- La clé sert au HD Radio **ou** au DAB+, jamais aux deux à la fois ; deux clés servent aux deux.
+- La clé sert au HD Radio, au DAB+ **ou** au PMR, un seul à la fois ; deux clés servent au DAB+ et à un autre.
 - Affiché avec la bande **Amériques** seulement ; réglage « HD Radio (RTL-SDR) », page Réception.
 - Antenne : celle de la voiture par un répartiteur, ou une autre. La clé n'alimente jamais la sienne en HD Radio.
   Avec ivi-services, l'antenne de la voiture n'est alimentée que si la puce FM joue : une antenne amplifiée partagée
@@ -194,18 +194,50 @@ programme principal (HD1) et parfois d'autres (HD2, HD3…). La puce FM de l'aut
 
 « HD Radio » est une marque de Xperi et de sa filiale iBiquity Digital ; LibreHU n'a aucun lien avec elles.
 
+## Talkies-walkies PMR446 (clé RTL-SDR, bêta)
+
+L'appli écoute les **talkies-walkies sans licence** du commerce (PMR446) avec la même clé **RTL-SDR** que le DAB+ et le
+HD Radio. **Écoute seule** : la clé ne sait pas émettre.
+
+- **16 canaux**, de 446,00625 à 446,19375 MHz tous les 12,5 kHz. L'écran **PMR** les montre tous, avec ceux où quelqu'un
+  parle : la clé les surveille ensemble.
+- **« Tous les canaux »** joue le canal où quelqu'un parle, attend la réponse 2 s, puis en cherche un autre. Toucher un
+  numéro n'écoute que celui-là. ⏮ ⏭ et les touches du volant vont d'un canal à l'autre.
+- **Silence** quand personne ne parle. Les parasites et une porteuse sans voix ne sont pas joués.
+- L'écart de fréquence de la clé (quelques dizaines de millionièmes, plusieurs kHz à 446 MHz) est mesuré tout seul sur les
+  stations FM au démarrage, en une seconde ou deux.
+- La FM, le DAB+ et Internet se taisent pendant l'écoute ; une station choisie reprend la main. Clé débranchée : l'écoute
+  reprend quand elle revient. La voiture ne redémarre jamais sur les talkies : elle serait muette.
+- Affiché avec la bande **Europe, Afrique, Asie** : la bande PMR446 est celle des pays de la CEPT. En Amérique du Nord et
+  au Japon, les talkies sont sur d'autres fréquences.
+- **Antenne** : environ **17 cm** (un quart d'onde à 446 MHz), dehors ou près d'une vitre. L'antenne FM de la voiture
+  n'est pas faite pour cette bande. L'appli ne met jamais l'alimentation d'antenne de la clé pour les talkies.
+- **Portée** : les talkies émettent 0,5 W au plus ; souvent quelques centaines de mètres en ville, plus en terrain dégagé.
+- **Limites** : talkies **analogiques** seulement (pas de dPMR ni de DMR). Les sous-codes CTCSS et DCS ne sont pas
+  filtrés : tout le canal s'entend.
+- **Vie privée** : ces échanges sont privés. L'appli n'enregistre aucun son et n'en partage aucun ; le dernier appel
+  (canal, heure) n'est qu'à l'écran, jamais gardé. Ne pas enregistrer ni répéter ce qui est entendu ; la règle dépend
+  du pays, à vérifier chez soi.
+- **État** : essayé sur PC avec des signaux fabriqués (voix, voiture qui roule, parasites) et la vraie bibliothèque de
+  l'appli. **Pas encore essayé avec une vraie clé et de vrais talkies.** Le journal (Réglages → Exporter) contient les
+  lignes `LibreHU-PMR` : écart de la clé et, à l'arrêt, nombre d'appels, durée totale et niveaux du signal (ni canal ni
+  heure de chaque appel).
+
+Sources : [PMR446](https://en.wikipedia.org/wiki/PMR446) (canaux, puissance, pays),
+[Arcep, décision 2019-0300](https://www.arcep.fr/uploads/tx_gsavis/19-0300.pdf) (bande 446,0 à 446,2 MHz en France).
+
 ### Une seule radio à la fois (antenne partagée)
 
-Réglages → Réception, coupé par défaut. Pour une clé (HD Radio ou DAB+) branchée sur la **même antenne** que la FM :
+Réglages → Réception, coupé par défaut. Pour une clé (HD Radio, DAB+ ou PMR) branchée sur la **même antenne** que la FM :
 un testeur entend des parasites quand les deux reçoivent en même temps.
 
 | Ce qui joue | Puce FM | Clé, option coupée | Clé, option activée |
 |---|---|---|---|
 | FM | allumée | allumée | **fermée, tuner éteint** |
-| HD Radio ou DAB+ | éteinte | allumée | allumée |
+| HD Radio, DAB+ ou PMR | éteinte | allumée | allumée |
 | Internet | éteinte | allumée | **fermée, tuner éteint** |
 
-- La puce FM est éteinte pendant le HD Radio et le DAB+, option activée ou non : l'option ne change que la clé.
+- La puce FM est éteinte pendant le HD Radio, le DAB+ et le PMR, option activée ou non : l'option ne change que la clé.
 - **Ce qu'elle coûte** : la FM ne propose plus le HD Radio d'elle-même. L'onglet HD garde sa touche lecture : la FM se
   coupe, la clé cherche la station (10 s au plus), et la FM revient s'il n'y a pas de signal.
 - **Recherche des stations DAB+** pendant la FM : la FM se tait, puis reprend à la fin.

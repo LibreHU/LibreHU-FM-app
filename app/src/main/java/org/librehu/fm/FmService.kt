@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.dab.rtlsdr.PmrTuner
 import org.librehu.fm.dab.DabRadio
 import org.librehu.fm.dab.DabScan
 import org.librehu.fm.dab.DabStatus
@@ -61,6 +62,11 @@ import org.librehu.fm.hd.StickUse
 import org.librehu.fm.hd.hdLine
 import org.librehu.fm.hd.hdStep
 import org.librehu.fm.headunit.HeadUnitBridge
+import org.librehu.fm.pmr.PmrCall
+import org.librehu.fm.pmr.PmrState
+import org.librehu.fm.pmr.pmrLine
+import org.librehu.fm.pmr.pmrStep
+import org.librehu.fm.pmr.pmrTitle
 import org.librehu.fm.web.CatalogStore
 import org.librehu.fm.web.Catalogs
 import org.librehu.fm.web.WebCatalog
@@ -156,6 +162,7 @@ class FmService : Service() {
                 source = store.source,
                 webStations = webStations,
                 webRecent = webRecent,
+                pmrChannel = store.pmrChannel,
                 web = (webStations + webRecent).let { l -> l.firstOrNull { st -> st.id == store.webCurrent } ?: l.firstOrNull() },
             )
         }
@@ -263,7 +270,12 @@ class FmService : Service() {
             // Not on each signal reading (every second): the session, widget and notification do not show it.
             val shown =
                 state.map {
-                    it.copy(rssi = null, stereo = false, hd = if (it.source == Source.HD) it.hd.copy(bars = 0) else HdState())
+                    it.copy(
+                        rssi = null,
+                        stereo = false,
+                        hd = if (it.source == Source.HD) it.hd.copy(bars = 0) else HdState(),
+                        pmr = if (it.source == Source.PMR) it.pmr.copy(bars = 0, busy = emptySet()) else PmrState(),
+                    )
                 }
             shown.distinctUntilChanged().collect { s ->
                 updateSession(s)
@@ -286,9 +298,9 @@ class FmService : Service() {
             }.collect { it() }
         }
         scope.launch {
-            dab.receivers.collect { r ->
+            combine(dab.receivers, settings.map { it.band }.distinctUntilChanged()) { r, band -> r to band }.collect { (r, band) ->
                 val stick = if (!r.hd) HdStick.NONE else if (r.asleep) HdStick.ASLEEP else HdStick.GIVEN
-                _state.update { it.copy(hdStick = stick) }
+                _state.update { it.copy(hdStick = stick, pmrStick = r.rtlSdr && band.pmr) }
             }
         }
         // One radio at a time: FM asked for during a scan of the DAB+ band ends the scan.
@@ -314,6 +326,8 @@ class FmService : Service() {
                     if (f == 0) dab.hd.rest() else if (f != null) dab.hd.listen(f * 100)
                 }
         }
+        dab.pmr.onFocusTaken = { t -> scope.launch { if (dab.pmr.isCurrent(t) && state.value.pmrWanted) pauseStick() } }
+        scope.launch { dab.pmr.state.collect(::onPmrState) }
         scope.launch { settings.map { Triple(it.hdRadio, it.band, it.oneRadio) }.distinctUntilChanged().collect { updateStick() } }
         scope.launch {
             dab.engine.state
@@ -417,6 +431,10 @@ class FmService : Service() {
                 playHd(intent.getIntExtra(EXTRA_PROGRAM, if (s.source == Source.HD) s.hdProgram else s.hdOffer?.id ?: 0))
             }
 
+            ACTION_PLAY_PMR -> {
+                playPmr(intent.getIntExtra(EXTRA_CHANNEL, state.value.pmrChannel))
+            }
+
             ACTION_DAB_FAVOURITE -> {
                 (intent.getStringExtra(EXTRA_STATION) ?: state.value.dab?.key)?.let(::serviceKey)?.let { dab.store.toggleFavourite(it) }
             }
@@ -430,33 +448,33 @@ class FmService : Service() {
             }
 
             ACTION_SEEK_UP -> {
-                leaveHd()
+                leaveStick()
                 seek(true)
             }
 
             ACTION_SEEK_DOWN -> {
-                leaveHd()
+                leaveStick()
                 seek(false)
             }
 
             ACTION_STEP_UP -> {
                 tune(state.value.frequency + Band.STEP)
-                leaveHd()
+                leaveStick()
             }
 
             ACTION_STEP_DOWN -> {
                 tune(state.value.frequency - Band.STEP)
-                leaveHd()
+                leaveStick()
             }
 
             ACTION_TUNE -> {
                 tune(intent.getIntExtra(EXTRA_FREQUENCY, state.value.frequency))
                 // An FM station chosen while an internet or DAB station plays: the radio goes back to FM.
-                if (state.value.source != Source.FM && state.value.playing) playFm() else leaveHd()
+                if (state.value.source != Source.FM && state.value.playing) playFm() else leaveStick()
             }
 
             ACTION_SCAN -> {
-                leaveHd()
+                leaveStick()
                 scan()
             }
 
@@ -485,6 +503,9 @@ class FmService : Service() {
     override fun onDestroy() {
         dab.hd.onEnd = { _, _ -> }
         dab.hd.rest()
+        dab.pmr.onFocusTaken = {}
+        dab.pmr.rest()
+        _state.update { it.copy(hdWanted = false, pmrWanted = false) }
         chip.execute { if (state.value.poweredOn || standby) powerDownChip() }
         chip.shutdown()
         web.release()
@@ -505,6 +526,7 @@ class FmService : Service() {
             s.source == Source.WEB && st != null -> playWeb(st)
             s.source == Source.DAB -> playDab(s.dab?.key)
             s.source == Source.HD -> playHd(s.hdProgram)
+            s.source == Source.PMR -> playPmr(s.pmrChannel)
             else -> playFm()
         }
     }
@@ -514,7 +536,7 @@ class FmService : Service() {
         when (state.value.source) {
             Source.WEB -> web.stop()
             Source.DAB -> pauseDab()
-            Source.HD -> pauseHd()
+            Source.HD, Source.PMR -> pauseStick()
             Source.FM -> powerOff()
         }
     }
@@ -525,7 +547,7 @@ class FmService : Service() {
         setSource(Source.FM)
         if (web.current.wanted) web.stop()
         if (dab.wanted || state.value.dabWanted) pauseDab()
-        stopHd { powerOn() }
+        stopStick { powerOn() }
         // Heard already on this station: the stick goes on with it, the way back to HD Radio is at once.
         if (dab.forHd) dab.hd.listen(state.value.frequency * 100)
     }
@@ -540,7 +562,7 @@ class FmService : Service() {
         // Before the source: an RTL-SDR stick then leaves HD Radio, and the engine begins with this station.
         dab.wanted = true
         if (k != null && !dab.engine.state.value.dongle) dab.store.played(k)
-        stopHd()
+        stopStick()
         setSource(Source.DAB)
         if (web.current.wanted) web.stop()
         _state.update { it.copy(dabWanted = true, error = "") }
@@ -561,10 +583,13 @@ class FmService : Service() {
         _state.update { it.copy(dabWanted = false, dabPlaying = false) }
     }
 
-    /** Looks for the DAB+ stations. A stick that HD Radio has, or that sleeps, is given to the engine first. */
+    /**
+     * Looks for the DAB+ stations. A stick that another receiver has, or that sleeps, is given to the engine first; the
+     * walkie-talkies have it back by themselves after the scan.
+     */
     private fun scanDab() {
-        val there = dab.receivers.value.let { it.hd || it.dab }
-        if (dab.engine.state.value.dongle || !(dab.forHd || dab.asleep) || !there) {
+        val there = dab.receivers.value.let { it.hd || it.pmr || it.dab }
+        if (dab.engine.state.value.dongle || !(dab.forHd || dab.forPmr || dab.asleep) || !there) {
             dab.connect()
             dab.engine.scan()
             return
@@ -580,7 +605,7 @@ class FmService : Service() {
     private fun silenceForScan() {
         val s = state.value
         val played = s.hdWanted || (s.source == Source.FM && s.poweredOn)
-        stopHd()
+        if (s.source == Source.HD) stopStick()
         if (s.source == Source.HD) setSource(Source.FM)
         powerOff(keepTa = false)
         chip.execute { if (standby) powerDownChip() }
@@ -626,26 +651,38 @@ class FmService : Service() {
         }
     }
 
-    /** HD Radio silent at once, if it was playing; [next] (the FM powered up) goes before the aerial may lose its supply. */
-    private fun stopHd(next: () -> Unit = {}) {
-        val was = state.value.hdWanted
+    /**
+     * HD Radio or the walkie-talkies silent at once, if they were playing; [next] (the FM powered up) goes before the
+     * aerial may lose its supply.
+     */
+    private fun stopStick(next: () -> Unit = {}) {
+        val was = state.value.let { it.hdWanted || it.pmrWanted }
         if (was) {
             dab.hd.rest()
-            _state.update { it.copy(hdWanted = false) }
+            dab.pmr.rest()
+            _state.update { it.copy(hdWanted = false, pmrWanted = false) }
         }
         next()
         if (was) chip.execute { bridge.keepAntenna(false) }
     }
 
-    private fun pauseHd() {
-        stopHd()
+    private fun pauseStick() {
+        stopStick()
         if (!standby) stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
     /** The FM of the same station (or of the one just tuned) instead of HD Radio: playing if it played. */
     private fun leaveHd() {
-        if (state.value.source != Source.HD) return
-        if (state.value.hdWanted) playFm() else setSource(Source.FM)
+        if (state.value.source == Source.HD) backToFm()
+    }
+
+    /** An FM command (seek, step, scan) while HD Radio or the walkie-talkies are the source. */
+    private fun leaveStick() {
+        if (state.value.source == Source.HD || state.value.source == Source.PMR) backToFm()
+    }
+
+    private fun backToFm() {
+        if (state.value.playing) playFm() else setSource(Source.FM)
     }
 
     /** The sound of a program ended by itself. What was asked since then goes first. */
@@ -657,7 +694,7 @@ class FmService : Service() {
         if (!dab.hd.isCurrent(t) || s.source != Source.HD || !s.hdWanted) return
         Log.i(TAG, "HD Radio ended: $why")
         if (why == HdEnd.LOST) _state.update { it.copy(hdMissing = s.frequency) }
-        if (why == HdEnd.FOCUS) pauseHd() else playFm()
+        if (why == HdEnd.FOCUS) pauseStick() else playFm()
     }
 
     private fun onHdState(hd: HdState) {
@@ -669,12 +706,59 @@ class FmService : Service() {
         TitleHistory.add(this, HeardTitle(System.currentTimeMillis(), s.frequency, s.hdTitle, song.artist, song.title))
     }
 
-    /** Gives an RTL-SDR stick to HD Radio, to DAB+ or to nobody, after a change of source, band plan or setting. */
+    // --- PMR446 (main thread) ----------------------------------------------------------------------------------------
+
+    /**
+     * Listens to the walkie-talkies: a [channel] (1..16), or 0 for whichever somebody speaks on. The other sources stop.
+     * A stick pulled out meanwhile is waited for.
+     */
+    private fun playPmr(channel: Int) {
+        // Asked from outside (launcher, phone) without a stick, or where the band is not theirs: what plays goes on.
+        if (!settings.value.band.pmr || (state.value.source != Source.PMR && !state.value.pmrStick)) return
+        store.pmrChannel = channel.coerceIn(0, PmrTuner.CHANNELS)
+        _state.update { it.copy(pmrChannel = store.pmrChannel, error = "") }
+        endDabScan()
+        setSource(Source.PMR)
+        if (web.current.wanted) web.stop()
+        if (dab.wanted || state.value.dabWanted) pauseDab()
+        if (dab.pmr.state.value.unsupported) return
+        if (state.value.pmrWanted) {
+            // Another channel: the sound goes on without a break.
+            dab.pmr.play(state.value.pmrChannel)
+            return
+        }
+        _state.update { it.copy(pmrWanted = true) }
+        chip.execute {
+            bridge.keepAntenna(true)
+            if (state.value.poweredOn || standby) powerDownChip()
+            scope.launch {
+                val s = state.value
+                // Another choice meanwhile (powering the chip down takes a moment).
+                if (s.source != Source.PMR || !s.pmrWanted) return@launch
+                startForegroundCompat(s)
+                dab.pmr.play(s.pmrChannel)
+            }
+        }
+    }
+
+    private fun onPmrState(p: PmrState) {
+        _state.update {
+            // Who spoke and when: on the screen until the radio stops, never kept.
+            val call = if (p.channel > 0 && p.channel != it.pmr.channel) PmrCall(p.channel, System.currentTimeMillis()) else it.pmrLast
+            it.copy(pmr = p, pmrLast = call)
+        }
+        if (p.unsupported && state.value.pmrWanted) pauseStick()
+    }
+
+    /** Gives an RTL-SDR stick to HD Radio, to PMR446, to DAB+ or to nobody, after a change of source, band plan or setting. */
     private fun updateStick() {
         val set = settings.value
         dab.forHd = StickUse.forHd(set.hdRadio, set.band, state.value.source, dab.scanAsked)
+        dab.forPmr = StickUse.forPmr(set.band, state.value.source, dab.scanAsked)
         dab.asleep = StickUse.asleep(set.oneRadio, state.value.source, dab.scanAsked)
         if (!dab.forHd) leaveHd()
+        // Another band plan: its walkie-talkies are elsewhere.
+        if (!set.band.pmr && state.value.source == Source.PMR) backToFm()
         dab.connect(ask = false)
     }
 
@@ -689,8 +773,8 @@ class FmService : Service() {
         r: Receivers,
     ) {
         // A scan asked for while HD Radio had the stick, or while it slept: under way, then done, and the stick goes back.
-        // FM silent for it doesn't wait for a stick that fails or was pulled out.
-        val lost = fmAfterScan && (e.notResponding || e.unsupportedDongle || !(r.hd || r.dab))
+        // What waits for the end of it (FM, the walkie-talkies) doesn't wait for a stick that fails or was pulled out.
+        val lost = (fmAfterScan || state.value.source == Source.PMR) && (e.notResponding || e.unsupportedDongle || !(r.hd || r.dab))
         if (dab.scanAsked && e.scan != null) {
             dabScanSeen = true
         } else if (dab.scanAsked && (dabScanSeen || lost)) {
@@ -709,7 +793,7 @@ class FmService : Service() {
                 e.notResponding -> DabStatus.NOT_RESPONDING
                 // Being opened: it can take two seconds.
                 !e.dongle && r.dab && !r.asleep -> if (dab.wanted) DabStatus.TUNING else DabStatus.READY
-                !e.dongle -> if (lent || (r.asleep && (r.dab || r.hd))) DabStatus.READY else DabStatus.NO_DONGLE
+                !e.dongle -> if (lent || r.pmr || (r.asleep && (r.dab || r.hd))) DabStatus.READY else DabStatus.NO_DONGLE
                 e.scan != null -> DabStatus.SCANNING
                 e.problem != null -> DabStatus.UNPLAYABLE
                 e.tuning -> DabStatus.TUNING
@@ -749,7 +833,7 @@ class FmService : Service() {
         st: WebStation,
         fromFm: Int = 0,
     ) {
-        stopHd()
+        stopStick()
         setSource(Source.WEB)
         if (dab.wanted || state.value.dabWanted) pauseDab()
         store.webCurrent = st.id
@@ -1278,6 +1362,10 @@ class FmService : Service() {
             }
             return
         }
+        if (s.source == Source.PMR) {
+            playPmr(if (s.pmrWanted) pmrStep(s.pmrChannel, forward) else s.pmrChannel)
+            return
+        }
         if (s.source == Source.HD) {
             // The other programs of the station, then the FM stations.
             val program = if (s.hdWanted) hdStep(s.hd.programs, s.hdProgram, forward) else s.hdProgram
@@ -1546,7 +1634,7 @@ class FmService : Service() {
             override fun onStop() {
                 web.stop()
                 if (dab.wanted || state.value.dabWanted) pauseDab()
-                if (state.value.hdWanted) pauseHd()
+                if (state.value.hdWanted || state.value.pmrWanted) pauseStick()
                 powerOff(keepTa = false)
                 chip.execute { if (standby) powerDownChip() }
             }
@@ -1563,6 +1651,7 @@ class FmService : Service() {
                 Source.WEB -> getString(R.string.web_radio)
                 Source.DAB -> getString(R.string.dab_radio)
                 Source.HD -> getString(R.string.source_hd)
+                Source.PMR -> pmrTitle(this, s)
                 Source.FM -> "FM ${Band.format(s.frequency)}"
             }
         }
@@ -1573,6 +1662,7 @@ class FmService : Service() {
                 Source.WEB -> webLine(s)
                 Source.DAB -> dabLine(this, s)
                 Source.HD -> hdLine(this, s)
+                Source.PMR -> pmrLine(this, s)
                 Source.FM -> "FM ${Band.format(s.frequency)} MHz"
             }
         }
@@ -1725,6 +1815,10 @@ class FmService : Service() {
         /** Plays the program [EXTRA_PROGRAM] (0 = HD1) of the FM station in HD Radio. */
         const val ACTION_PLAY_HD = "org.librehu.fm.PLAY_HD"
         const val EXTRA_PROGRAM = "program"
+
+        /** Listens to the walkie-talkies on [EXTRA_CHANNEL]: 1..16, 0 for all of them (the one chosen last without it). */
+        const val ACTION_PLAY_PMR = "org.librehu.fm.PLAY_PMR"
+        const val EXTRA_CHANNEL = "channel"
         const val EXTRA_STATION = "station"
         const val EXTRA_STATION_JSON = "station_json"
         const val EXTRA_FROM_FM = "from_fm"
@@ -1786,6 +1880,13 @@ class FmService : Service() {
             program: Int,
         ) {
             context.startForegroundService(Intent(context, FmService::class.java).setAction(ACTION_PLAY_HD).putExtra(EXTRA_PROGRAM, program))
+        }
+
+        fun playPmr(
+            context: Context,
+            channel: Int,
+        ) {
+            context.startForegroundService(Intent(context, FmService::class.java).setAction(ACTION_PLAY_PMR).putExtra(EXTRA_CHANNEL, channel))
         }
 
         /** The list the station was started from (catalogue as it was shown): next / previous go through it. */

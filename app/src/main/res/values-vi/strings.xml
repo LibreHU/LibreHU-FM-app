@@ -280,7 +280,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">Khi một đài FM đang phát, USB RTL-SDR tìm các chương trình kỹ thuật số của đài và màn hình FM sẽ gợi ý.</string>
     <string name="set_one_radio">Mỗi lúc chỉ một radio</string>
-    <string name="set_one_radio_hint">Dùng chung ăng-ten: FM và USB (DAB+, HD Radio) không bao giờ bật cùng lúc.</string>
+    <string name="set_one_radio_hint">Dùng chung ăng-ten: FM và USB (DAB+, HD Radio, PMR) không bao giờ bật cùng lúc.</string>
     <string name="set_hd_hint_one">USB ngủ khi FM đang phát: nhấn phát trong thẻ HD để tìm các chương trình kỹ thuật số.</string>
     <string name="hd_asleep">USB đang ngủ. Nhấn phát để tìm HD Radio trên %s MHz.</string>
+    <string name="source_pmr">Bộ đàm PMR</string>
+    <string name="pmr_channels">Kênh</string>
+    <string name="pmr_all">Tất cả các kênh</string>
+    <string name="pmr_all_hint">Phát kênh đang có người nói</string>
+    <string name="pmr_channel">Kênh %d</string>
+    <string name="pmr_starting">Đang chuẩn bị USB…</string>
+    <string name="pmr_quiet">Đang nghe: không có ai nói</string>
+    <string name="pmr_talking">Có người đang nói</string>
+    <string name="pmr_last">Nghe gần nhất: kênh %1$d lúc %2$s</string>
+    <string name="pmr_private">Chỉ để nghe. Đây là cuộc trò chuyện riêng tư: không ghi âm, không kể lại.</string>
+    <string name="pmr_hint">Cần USB RTL-SDR (RTL2832U) và ăng-ten dài khoảng 17 cm. Chỉ nghe được bộ đàm analog.</string>
 </resources>

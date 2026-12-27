@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -139,7 +140,13 @@ internal fun CarTabs(
                     colors = choiceColors(),
                     // Height M; on a narrow panel (no icons) the side padding of the small M3E sizes, so that the
                     // names are not cut ("Int…" on a phone at 130 %).
-                    contentPadding = ButtonDefaults.contentPaddingFor(if (icons) SIZE_M else ButtonDefaults.ExtraSmallContainerHeight),
+                    // Four icons alone on a phone (47 dp each): room for the icon and the dot of the one that plays.
+                    contentPadding =
+                        if (iconsOnly) {
+                            PaddingValues(horizontal = 4.dp)
+                        } else {
+                            ButtonDefaults.contentPaddingFor(if (icons) SIZE_M else ButtonDefaults.ExtraSmallContainerHeight)
+                        },
                 ) {
                     if (t.icon != null && (icons || iconsOnly)) {
                         Icon(t.icon, if (iconsOnly) t.label else null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))

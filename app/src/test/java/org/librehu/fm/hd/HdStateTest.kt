@@ -18,8 +18,8 @@ class HdStateTest {
         assertFalse("DAB+ stations looked for", StickUse.forHd(true, Region.AMERICAS, Source.FM, true))
         assertFalse("switched off", StickUse.forHd(false, Region.AMERICAS, Source.FM, false))
         for (r in listOf(Region.EUROPE, Region.JAPAN, Region.BRAZIL)) assertFalse("no HD Radio there", StickUse.forHd(true, r, Source.FM, false))
-        assertTrue(StickUse.canHd(DongleKind.RTLSDR))
-        for (k in DongleKind.entries) if (k != DongleKind.RTLSDR) assertFalse(StickUse.canHd(k))
+        assertTrue(StickUse.isStick(DongleKind.RTLSDR))
+        for (k in DongleKind.entries) if (k != DongleKind.RTLSDR) assertFalse(StickUse.isStick(k))
     }
 
     @Test

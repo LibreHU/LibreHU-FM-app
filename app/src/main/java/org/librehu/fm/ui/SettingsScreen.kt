@@ -108,7 +108,7 @@ fun SettingsPage(
     val radio by FmService.state.collectAsStateWithLifecycle()
     val update: ((Settings) -> Settings) -> Unit = { RadioSettings.update(context, it) }
     val antenna = remember { settingShown(context, R.string.set_antenna_power) }
-    val dabPower = remember(radio.dabStatus, radio.hd.stick, radio.hdStick, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
+    val dabPower = remember(radio.dabStatus, radio.hd.stick, radio.hdStick, radio.pmrStick, s.dabAntennaPower) { settingShown(context, R.string.set_dab_power) }
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(cat.label), onBack)
         Column(

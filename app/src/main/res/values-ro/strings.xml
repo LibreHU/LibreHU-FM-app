@@ -282,7 +282,18 @@
     <string name="set_hd">HD Radio (RTL-SDR)</string>
     <string name="set_hd_hint">În timp ce un post FM cântă, stickul RTL-SDR îi caută programele digitale, iar ecranul FM le propune.</string>
     <string name="set_one_radio">Un singur radio odată</string>
-    <string name="set_one_radio_hint">Antenă comună: FM și stickul USB (DAB+, HD Radio) nu sunt niciodată pornite împreună.</string>
+    <string name="set_one_radio_hint">Antenă comună: FM și stickul USB (DAB+, HD Radio, PMR) nu sunt niciodată pornite împreună.</string>
     <string name="set_hd_hint_one">Stickul doarme în timpul FM: apăsați redare în fila HD pentru a căuta programele digitale.</string>
     <string name="hd_asleep">Stickul doarme. Apăsați redare pentru a căuta HD Radio pe %s MHz.</string>
+    <string name="source_pmr">Stații PMR</string>
+    <string name="pmr_channels">Canale</string>
+    <string name="pmr_all">Toate canalele</string>
+    <string name="pmr_all_hint">Redă canalul pe care vorbește cineva</string>
+    <string name="pmr_channel">Canalul %d</string>
+    <string name="pmr_starting">Se pregătește stickul…</string>
+    <string name="pmr_quiet">Ascultă: nu vorbește nimeni</string>
+    <string name="pmr_talking">Vorbește cineva</string>
+    <string name="pmr_last">Ultimul apel: canalul %1$d la %2$s</string>
+    <string name="pmr_private">Doar ascultare. Aceste discuții sunt private: nu le înregistra și nu le repeta.</string>
+    <string name="pmr_hint">E nevoie de un stick RTL-SDR (RTL2832U) și de o antenă de circa 17 cm. Doar stații analogice.</string>
 </resources>

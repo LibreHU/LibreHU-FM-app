@@ -2,6 +2,7 @@ package org.librehu.fm.bridge
 
 import android.content.Context
 import android.content.Intent
+import org.librehu.dab.rtlsdr.PmrTuner
 import org.librehu.fm.AudioMode
 import org.librehu.fm.Band
 import org.librehu.fm.FmService
@@ -15,6 +16,7 @@ import org.librehu.fm.WebQuality
 import org.librehu.fm.dab.DabStatus
 import org.librehu.fm.hd.HdStick
 import org.librehu.fm.headunit.switchesAntenna
+import org.librehu.fm.pmr.pmrChannelName
 import org.librehu.fm.ui.hdHint
 
 /**
@@ -47,12 +49,14 @@ class BridgeProvider : BridgeKitProvider() {
                 r.source.name,
                 listOf(Source.FM.name to s(R.string.source_fm), Source.WEB.name to s(R.string.web_radio)) +
                     (if (r.hdOffer != null || r.source == Source.HD || r.hdStick == HdStick.ASLEEP) listOf(Source.HD.name to s(R.string.source_hd)) else emptyList()) +
-                    (if (r.dabStations.isNotEmpty() || r.dabStatus != DabStatus.NO_DONGLE) listOf(Source.DAB.name to s(R.string.dab_radio)) else emptyList()),
+                    (if (r.dabStations.isNotEmpty() || r.dabStatus != DabStatus.NO_DONGLE) listOf(Source.DAB.name to s(R.string.dab_radio)) else emptyList()) +
+                    (if (r.pmrStick || r.source == Source.PMR) listOf(Source.PMR.name to s(R.string.source_pmr)) else emptyList()),
             ) { v ->
                 when (v) {
                     Source.FM.name -> send(c, FmService.ACTION_PLAY_FM)
                     Source.DAB.name -> send(c, FmService.ACTION_PLAY_DAB)
                     Source.HD.name -> send(c, FmService.ACTION_PLAY_HD)
+                    Source.PMR.name -> send(c, FmService.ACTION_PLAY_PMR)
                     else -> send(c, FmService.ACTION_PLAY_WEB)
                 }
             }
@@ -64,6 +68,14 @@ class BridgeProvider : BridgeKitProvider() {
                     r.dabStations.map { it.key to it.name },
                 ) { key -> send(c, FmService.ACTION_PLAY_DAB) { putExtra(FmService.EXTRA_STATION, key) } }
                 button("dab_scan", s(R.string.dab_scan), confirm = true) { send(c, FmService.ACTION_DAB_SCAN) }
+            }
+            if (r.pmrStick) {
+                choice(
+                    "pmr_channel",
+                    s(R.string.source_pmr),
+                    r.pmrChannel.toString(),
+                    (0..PmrTuner.CHANNELS).map { it.toString() to pmrChannelName(c, it) },
+                ) { n -> send(c, FmService.ACTION_PLAY_PMR) { putExtra(FmService.EXTRA_CHANNEL, n.toIntOrNull() ?: 0) } }
             }
             if (r.webStations.isNotEmpty()) {
                 choice(
