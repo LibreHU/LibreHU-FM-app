@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Durante un anuncio de la emisora: volumen máximo mientras suena la radio; por encima de la otra fuente (que se pausa) si escuchas otra cosa, con la radio encendida en segundo plano. No con ivi-services de Jancar.</string>
     <string name="set_rds_clock">Poner el reloj en hora con el RDS</string>
     <string name="set_rds_clock_hint">Cuando el reloj del autorradio se desvía más de un minuto de la hora de la emisora (sin GPS ni hora de red). Algunas emisoras envían una hora errónea.</string>
+    <string name="set_startup">Arranque</string>
+    <string name="set_play_at_boot">Reanudar al arrancar</string>
+    <string name="set_play_at_boot_hint">Si la radio estaba sonando al apagarse el autorradio, vuelve a reproducir la última emisora al arrancar. Permanece en silencio si la habías pausado.</string>
     <string name="set_reception">Recepción</string>
     <string name="set_force_mono">Mono forzado</string>
     <string name="set_force_mono_hint">Menos soplido en emisoras débiles, sin el estéreo</string>

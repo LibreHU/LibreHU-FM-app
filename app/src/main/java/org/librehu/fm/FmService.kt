@@ -23,6 +23,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import io.github.jvspier.dabplay.core.Reception
 import io.github.jvspier.dabplay.data.ServiceKey
 import io.github.jvspier.dabplay.data.Snapshot
@@ -38,7 +39,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +51,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -89,6 +93,12 @@ class FmService : Service() {
     private var network: ConnectivityManager.NetworkCallback? = null
     private var focusRequest: AudioFocusRequest? = null
     private var deviceOpen = false
+
+    /** Resume at start-up, while it tries again (main thread). */
+    private var bootPlay: Job? = null
+
+    /** Stopped by the PAUSE media key, not by the user: see [sessionCallback] (main thread). */
+    private var pausedByKey = false
 
     @Volatile
     private var rdsThread: Thread? = null
@@ -134,7 +144,7 @@ class FmService : Service() {
                 stations = store.stations,
                 source = store.source,
                 webStations = webStations,
-                web = webStations.firstOrNull { st -> st.id == store.webCurrent } ?: webStations.firstOrNull(),
+                web = WebStation.playedLast(webStations, store.webCurrent, store.webLast),
             )
         }
         web = WebPlayer(this, userAgent(), ::onWebStatus)
@@ -245,6 +255,14 @@ class FmService : Service() {
                 if (s.playing || s.standby) notify(s)
             }
         }
+        // Playing or not, kept for the next start of the head unit. Not before the first play: the service starting
+        // is no stop.
+        scope.launch {
+            state.map { it.playing }.distinctUntilChanged().dropWhile { !it }.collect { playing ->
+                if (playing) pausedByKey = false
+                if (!pausedByKey) store.wasPlaying = playing
+            }
+        }
         // Forced mono and search threshold applied at once while the chip is on.
         scope.launch {
             settings
@@ -314,7 +332,14 @@ class FmService : Service() {
     ): Int {
         // Started with startForegroundService(): always go foreground first.
         startForegroundCompat(state.value)
+        // Anything asked meanwhile replaces the resume at start-up.
+        bootPlay?.cancel()
+        bootPlay = null
         when (intent?.action) {
+            ACTION_PLAY_BOOT -> {
+                playAtBoot()
+            }
+
             ACTION_PLAY -> {
                 play()
             }
@@ -401,7 +426,7 @@ class FmService : Service() {
 
             else -> {}
         }
-        chip.execute { if (!state.value.playing && !standby) scope.launch { stopForeground(STOP_FOREGROUND_REMOVE) } }
+        if (bootPlay == null) leaveForegroundIfIdle()
         return START_NOT_STICKY
     }
 
@@ -429,7 +454,42 @@ class FmService : Service() {
         }
     }
 
+    /** After what is queued on the chip thread: nothing plays, the service leaves the foreground. */
+    private fun leaveForegroundIfIdle() =
+        chip.execute { if (!state.value.playing && !standby) scope.launch { stopForeground(STOP_FOREGROUND_REMOVE) } }
+
+    /**
+     * Resume at start-up ([BootReceiver]): the FM chip or the audio may not be ready yet, so FM is tried again for a
+     * while. The internet stream and the DAB dongle wait by themselves. Nothing when another app plays already.
+     */
+    private fun playAtBoot() {
+        bootPlay =
+            scope.launch {
+                for (i in 1..BOOT_TRIES) {
+                    if (state.value.playing || audioManager.isMusicActive) break
+                    Log.i(TAG, "resume at start-up: try $i")
+                    _state.update { it.copy(error = "") }
+                    play()
+                    // The power-up runs on the chip thread: wait for its result.
+                    withContext(chip.asCoroutineDispatcher()) {}
+                    // Without an error it played (another app may have taken the sound since): not again.
+                    if (!state.value.available || state.value.playing || state.value.error.isEmpty()) break
+                    if (i < BOOT_TRIES) delay(BOOT_RETRY_MS)
+                }
+                bootPlay = null
+                leaveForegroundIfIdle()
+            }
+    }
+
+    private fun cancelBootPlay() {
+        if (bootPlay == null) return
+        bootPlay?.cancel()
+        bootPlay = null
+        leaveForegroundIfIdle()
+    }
+
     private fun pause() {
+        cancelBootPlay()
         when (state.value.source) {
             Source.WEB -> web.stop()
             Source.DAB -> pauseDab()
@@ -533,6 +593,7 @@ class FmService : Service() {
         setSource(Source.WEB)
         if (dab.wanted || state.value.dabWanted) pauseDab()
         store.webCurrent = st.id
+        store.webLast = st
         _state.update {
             it.copy(web = st, webWanted = true, webTitle = if (it.web?.id == st.id) it.webTitle else "", error = "", webFromFm = fromFm)
         }
@@ -1266,11 +1327,24 @@ class FmService : Service() {
 
     private val sessionCallback =
         object : MediaSession.Callback() {
+            /**
+             * The PAUSE key (not PLAY_PAUSE, nor the controls of the launcher's media card) is what LibreHU sends by itself:
+             * ignition off, safe shutdown, lock screen, standby clock. The radio pauses, but still counts as playing for the
+             * next start.
+             */
+            override fun onMediaButtonEvent(intent: Intent): Boolean {
+                @Suppress("DEPRECATION")
+                val key = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+                if (key?.action == KeyEvent.ACTION_DOWN && key.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE && state.value.playing) pausedByKey = true
+                return super.onMediaButtonEvent(intent)
+            }
+
             override fun onPlay() = play()
 
             override fun onPause() = pause()
 
             override fun onStop() {
+                cancelBootPlay()
                 web.stop()
                 powerOff(keepTa = false)
                 chip.execute { if (standby) powerDownChip() }
@@ -1398,6 +1472,8 @@ class FmService : Service() {
     companion object {
         private const val TAG = "LibreHU-FM"
         private const val POWER_UP_RETRY_MS = 600L
+        private const val BOOT_TRIES = 10
+        private const val BOOT_RETRY_MS = 3000L
         private const val CHANNEL_ID = "radio"
         private const val NOTIFICATION_ID = 1
         private const val RDS_POLL_MS = 200L
@@ -1412,6 +1488,7 @@ class FmService : Service() {
         private const val ALERT_CHANNEL_ID = "alerts"
         private const val ALERT_NOTIFICATION_ID = 2
 
+        const val ACTION_PLAY_BOOT = "org.librehu.fm.PLAY_BOOT"
         const val ACTION_PLAY = "org.librehu.fm.PLAY"
         const val ACTION_PAUSE = "org.librehu.fm.PAUSE"
         const val ACTION_TOGGLE = "org.librehu.fm.TOGGLE"
@@ -1472,6 +1549,8 @@ class FmService : Service() {
             val store = RadioStore(context)
             val list = store.webStations.filterNot { it.id == id }
             store.webStations = list
+            // Deleted by the user: not played again at the next start either.
+            if (store.webLast?.id == id) store.webLast = null
             Thread({ WebLogos.forget(context.applicationContext, id) }, "web-logo").start()
             _state.update { it.copy(webStations = list, web = if (it.web?.id == id && !it.webWanted) list.firstOrNull() else it.web) }
         }

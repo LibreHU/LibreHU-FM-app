@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import org.librehu.fm.AudioMode
 import org.librehu.fm.Band
+import org.librehu.fm.BootReceiver
 import org.librehu.fm.FmService
 import org.librehu.fm.LogoLibrary
 import org.librehu.fm.R
@@ -84,6 +85,12 @@ class BridgeProvider : BridgeKitProvider() {
         val st = RadioSettings.get(c).value
         val update: ((org.librehu.fm.Settings) -> org.librehu.fm.Settings) -> Unit = { RadioSettings.update(c, it) }
         return page(c, "settings", c.getString(R.string.settings), "settings") {
+            if (BootReceiver.SUPPORTED) {
+                section(s(R.string.set_startup))
+                switch("play_at_boot", s(R.string.set_play_at_boot), st.playAtBoot, s(R.string.set_play_at_boot_hint)) { v ->
+                    update { it.copy(playAtBoot = v) }
+                }
+            }
             section(s(R.string.set_rds))
             switch("rds", s(R.string.set_rds_enable), st.rds, s(R.string.set_rds_hint)) { v -> update { it.copy(rds = v) } }
             if (st.rds) {

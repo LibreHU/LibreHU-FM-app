@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Під час повідомлення станції: повна гучність, поки грає радіо; поверх іншого джерела (воно стає на паузу), якщо ви слухаєте щось інше, а радіо лишається ввімкненим у фоні. Не з ivi-services від Jancar.</string>
     <string name="set_rds_clock">Встановлювати годинник за RDS</string>
     <string name="set_rds_clock_hint">Коли годинник магнітоли відрізняється від часу станції більш ніж на хвилину (без GPS і мережевого часу). Деякі станції передають неправильний час.</string>
+    <string name="set_startup">Запуск</string>
+    <string name="set_play_at_boot">Продовжувати під час запуску</string>
+    <string name="set_play_at_boot_hint">Якщо радіо грало під час вимкнення магнітоли, після запуску знову вмикає останню станцію. Якщо ви поставили його на паузу, залишається тиша.</string>
     <string name="set_reception">Приймання</string>
     <string name="set_force_mono">Примусове моно</string>
     <string name="set_force_mono_hint">Менше шуму на слабких станціях, без стерео</string>

@@ -51,6 +51,8 @@ data class Settings(
     val webSuggest: Boolean = true,
     /** Country of the internet catalogue (ISO 3166), "" = [countryCode]; apart so that the FM band plan stays. */
     val webCountry: String = "",
+    /** Plays again when the head unit starts, if the radio was playing when it went off ([BootReceiver]). */
+    val playAtBoot: Boolean = false,
 ) {
     /** Base URL of the Radio Browser API, without trailing slash. */
     val serverUrl: String
@@ -115,6 +117,7 @@ object RadioSettings {
             .putString("web_quality", s.webQuality.name)
             .putBoolean("web_suggest", s.webSuggest)
             .putString("web_country", s.webCountry)
+            .putBoolean("play_at_boot", s.playAtBoot)
             .apply()
     }
 
@@ -148,6 +151,7 @@ object RadioSettings {
             country = p.getString("country", d.country).orEmpty(),
             webQuality = runCatching { WebQuality.valueOf(p.getString("web_quality", null) ?: "") }.getOrDefault(d.webQuality),
             webSuggest = p.getBoolean("web_suggest", d.webSuggest),
+            playAtBoot = p.getBoolean("play_at_boot", d.playAtBoot),
             webCountry = p.getString("web_country", d.webCountry).orEmpty(),
         )
     }

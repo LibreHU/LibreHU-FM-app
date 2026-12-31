@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Durante um aviso da estação: volume máximo enquanto o rádio toca; por cima da outra fonte (que fica em pausa) quando ouve outra coisa, com o rádio ligado em segundo plano. Não com o ivi-services da Jancar.</string>
     <string name="set_rds_clock">Acertar o relógio pelo RDS</string>
     <string name="set_rds_clock_hint">Quando o relógio do autorrádio se afasta mais de um minuto da hora da estação (sem GPS nem hora da rede). Algumas estações enviam uma hora errada.</string>
+    <string name="set_startup">Arranque</string>
+    <string name="set_play_at_boot">Retomar no arranque</string>
+    <string name="set_play_at_boot_hint">Se a rádio estava a tocar quando o autorrádio se desligou, volta a reproduzir a última estação no arranque. Fica em silêncio se a tinha pausado.</string>
     <string name="set_reception">Receção</string>
     <string name="set_force_mono">Mono forçado</string>
     <string name="set_force_mono_hint">Menos ruído nas estações fracas, sem o estéreo</string>

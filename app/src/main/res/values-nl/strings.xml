@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Tijdens een verkeersbericht van de zender: vol volume als de radio speelt; boven de andere bron (die pauzeert) als je iets anders luistert, met de radio aan op de achtergrond. Niet met ivi-services van Jancar.</string>
     <string name="set_rds_clock">Klok gelijkzetten met RDS</string>
     <string name="set_rds_clock_hint">Als de klok van de autoradio meer dan een minuut afwijkt van de tijd van de zender (zonder gps- of netwerktijd). Sommige zenders sturen een verkeerde tijd.</string>
+    <string name="set_startup">Opstarten</string>
+    <string name="set_play_at_boot">Hervatten bij opstarten</string>
+    <string name="set_play_at_boot_hint">Als de radio speelde toen de autoradio uitging, speelt hij bij het opstarten de laatste zender weer. Blijft stil als je hem had gepauzeerd.</string>
     <string name="set_reception">Ontvangst</string>
     <string name="set_force_mono">Geforceerd mono</string>
     <string name="set_force_mono_hint">Minder ruis bij zwakke zenders, zonder stereo</string>

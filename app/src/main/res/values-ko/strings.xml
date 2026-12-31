@@ -42,6 +42,9 @@
     <string name="set_ta_hint">방송국의 안내 방송 중: 라디오 재생 중에는 최대 볼륨; 다른 것을 듣는 중이면 다른 소스(일시정지됨) 위로 재생되고 라디오는 백그라운드에서 켜진 상태로 유지됩니다. Jancar ivi-services에서는 동작하지 않습니다.</string>
     <string name="set_rds_clock">RDS로 시계 맞추기</string>
     <string name="set_rds_clock_hint">헤드 유닛 시계가 방송국 시간과 1분 넘게 다를 때(GPS나 네트워크 시간이 없을 때). 일부 방송국은 잘못된 시간을 보냅니다.</string>
+    <string name="set_startup">시작</string>
+    <string name="set_play_at_boot">시작할 때 이어서 재생</string>
+    <string name="set_play_at_boot_hint">헤드 유닛이 꺼질 때 라디오가 재생 중이었으면 시작할 때 마지막 방송국을 다시 재생합니다. 일시정지했다면 재생하지 않습니다.</string>
     <string name="set_reception">수신</string>
     <string name="set_force_mono">강제 모노</string>
     <string name="set_force_mono_hint">약한 방송국의 잡음이 줄지만 스테레오는 없습니다</string>

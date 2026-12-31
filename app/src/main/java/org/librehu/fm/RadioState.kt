@@ -267,6 +267,16 @@ class RadioStore(
         get() = prefs.getString("web_current", "").orEmpty()
         set(value) = prefs.edit().putString("web_current", value).apply()
 
+    /** The internet station played last, whole: one of the catalogue is not in [webStations]. */
+    var webLast: WebStation?
+        get() = WebStation.listFromJson(prefs.getString("web_last", "[]")).firstOrNull()
+        set(value) = prefs.edit().putString("web_last", WebStation.listToJson(listOfNotNull(value))).apply()
+
+    /** The radio was playing, not stopped by the user or by another player: played again at start-up ([BootReceiver]). */
+    var wasPlaying: Boolean
+        get() = prefs.getBoolean("was_playing", false)
+        set(value) = prefs.edit().putBoolean("was_playing", value).apply()
+
     private fun read(key: String): List<Station> =
         try {
             val a = JSONArray(prefs.getString(key, "[]"))

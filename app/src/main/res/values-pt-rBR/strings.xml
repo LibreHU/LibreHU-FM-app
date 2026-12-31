@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Durante um boletim da estação: volume máximo enquanto o rádio toca; por cima da outra fonte (que pausa) quando você ouve outra coisa, com o rádio ligado em segundo plano. Não com o ivi-services da Jancar.</string>
     <string name="set_rds_clock">Acertar o relógio pelo RDS</string>
     <string name="set_rds_clock_hint">Quando o relógio da central multimídia difere mais de um minuto da hora da estação (sem GPS nem hora da rede). Algumas estações enviam a hora errada.</string>
+    <string name="set_startup">Inicialização</string>
+    <string name="set_play_at_boot">Retomar ao iniciar</string>
+    <string name="set_play_at_boot_hint">Se o rádio estava tocando quando a central multimídia foi desligada, volta a tocar a última estação ao iniciar. Fica em silêncio se você o tinha pausado.</string>
     <string name="set_reception">Recepção</string>
     <string name="set_force_mono">Mono forçado</string>
     <string name="set_force_mono_hint">Menos chiado em estações fracas, sem o estéreo</string>

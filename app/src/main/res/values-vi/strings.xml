@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Khi đài phát thông báo: âm lượng tối đa nếu đang nghe radio; phát đè lên nguồn khác (nguồn đó tạm dừng) nếu bạn đang nghe thứ khác, khi radio vẫn bật ở chế độ nền. Không dùng được với ivi-services của Jancar.</string>
     <string name="set_rds_clock">Chỉnh đồng hồ theo RDS</string>
     <string name="set_rds_clock_hint">Khi đồng hồ của màn hình ô tô lệch hơn một phút so với giờ của đài (không có GPS hay giờ mạng). Một số đài gửi giờ sai.</string>
+    <string name="set_startup">Khởi động</string>
+    <string name="set_play_at_boot">Phát tiếp khi khởi động</string>
+    <string name="set_play_at_boot_hint">Nếu radio đang phát khi màn hình ô tô tắt, đài gần nhất sẽ được phát lại khi khởi động. Giữ im lặng nếu bạn đã tạm dừng.</string>
     <string name="set_reception">Thu sóng</string>
     <string name="set_force_mono">Buộc mono</string>
     <string name="set_force_mono_hint">Ít nhiễu hơn với đài sóng yếu, không có stereo</string>
