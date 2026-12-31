@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Během hlášení stanice: plná hlasitost, když hraje rádio; přes jiný zdroj (ten se pozastaví), když posloucháte něco jiného, s rádiem běžícím na pozadí. Ne s ivi-services od Jancaru.</string>
     <string name="set_rds_clock">Nastavit hodiny podle RDS</string>
     <string name="set_rds_clock_hint">Když se hodiny autorádia liší od času stanice o víc než minutu (bez GPS nebo síťového času). Některé stanice vysílají špatný čas.</string>
+    <string name="set_startup">Spuštění</string>
+    <string name="set_play_at_boot">Pokračovat po spuštění</string>
+    <string name="set_play_at_boot_hint">Pokud rádio hrálo, když se autorádio vypnulo, po spuštění znovu přehraje poslední stanici. Pokud jste ho pozastavili, zůstane potichu.</string>
     <string name="set_reception">Příjem</string>
     <string name="set_force_mono">Vynucené mono</string>
     <string name="set_force_mono_hint">Méně šumu u slabých stanic, bez sterea</string>

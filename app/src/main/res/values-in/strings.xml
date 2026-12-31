@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Selama pengumuman stasiun: volume penuh saat radio diputar; di atas sumber lain (yang dijeda) saat Anda mendengarkan hal lain dengan radio tetap menyala di latar belakang. Tidak dengan ivi-services dari Jancar.</string>
     <string name="set_rds_clock">Setel jam dari RDS</string>
     <string name="set_rds_clock_hint">Saat jam head unit berbeda lebih dari satu menit dari waktu stasiun (tanpa GPS atau waktu jaringan). Beberapa stasiun mengirim waktu yang salah.</string>
+    <string name="set_startup">Saat menyala</string>
+    <string name="set_play_at_boot">Lanjutkan saat menyala</string>
+    <string name="set_play_at_boot_hint">Jika radio sedang diputar saat head unit dimatikan, stasiun terakhir diputar lagi saat menyala. Tetap senyap jika Anda telah menjedanya.</string>
     <string name="set_reception">Penerimaan</string>
     <string name="set_force_mono">Paksa mono</string>
     <string name="set_force_mono_hint">Lebih sedikit desis pada stasiun lemah, tanpa stereo</string>

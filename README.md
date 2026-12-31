@@ -82,6 +82,13 @@ pour le lanceur
 - **Paramètres** (roue dentée) : RDS (dont RT+, annonces trafic, heure), bande et région, réception, chemin audio (automatique / patch matériel / recopie), logos : serveur Radio
   Browser (automatique, miroir de la liste officielle ou URL personnalisée), pays, **bibliothèque hors ligne**
   (téléchargement des logos des stations du pays, les plus populaires ou toutes) et mode hors ligne.
+- **Reprise au démarrage (option)** : si la radio jouait quand l'autoradio s'est éteint, rejoue la dernière station (FM, DAB+
+  ou internet) au démarrage, sauf si une autre appli joue déjà ; la puce FM est réessayée pendant une trentaine de
+  secondes. Mise en pause par l'utilisateur ou remplacée par une autre appli, elle reste silencieuse ; la touche média
+  PAUSE, que LibreHU envoie de lui-même (contact coupé, arrêt sûr, verrouillage, horloge de veille), ne compte pas comme
+  une pause de l'utilisateur. Une seule fois par démarrage d'Android : après une veille, c'est LibreHU-service qui reprend
+  le média. Pas sur Android 15 et plus, qui interdit de lancer une lecture au démarrage. Demande « Démarrage
+  automatique » actif pour la radio dans LibreHU-service.
 - `MediaSession` : touches au volant, notification, carte « média » du lanceur.
 - **Thème clair / sombre** : suit le lanceur [LibreHU Launcher](https://github.com/LibreHU/LibreHU-Launcher-App)
   (y compris le mode automatique selon les feux et la couleur d'accent), sinon le thème sombre d'Android.

@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Во время сообщения станции: полная громкость, пока играет радио; поверх другого источника (он ставится на паузу), если вы слушаете что-то другое, а радио остаётся включённым в фоне. Не с ivi-services от Jancar.</string>
     <string name="set_rds_clock">Устанавливать часы по RDS</string>
     <string name="set_rds_clock_hint">Когда часы магнитолы расходятся с временем станции больше чем на минуту (без GPS и сетевого времени). Некоторые станции передают неверное время.</string>
+    <string name="set_startup">Запуск</string>
+    <string name="set_play_at_boot">Продолжать при запуске</string>
+    <string name="set_play_at_boot_hint">Если радио играло при выключении магнитолы, при запуске снова включает последнюю станцию. Если вы поставили его на паузу, остаётся тишина.</string>
     <string name="set_reception">Приём</string>
     <string name="set_force_mono">Принудительное моно</string>
     <string name="set_force_mono_hint">Меньше шума на слабых станциях, без стерео</string>

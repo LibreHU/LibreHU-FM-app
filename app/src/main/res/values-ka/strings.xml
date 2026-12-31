@@ -42,6 +42,9 @@
     <string name="set_ta_hint">სადგურის განცხადებისას: სრული ხმა, როცა რადიო უკრავს; სხვა წყაროზე მაღლა (ის პაუზდება), როცა სხვა რამეს უსმენთ და რადიო ფონურად ჩართულია. არა Jancar-ის ivi-services-თან.</string>
     <string name="set_rds_clock">საათის დაყენება RDS-ით</string>
     <string name="set_rds_clock_hint">როცა მაგნიტოლის საათი სადგურის დროს ერთ წუთზე მეტით სცდება (GPS-ის ან ქსელის დროის გარეშე). ზოგი სადგური არასწორ დროს გადასცემს.</string>
+    <string name="set_startup">ჩართვა</string>
+    <string name="set_play_at_boot">გაგრძელება ჩართვისას</string>
+    <string name="set_play_at_boot_hint">თუ მაგნიტოლის გამორთვისას რადიო უკრავდა, ჩართვისას კვლავ დაუკრავს ბოლო სადგურს. თუ დაპაუზებული გქონდათ, ჩუმად დარჩება.</string>
     <string name="set_reception">მიღება</string>
     <string name="set_force_mono">იძულებითი მონო</string>
     <string name="set_force_mono_hint">ნაკლები შიშინი სუსტ სადგურებზე, სტერეოს გარეშე</string>

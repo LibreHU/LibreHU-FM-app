@@ -42,6 +42,9 @@
     <string name="set_ta_hint">ระหว่างที่สถานีประกาศ: ระดับเสียงสูงสุดขณะเล่นวิทยุ; เล่นทับแหล่งเสียงอื่น (ซึ่งจะหยุดชั่วคราว) เมื่อคุณฟังอย่างอื่นอยู่โดยเปิดวิทยุไว้เบื้องหลัง ใช้ไม่ได้กับ ivi-services ของ Jancar</string>
     <string name="set_rds_clock">ตั้งนาฬิกาจาก RDS</string>
     <string name="set_rds_clock_hint">เมื่อนาฬิกาของจอติดรถยนต์ต่างจากเวลาของสถานีเกินหนึ่งนาที (ไม่มี GPS หรือเวลาเครือข่าย) บางสถานีส่งเวลาผิด</string>
+    <string name="set_startup">การเริ่มทำงาน</string>
+    <string name="set_play_at_boot">เล่นต่อเมื่อเริ่มทำงาน</string>
+    <string name="set_play_at_boot_hint">หากวิทยุกำลังเล่นอยู่ตอนที่เครื่องเล่นในรถปิด จะเล่นสถานีล่าสุดอีกครั้งเมื่อเริ่มทำงาน หากคุณหยุดชั่วคราวไว้ จะไม่เล่น</string>
     <string name="set_reception">การรับสัญญาณ</string>
     <string name="set_force_mono">บังคับโมโน</string>
     <string name="set_force_mono_hint">เสียงซ่าน้อยลงสำหรับสถานีที่สัญญาณอ่อน แต่ไม่มีสเตอริโอ</string>

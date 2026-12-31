@@ -42,6 +42,9 @@
     <string name="set_ta_hint">स्टेशन की घोषणा के दौरान: रेडियो चलते समय पूरी आवाज़; अगर आप कुछ और सुन रहे हैं और रेडियो बैकग्राउंड में चालू है, तो दूसरे स्रोत के ऊपर (वह रुक जाता है)। Jancar के ivi-services के साथ नहीं।</string>
     <string name="set_rds_clock">RDS से घड़ी सेट करें</string>
     <string name="set_rds_clock_hint">जब हेड यूनिट की घड़ी स्टेशन के समय से एक मिनट से ज़्यादा अलग हो (GPS या नेटवर्क समय के बिना)। कुछ स्टेशन गलत समय भेजते हैं।</string>
+    <string name="set_startup">स्टार्ट-अप</string>
+    <string name="set_play_at_boot">चालू होने पर फिर से चलाएँ</string>
+    <string name="set_play_at_boot_hint">हेड यूनिट बंद होते समय रेडियो चल रहा था, तो चालू होने पर पिछला स्टेशन फिर से चलता है। आपने रोक दिया था, तो शांत रहता है।</string>
     <string name="set_reception">रिसेप्शन</string>
     <string name="set_force_mono">ज़बरदस्ती मोनो</string>
     <string name="set_force_mono_hint">कमज़ोर स्टेशनों पर कम सरसराहट, स्टीरियो के बिना</string>

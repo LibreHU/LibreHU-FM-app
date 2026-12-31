@@ -41,6 +41,9 @@
     <string name="set_ta_hint">During an announcement of the station: full volume while the radio plays; over the other source (it pauses) when you listen to something else, the radio staying on in the background. Not with Jancar ivi-services.</string>
     <string name="set_rds_clock">Set the clock from the RDS</string>
     <string name="set_rds_clock_hint">When the head unit\'s clock is more than a minute off the station\'s clock time (without GPS or network time). Some stations send a wrong time.</string>
+    <string name="set_startup">Start-up</string>
+    <string name="set_play_at_boot">Resume at start-up</string>
+    <string name="set_play_at_boot_hint">If the radio was playing when the head unit was turned off, plays the last station again when it starts. Stays silent if you had paused it.</string>
     <string name="set_reception">Reception</string>
     <string name="set_force_mono">Forced mono</string>
     <string name="set_force_mono_hint">Less hiss on weak stations, without the stereo</string>

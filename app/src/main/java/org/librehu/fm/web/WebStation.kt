@@ -53,6 +53,13 @@ data class WebStation(
             )
         }
 
+        /** The station played last: the [saved] one with [lastId], else [last] itself (not saved), else the first saved. */
+        fun playedLast(
+            saved: List<WebStation>,
+            lastId: String,
+            last: WebStation?,
+        ): WebStation? = saved.firstOrNull { it.id == lastId } ?: last?.takeIf { it.id == lastId } ?: saved.firstOrNull()
+
         fun listToJson(list: List<WebStation>): String = JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
 
         fun listFromJson(json: String?): List<WebStation> =

@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.librehu.fm.AudioMode
 import org.librehu.fm.Band
+import org.librehu.fm.BootReceiver
 import org.librehu.fm.FmAudio
 import org.librehu.fm.FmService
 import org.librehu.fm.LogoLibrary
@@ -108,6 +109,14 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (BootReceiver.SUPPORTED) {
+                    Section(stringResource(R.string.set_startup)) {
+                        SwitchRow(stringResource(R.string.set_play_at_boot), s.playAtBoot, stringResource(R.string.set_play_at_boot_hint)) { on ->
+                            update { it.copy(playAtBoot = on) }
+                        }
+                    }
+                }
+
                 Section(stringResource(R.string.set_rds)) {
                     Hint(stringResource(R.string.set_rds_hint))
                     SwitchRow(stringResource(R.string.set_rds_enable), s.rds) { on -> update { it.copy(rds = on) } }

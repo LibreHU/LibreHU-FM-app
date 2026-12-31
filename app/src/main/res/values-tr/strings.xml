@@ -42,6 +42,9 @@
     <string name="set_ta_hint">İstasyonun duyurusu sırasında: radyo çalarken tam ses; başka bir şey dinliyorsanız diğer kaynağın üzerinde (o duraklar), radyo arka planda açık kalır. Jancar ivi-services ile olmaz.</string>
     <string name="set_rds_clock">Saati RDS\'ten ayarla</string>
     <string name="set_rds_clock_hint">Multimedya ünitesinin saati istasyonun saatinden bir dakikadan fazla saparsa (GPS veya ağ saati olmadan). Bazı istasyonlar yanlış saat gönderir.</string>
+    <string name="set_startup">Başlangıç</string>
+    <string name="set_play_at_boot">Başlangıçta devam et</string>
+    <string name="set_play_at_boot_hint">Multimedya ünitesi kapanırken radyo çalıyorsa, açılışta son istasyonu yeniden çalar. Duraklattıysanız sessiz kalır.</string>
     <string name="set_reception">Alış</string>
     <string name="set_force_mono">Zorunlu mono</string>
     <string name="set_force_mono_hint">Zayıf istasyonlarda daha az parazit, stereo olmadan</string>

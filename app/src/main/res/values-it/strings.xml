@@ -42,6 +42,9 @@
     <string name="set_ta_hint">Durante un notiziario della stazione: volume pieno mentre suona la radio; sopra l\'altra sorgente (che va in pausa) se ascolti altro, con la radio accesa in sottofondo. Non con ivi-services di Jancar.</string>
     <string name="set_rds_clock">Regola l\'orologio con l\'RDS</string>
     <string name="set_rds_clock_hint">Quando l\'orologio dell\'autoradio si discosta di più di un minuto dall\'ora della stazione (senza GPS né ora di rete). Alcune stazioni inviano un\'ora sbagliata.</string>
+    <string name="set_startup">Avvio</string>
+    <string name="set_play_at_boot">Riprendi all\'avvio</string>
+    <string name="set_play_at_boot_hint">Se la radio era in riproduzione allo spegnimento dell\'autoradio, riproduce di nuovo l\'ultima stazione all\'avvio. Resta in silenzio se l\'avevi messa in pausa.</string>
     <string name="set_reception">Ricezione</string>
     <string name="set_force_mono">Mono forzato</string>
     <string name="set_force_mono_hint">Meno fruscio sulle stazioni deboli, senza stereo</string>

@@ -42,6 +42,9 @@
     <string name="set_ta_hint">電台播報時：收音機播放中則音量開到最大；如果您在聽別的，則蓋過其他音源（其他音源暫停），收音機在背景保持開啟。不適用於 Jancar ivi-services。</string>
     <string name="set_rds_clock">依 RDS 校正時鐘</string>
     <string name="set_rds_clock_hint">當車機時鐘與電台時間相差超過一分鐘時（沒有 GPS 或網路時間）。有些電台傳送的時間有誤。</string>
+    <string name="set_startup">啟動</string>
+    <string name="set_play_at_boot">啟動時繼續播放</string>
+    <string name="set_play_at_boot_hint">如果車機關閉時收音機正在播放，啟動時會再次播放上次的電台。如果您已暫停，則保持靜音。</string>
     <string name="set_reception">接收</string>
     <string name="set_force_mono">強制單聲道</string>
     <string name="set_force_mono_hint">弱訊號電台雜音較少，但沒有立體聲</string>

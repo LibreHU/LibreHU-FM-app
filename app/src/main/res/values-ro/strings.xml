@@ -42,6 +42,9 @@
     <string name="set_ta_hint">În timpul unui anunț al postului: volum maxim cât timp cântă radioul; peste cealaltă sursă (care se pune pe pauză) când asculți altceva, cu radioul pornit în fundal. Nu cu ivi-services de la Jancar.</string>
     <string name="set_rds_clock">Potrivește ceasul după RDS</string>
     <string name="set_rds_clock_hint">Când ceasul unității multimedia diferă cu mai mult de un minut de ora postului (fără GPS sau ora rețelei). Unele posturi trimit o oră greșită.</string>
+    <string name="set_startup">Pornire</string>
+    <string name="set_play_at_boot">Reluare la pornire</string>
+    <string name="set_play_at_boot_hint">Dacă radioul reda când unitatea s-a oprit, redă din nou ultimul post la pornire. Rămâne silențios dacă l-ai pus pe pauză.</string>
     <string name="set_reception">Recepție</string>
     <string name="set_force_mono">Mono forțat</string>
     <string name="set_force_mono_hint">Mai puțin fâșâit la posturile slabe, fără stereo</string>
